@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 680" role="img" aria-labelledby="title desc">
+  <title id="title">FiloCura stacked logo</title>
+  <desc id="desc">FiloCura stacked logo with shield-heart mark above two-color wordmark.</desc>
+  <g transform="translate(150 50) scale(0.66)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 58C207 91 151 105 96 112C68 116 48 138 46 166C36 287 96 397 210 450" stroke="#0D1B2A" stroke-width="24"/>
+    <path d="M256 58C305 91 361 105 416 112C444 116 464 138 466 166C476 287 416 397 302 450" stroke="#0D1B2A" stroke-width="24"/>
+    <path d="M256 346C236 309 151 276 151 205C151 163 198 139 230 168C245 181 252 195 256 207C260 195 267 181 282 168C314 139 361 163 361 205C361 276 276 309 256 346Z" stroke="#0D1B2A" stroke-width="22"/>
+    <path d="M256 346C259 371 258 396 256 424" stroke="#14B8A6" stroke-width="20"/>
+    <path d="M228 358L284 396M284 358L228 396M236 415L276 383M276 415L236 383" stroke="#14B8A6" stroke-width="20"/>
+  </g>
+  <text x="112" y="570" fill="#0D1B2A" font-family="Nunito Sans, Nunito, Avenir Next, SF Pro Rounded, Arial Rounded MT Bold, sans-serif" font-size="112" font-weight="500" letter-spacing="0">Filo</text>
+  <text x="296" y="570" fill="#14B8A6" font-family="Nunito Sans, Nunito, Avenir Next, SF Pro Rounded, Arial Rounded MT Bold, sans-serif" font-size="112" font-weight="500" letter-spacing="0">Cura</text>
+</svg>

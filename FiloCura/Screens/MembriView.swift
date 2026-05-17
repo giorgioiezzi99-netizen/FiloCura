@@ -1,0 +1,909 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct MembriView: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    @State private var invitePresented = false
+    @State private var selectedMember: FamilyMember?
+    @State private var showPersonProfile = false
+
+    var body: some View {
+        FiloScreen(
+            title: "Membri",
+            subtitle: "Cerchia familiare privata",
+            trailing: AnyView(HeaderIconButton(symbol: "person.badge.plus") { invitePresented = true })
+        ) {
+            Button {
+                showPersonProfile = true
+            } label: {
+                PersonSummaryCard(person: store.person)
+            }
+            .buttonStyle(.plain)
+
+            VStack(alignment: .leading, spacing: 12) {
+                SectionTitle(title: "Cerchia di cura")
+                Text("Spazio condiviso per \(store.person.name). Si entra solo con invito e ogni ruolo vede solo cio che serve.")
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(FCTheme.mutedText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            VStack(spacing: 14) {
+                ForEach(store.members) { member in
+                    MemberCard(member: member) {
+                        selectedMember = member
+                    }
+                }
+            }
+
+            SectionTitle(title: "Permessi")
+            PermissionsCard()
+
+            SectionTitle(title: "Notifiche calme")
+            CalmNotificationsCard()
+
+            PrivacyDisclaimer()
+        }
+        .sheet(isPresented: $invitePresented) {
+            InviteMemberSheet()
+                .environmentObject(store)
+        }
+        .sheet(item: $selectedMember) { member in
+            MemberContactSheet(member: member)
+                .environmentObject(store)
+        }
+        .sheet(isPresented: $showPersonProfile) {
+            PersonProfileSheet()
+                .environmentObject(store)
+        }
+    }
+}
+
+private struct MemberCard: View {
+    let member: FamilyMember
+    let openMember: () -> Void
+
+    var roleTint: Color {
+        switch member.role {
+        case .referente: FCTheme.teal
+        case .familiare: FCTheme.blue
+        case .badante: FCTheme.green
+        }
+    }
+
+    var body: some View {
+        Button(action: openMember) {
+            HStack(spacing: 14) {
+                AvatarView(name: member.name, seed: member.avatarSeed, size: 58)
+                VStack(alignment: .leading, spacing: 5) {
+                    HStack {
+                        Text(member.name)
+                            .font(.system(size: 20, weight: .bold, design: .rounded))
+                            .foregroundStyle(FCTheme.text)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.86)
+                            .layoutPriority(1)
+                        Spacer()
+                        StatusChip(title: member.role.rawValue, tint: roleTint, symbol: member.role == .referente ? "key.fill" : "person.fill")
+                    }
+                    Text(member.relation)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(FCTheme.tealDark)
+                    DetailLine(symbol: "phone", text: member.phone)
+                    DetailLine(symbol: "envelope", text: member.email)
+                }
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(FCTheme.mutedText.opacity(0.65))
+            }
+            .padding(16)
+            .fcCard()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Apri contatto \(member.name)")
+    }
+}
+
+private struct MemberContactSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    let member: FamilyMember
+
+    private var cleanPhoneForCall: String {
+        member.phone.filter { $0.isNumber || $0 == "+" }
+    }
+
+    private var whatsAppPhone: String {
+        member.phone.filter(\.isNumber)
+    }
+
+    private var subtitle: String {
+        member.relation == member.role.rawValue ? member.role.rawValue : "\(member.relation) · \(member.role.rawValue)"
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 18) {
+                    VStack(spacing: 12) {
+                        AvatarView(name: member.name, seed: member.avatarSeed, size: 76)
+                        VStack(spacing: 4) {
+                            Text(member.name)
+                                .font(.system(size: 28, weight: .bold, design: .rounded))
+                                .foregroundStyle(FCTheme.text)
+                                .multilineTextAlignment(.center)
+                            Text(subtitle)
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(FCTheme.tealDark)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+
+                    VStack(spacing: 10) {
+                        MemberActionButton(
+                            title: "Chiama",
+                            detail: member.phone,
+                            symbol: "phone.fill",
+                            tint: FCTheme.teal
+                        ) {
+                            openCall()
+                        }
+
+                        MemberActionButton(
+                            title: "WhatsApp",
+                            detail: "Scrivi a \(member.name)",
+                            symbol: "message.fill",
+                            tint: FCTheme.green
+                        ) {
+                            openWhatsApp()
+                        }
+
+                        MemberActionButton(
+                            title: "Email",
+                            detail: member.email,
+                            symbol: "envelope.fill",
+                            tint: FCTheme.blue
+                        ) {
+                            openEmail()
+                        }
+                    }
+
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Dettagli contatto")
+                            .font(.system(size: 18, weight: .bold, design: .rounded))
+                            .foregroundStyle(FCTheme.tealDark)
+                        DetailLine(symbol: "phone", text: member.phone)
+                        DetailLine(symbol: "envelope", text: member.email)
+                        DetailLine(symbol: "bell.badge", text: member.notificationsEnabled ? "Notifiche attive" : "Notifiche disattivate")
+                    }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fcCard(radius: 18)
+
+                    Text("WhatsApp si apre se disponibile sul telefono. In alternativa viene usato WhatsApp Web.")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(FCTheme.mutedText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(20)
+                .padding(.bottom, 28)
+            }
+            .background(FCTheme.background.ignoresSafeArea())
+            .navigationTitle("Contatto")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Fine") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.height(560), .large])
+        .presentationBackground(FCTheme.background)
+    }
+
+    private func openCall() {
+        guard let url = URL(string: "tel://\(cleanPhoneForCall)") else { return }
+        openURL(url)
+    }
+
+    private func openEmail() {
+        guard let url = URL(string: "mailto:\(member.email)") else { return }
+        openURL(url)
+    }
+
+    private func openWhatsApp() {
+        guard !whatsAppPhone.isEmpty else { return }
+        let appURL = URL(string: "whatsapp://send?phone=\(whatsAppPhone)")
+        let webURL = URL(string: "https://wa.me/\(whatsAppPhone)")
+
+        if let appURL {
+            openURL(appURL) { accepted in
+                if !accepted, let webURL {
+                    openURL(webURL)
+                }
+            }
+        } else if let webURL {
+            openURL(webURL)
+        }
+    }
+}
+
+private struct PersonProfileSheet: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @State private var ageText = ""
+    @State private var relationName = ""
+    @State private var city = ""
+    @State private var summary = ""
+    @State private var fiscalCode = ""
+    @State private var identityDocumentNumber = ""
+    @State private var disabilityInfo = ""
+    @State private var parkingPermitInfo = ""
+    @State private var documentKind: PersonDocumentKind = .identity
+    @State private var showScanner = false
+    @State private var showCamera = false
+    @State private var showPDFImporter = false
+    @State private var selectedPersonDocument: PersonDocument?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 16) {
+                    InviteFormSection(title: "Informazioni base") {
+                        InviteTextField(title: "Nome", placeholder: "Nome assistito", symbol: "person", text: $name)
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+                        InviteTextField(title: "Eta", placeholder: "82", symbol: "calendar", text: $ageText)
+                            .keyboardType(.numberPad)
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+                        InviteTextField(title: "Relazione", placeholder: "La mamma", symbol: "heart.text.square", text: $relationName)
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+                        InviteTextField(title: "Citta", placeholder: "Milano", symbol: "mappin.and.ellipse", text: $city)
+                    }
+
+                    InviteFormSection(title: "Dati personali") {
+                        InviteTextField(title: "Codice fiscale", placeholder: "RSSMRA...", symbol: "number", text: $fiscalCode)
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+                        InviteTextField(title: "Documento identita", placeholder: "Numero carta/documento", symbol: "person.text.rectangle", text: $identityDocumentNumber)
+                    }
+
+                    InviteFormSection(title: "Permessi e fragilita") {
+                        ProfileTextArea(title: "Note salute/fragilita", placeholder: "Indicazioni utili per famiglia e assistenti", symbol: "cross.case", text: $summary)
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+                        ProfileTextArea(title: "Invalidita", placeholder: "Percentuale, scadenze, note", symbol: "figure.roll", text: $disabilityInfo)
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+                        ProfileTextArea(title: "Contrassegno parcheggio", placeholder: "Numero, scadenza, auto autorizzate", symbol: "parkingsign.circle", text: $parkingPermitInfo)
+                    }
+
+                    InviteFormSection(title: "Documenti personali") {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Tipo documento")
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundStyle(FCTheme.mutedText)
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 8) {
+                                    ForEach(PersonDocumentKind.allCases) { kind in
+                                        CategoryChip(title: kind.rawValue, symbol: kind.symbol, isSelected: documentKind == kind, tint: kind.tint) {
+                                            documentKind = kind
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+
+                        VStack(spacing: 10) {
+                            ProfileDocumentAction(title: "Scansiona documento", detail: "Usa scanner documenti quando disponibile", symbol: "doc.viewfinder", tint: FCTheme.teal) {
+                                showScanner = true
+                            }
+                            ProfileDocumentAction(title: "Scatta foto", detail: "Foto rapida del documento", symbol: "camera.fill", tint: FCTheme.green) {
+                                showCamera = true
+                            }
+                            ProfileDocumentAction(title: "Carica PDF", detail: "Importa file gia salvato", symbol: "doc.fill", tint: FCTheme.coral) {
+                                showPDFImporter = true
+                            }
+                        }
+
+                        if !store.personDocuments.isEmpty {
+                            Divider().overlay(FCTheme.border.opacity(0.45))
+                            VStack(spacing: 9) {
+                                ForEach(store.personDocuments) { document in
+                                    Button {
+                                        selectedPersonDocument = document
+                                    } label: {
+                                        PersonDocumentRow(document: document)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                        }
+                    }
+                }
+                .padding(20)
+                .padding(.bottom, 28)
+            }
+            .fcKeyboardDismissal()
+            .fcDismissKeyboardOnTap()
+            .background(FCTheme.background.ignoresSafeArea())
+            .navigationTitle("Profilo assistito")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Annulla") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Salva") {
+                        saveProfile()
+                        dismiss()
+                    }
+                    .fontWeight(.bold)
+                }
+            }
+            .onAppear(perform: loadProfile)
+        }
+        .presentationDetents([.large])
+        .presentationBackground(FCTheme.background)
+        .sheet(isPresented: $showScanner) {
+            scannerSheet
+        }
+        .fullScreenCover(isPresented: $showCamera) {
+            FiloCameraCaptureView { image in
+                let fileName = "\(documentKind.rawValue).jpg"
+                let detail = "\(Int(image.size.width)) x \(Int(image.size.height)) px"
+                let saved = FiloDocumentStorage.saveImage(image, preferredName: fileName)
+                store.addPersonDocument(
+                    name: fileName,
+                    detail: detail,
+                    kind: documentKind,
+                    sourceKind: .photo,
+                    fileURL: saved.fileURL,
+                    imageData: saved.imageData,
+                    tags: documentTags(name: fileName, detail: detail, sourceKind: .photo)
+                )
+                showCamera = false
+            } onCancel: {
+                showCamera = false
+            }
+            .ignoresSafeArea()
+        }
+        .fileImporter(isPresented: $showPDFImporter, allowedContentTypes: [.pdf], allowsMultipleSelection: false) { result in
+            guard case .success(let urls) = result, let url = urls.first else { return }
+            let fileURL = FiloDocumentStorage.copyImportedFile(url, preferredName: url.lastPathComponent)
+            let detail = "PDF importato da File"
+            store.addPersonDocument(name: url.lastPathComponent, detail: detail, kind: documentKind, sourceKind: .pdf, fileURL: fileURL, tags: documentTags(name: url.lastPathComponent, detail: detail, sourceKind: .pdf))
+        }
+        .sheet(item: $selectedPersonDocument) { document in
+            PersonDocumentDetailSheet(document: document)
+        }
+    }
+
+    @ViewBuilder
+    private var scannerSheet: some View {
+        #if canImport(VisionKit)
+        if FiloCameraTools.isDocumentScannerAvailable {
+            FiloDocumentScannerView { scan in
+                let fileName = "\(documentKind.rawValue).pdf"
+                let detail = scan.pageCount == 1 ? "1 pagina scansionata" : "\(scan.pageCount) pagine scansionate"
+                store.addPersonDocument(
+                    name: fileName,
+                    detail: detail,
+                    kind: documentKind,
+                    sourceKind: .scan,
+                    fileURL: scan.fileURL,
+                    tags: documentTags(name: fileName, detail: detail, sourceKind: .scan)
+                )
+                showScanner = false
+            } onCancel: {
+                showScanner = false
+            }
+            .ignoresSafeArea()
+        } else {
+            FiloScannerUnavailableSheet {
+                let fileName = "\(documentKind.rawValue) demo.pdf"
+                let detail = "Scanner non disponibile nel simulatore"
+                store.addPersonDocument(name: fileName, detail: detail, kind: documentKind, sourceKind: .scan, tags: documentTags(name: fileName, detail: detail, sourceKind: .scan))
+                showScanner = false
+            } onCancel: {
+                showScanner = false
+            }
+        }
+        #else
+        FiloScannerUnavailableSheet {
+            let fileName = "\(documentKind.rawValue) demo.pdf"
+            let detail = "Scanner non disponibile"
+            store.addPersonDocument(name: fileName, detail: detail, kind: documentKind, sourceKind: .scan, tags: documentTags(name: fileName, detail: detail, sourceKind: .scan))
+            showScanner = false
+        } onCancel: {
+            showScanner = false
+        }
+        #endif
+    }
+
+    private func documentTags(name: String, detail: String, sourceKind: DoctorDocumentKind) -> [DocumentTag] {
+        DocumentTag.suggested(for: "\(name) \(detail) \(documentKind.rawValue)", kind: sourceKind)
+    }
+
+    private func loadProfile() {
+        name = store.person.name
+        ageText = "\(store.person.age)"
+        relationName = store.person.relationName
+        city = store.person.city
+        summary = store.person.summary
+        fiscalCode = store.person.fiscalCode
+        identityDocumentNumber = store.person.identityDocumentNumber
+        disabilityInfo = store.person.disabilityInfo
+        parkingPermitInfo = store.person.parkingPermitInfo
+    }
+
+    private func saveProfile() {
+        store.updatePerson(
+            name: name,
+            ageText: ageText,
+            relationName: relationName,
+            city: city,
+            summary: summary,
+            fiscalCode: fiscalCode,
+            identityDocumentNumber: identityDocumentNumber,
+            disabilityInfo: disabilityInfo,
+            parkingPermitInfo: parkingPermitInfo
+        )
+    }
+}
+
+private struct ProfileTextArea: View {
+    let title: String
+    let placeholder: String
+    let symbol: String
+    @Binding var text: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: symbol)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(FCTheme.teal)
+                .frame(width: 24, height: 24)
+                .padding(.top, 2)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title)
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(FCTheme.mutedText)
+                TextField(placeholder, text: $text, axis: .vertical)
+                    .font(.system(size: 16, weight: .semibold))
+                    .fcInputText()
+                    .lineLimit(3...6)
+            }
+        }
+    }
+}
+
+private struct ProfileDocumentAction: View {
+    let title: String
+    let detail: String
+    let symbol: String
+    let tint: Color
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                FCIconBubble(symbol: symbol, tint: tint, softTint: tint.opacity(0.13), size: 44)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                        .foregroundStyle(FCTheme.text)
+                    Text(detail)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(FCTheme.mutedText)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(tint)
+            }
+            .padding(12)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FCTheme.background))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct PersonDocumentRow: View {
+    let document: PersonDocument
+
+    var body: some View {
+        HStack(spacing: 11) {
+            FCIconBubble(symbol: document.kind.symbol, tint: document.kind.tint, softTint: document.kind.tint.opacity(0.13), size: 42)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(document.name)
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(FCTheme.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.78)
+                Text(document.detail)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(FCTheme.mutedText)
+                    .lineLimit(1)
+            }
+            Spacer()
+            Image(systemName: document.sourceKind.symbol)
+                .font(.system(size: 17, weight: .bold))
+                .foregroundStyle(document.sourceKind.tint)
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FCTheme.background))
+    }
+}
+
+private struct PersonDocumentDetailSheet: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    @Environment(\.dismiss) private var dismiss
+    let document: PersonDocument
+    @State private var showDeleteConfirm = false
+
+    private var currentDocument: PersonDocument {
+        store.personDocuments.first { $0.id == document.id } ?? document
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(spacing: 14) {
+                        FCIconBubble(symbol: currentDocument.kind.symbol, tint: currentDocument.kind.tint, softTint: currentDocument.kind.tint.opacity(0.13), size: 58)
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text(currentDocument.name)
+                                .font(.system(size: 22, weight: .bold, design: .rounded))
+                                .foregroundStyle(FCTheme.text)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(currentDocument.kind.rawValue)
+                                .font(.system(size: 15, weight: .bold))
+                                .foregroundStyle(currentDocument.kind.tint)
+                        }
+                    }
+
+                    DetailLine(symbol: currentDocument.sourceKind.symbol, text: currentDocument.detail)
+
+                    FiloDocumentPreviewCard(
+                        name: currentDocument.name,
+                        detail: currentDocument.detail,
+                        fileURL: currentDocument.fileURL,
+                        imageData: currentDocument.imageData,
+                        tint: currentDocument.kind.tint
+                    )
+
+                    Button {
+                        showDeleteConfirm = true
+                    } label: {
+                        Label("Elimina documento", systemImage: "trash")
+                            .font(.system(size: 16, weight: .bold, design: .rounded))
+                            .foregroundStyle(FCTheme.coral)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(Capsule().fill(FCTheme.coralSoft.opacity(0.58)))
+                            .overlay(Capsule().stroke(FCTheme.coral.opacity(0.24), lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(20)
+                .padding(.bottom, 24)
+            }
+            .background(FCTheme.background.ignoresSafeArea())
+            .navigationTitle("Documento")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .destructive) {
+                        showDeleteConfirm = true
+                    } label: {
+                        Image(systemName: "trash")
+                    }
+                    .accessibilityLabel("Elimina documento")
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Fine") { dismiss() }
+                }
+            }
+        }
+        .confirmationDialog("Eliminare \(currentDocument.name)?", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
+            Button("Elimina documento", role: .destructive) {
+                store.deletePersonDocument(currentDocument)
+                dismiss()
+            }
+            Button("Annulla", role: .cancel) {}
+        } message: {
+            Text("Il documento verra rimosso dal profilo assistito.")
+        }
+        .presentationDetents([.large])
+        .presentationBackground(FCTheme.background)
+    }
+}
+
+private extension PersonDocumentKind {
+    var tint: Color {
+        switch self {
+        case .identity: FCTheme.teal
+        case .fiscalCode: FCTheme.blue
+        case .disability: FCTheme.coral
+        case .parkingPermit: FCTheme.amber
+        case .other: FCTheme.green
+        }
+    }
+}
+
+private extension DoctorDocumentKind {
+    var symbol: String {
+        switch self {
+        case .scan: "doc.viewfinder"
+        case .photo: "photo.fill"
+        case .pdf: "doc.richtext.fill"
+        }
+    }
+
+    var tint: Color {
+        switch self {
+        case .scan: FCTheme.teal
+        case .photo: FCTheme.green
+        case .pdf: FCTheme.coral
+        }
+    }
+}
+
+private struct MemberActionButton: View {
+    let title: String
+    let detail: String
+    let symbol: String
+    let tint: Color
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                FCIconBubble(symbol: symbol, tint: tint, softTint: tint.opacity(0.13), size: 48)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .font(.system(size: 18, weight: .bold, design: .rounded))
+                        .foregroundStyle(FCTheme.text)
+                    Text(detail)
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(FCTheme.mutedText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.82)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(tint)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(FCTheme.surface))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(FCTheme.border.opacity(0.45), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct PermissionsCard: View {
+    private let rows = [
+        ("Referente", "Gestisce inviti, fascicolo, spese e impostazioni", "key.fill", FCTheme.teal),
+        ("Familiare", "Vede tutto, aggiunge note, compiti e spese", "person.2.fill", FCTheme.blue),
+        ("Assistente", "Aggiorna diario, farmaci e turni assegnati", "heart.text.square.fill", FCTheme.green)
+    ]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(rows, id: \.0) { row in
+                HStack(alignment: .top, spacing: 12) {
+                    FCIconBubble(symbol: row.2, tint: row.3, softTint: row.3.opacity(0.13), size: 44)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(row.0)
+                            .font(.system(size: 17, weight: .bold, design: .rounded))
+                            .foregroundStyle(FCTheme.text)
+                        Text(row.1)
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(FCTheme.mutedText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer()
+                }
+                .padding(.vertical, 13)
+                if row.0 != rows.last?.0 {
+                    Divider().overlay(FCTheme.border.opacity(0.45))
+                }
+            }
+        }
+        .padding(.horizontal, 16)
+        .fcCard()
+    }
+}
+
+private struct CalmNotificationsCard: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    @State private var digestEnabled = true
+    @State private var urgentOnlyNight = true
+    @State private var expenseReview = true
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Toggle("Riepilogo ogni sera alle 19:00", isOn: $digestEnabled)
+            Toggle("Di notte solo urgenze", isOn: $urgentOnlyNight)
+            Toggle("Avvisa per nuove spese da verificare", isOn: $expenseReview)
+            Divider().overlay(FCTheme.border.opacity(0.45))
+            HStack {
+                Image(systemName: "bell.badge")
+                    .foregroundStyle(FCTheme.teal)
+                Text("\(store.unreadNotificationCount) notifiche da leggere")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(FCTheme.text)
+                Spacer()
+            }
+        }
+        .font(.system(size: 16, weight: .medium))
+        .tint(FCTheme.teal)
+        .padding(16)
+        .fcCard()
+    }
+}
+
+private struct InviteMemberSheet: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @State private var relation = ""
+    @State private var phone = ""
+    @State private var email = ""
+    @State private var role: MemberRole = .familiare
+
+    private var canCreateContact: Bool {
+        let hasName = !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let hasContact = !phone.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return hasName && hasContact
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 16) {
+                    InviteFormSection(title: "Dati membro") {
+                        InviteTextField(
+                            title: "Nome e cognome",
+                            placeholder: "Es. Giulia Rossi",
+                            symbol: "person",
+                            text: $name
+                        )
+                        .textContentType(.name)
+
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+
+                        InviteTextField(
+                            title: "Relazione con Maria",
+                            placeholder: "Figlia, fratello, assistente...",
+                            symbol: "heart.text.square",
+                            text: $relation
+                        )
+                    }
+
+                    InviteFormSection(title: "Contatto") {
+                        InviteTextField(
+                            title: "Telefono",
+                            placeholder: "+39 333 456 7788",
+                            symbol: "phone",
+                            text: $phone
+                        )
+                        .keyboardType(.phonePad)
+                        .textContentType(.telephoneNumber)
+
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+
+                        InviteTextField(
+                            title: "Email",
+                            placeholder: "nome@example.it",
+                            symbol: "envelope",
+                            text: $email
+                        )
+                        .keyboardType(.emailAddress)
+                        .textContentType(.emailAddress)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    }
+
+                    InviteFormSection(title: "Accesso") {
+                        Picker("Ruolo nella cerchia", selection: $role) {
+                            ForEach(MemberRole.allCases, id: \.self) { role in
+                                Text(role.rawValue).tag(role)
+                            }
+                        }
+                        .tint(FCTheme.teal)
+                    }
+
+                    InviteFormSection {
+                        HStack(alignment: .top, spacing: 12) {
+                            Image(systemName: "lock.shield")
+                                .font(.system(size: 20, weight: .semibold))
+                                .foregroundStyle(FCTheme.teal)
+                            Text("Il contatto viene creato subito nella cerchia. L'accesso resta privato e su invito.")
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundStyle(FCTheme.mutedText)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .padding(20)
+                .padding(.bottom, 28)
+            }
+            .fcKeyboardDismissal()
+            .background(FCTheme.background.ignoresSafeArea())
+            .navigationTitle("Invita membro")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Annulla") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Crea") {
+                        store.addMember(name: name, relation: relation, role: role, phone: phone, email: email)
+                        dismiss()
+                    }
+                    .fontWeight(.bold)
+                    .disabled(!canCreateContact)
+                }
+            }
+        }
+        .presentationDetents([.height(620), .large])
+        .presentationBackground(FCTheme.background)
+        .toolbarBackground(FCTheme.background, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+    }
+}
+
+private struct InviteFormSection<Content: View>: View {
+    var title: String? = nil
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if let title {
+                Text(title)
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(FCTheme.mutedText)
+            }
+            content
+                .font(.system(size: 16, weight: .medium))
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(FCTheme.surface))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(FCTheme.border.opacity(0.45), lineWidth: 1))
+        .shadow(color: Color.black.opacity(0.035), radius: 12, x: 0, y: 6)
+    }
+}
+
+private struct InviteTextField: View {
+    let title: String
+    let placeholder: String
+    let symbol: String
+    @Binding var text: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: symbol)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(FCTheme.teal)
+                .frame(width: 24, height: 24)
+                .padding(.top, 2)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title)
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(FCTheme.mutedText)
+                TextField(placeholder, text: $text)
+                    .font(.system(size: 17, weight: .semibold))
+                    .fcInputText()
+                    .lineLimit(1)
+            }
+        }
+    }
+}

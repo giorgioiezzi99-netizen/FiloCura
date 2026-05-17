@@ -1,0 +1,1122 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct SpeseView: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    @State private var showAddExpense = false
+    @State private var showFilters = false
+    @State private var selectedCategory: ExpenseCategory?
+    @State private var selectedExpense: Expense?
+
+    private var visibleExpenses: [Expense] {
+        guard let selectedCategory else { return Array(store.expenses.prefix(5)) }
+        return store.expenses.filter { $0.category == selectedCategory }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollViewReader { proxy in
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 18) {
+                        HStack(alignment: .top) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Spese")
+                                    .font(.system(size: 38, weight: .bold, design: .rounded))
+                                    .foregroundStyle(FCTheme.tealDark)
+                                Text("Costi condivisi e rimborsi")
+                                    .font(.system(size: 18, weight: .regular))
+                                    .foregroundStyle(FCTheme.mutedText)
+                            }
+                            Spacer()
+                            HStack(spacing: 10) {
+                                HeaderIconButton(symbol: "plus") { showAddExpense = true }
+                                HeaderIconButton(symbol: "line.3.horizontal.decrease.circle") { showFilters = true }
+                            }
+                        }
+                        .padding(.top, 10)
+
+                        ExpenseSummaryCard {
+                            withAnimation(.spring(response: 0.32, dampingFraction: 0.88)) {
+                                proxy.scrollTo("rimborsi", anchor: .top)
+                            }
+                        }
+
+                        ExpenseBreakdownCard(selectedCategory: $selectedCategory)
+
+                        SectionTitle(
+                            title: selectedCategory == nil ? "Ultime spese" : "Spese: \(selectedCategory?.rawValue ?? "")",
+                            actionTitle: selectedCategory == nil ? nil : "Tutte"
+                        ) {
+                            selectedCategory = nil
+                        }
+
+                        VStack(spacing: 0) {
+                            if visibleExpenses.isEmpty {
+                                EmptyExpenseList()
+                            } else {
+                                ForEach(visibleExpenses) { expense in
+                                    Button {
+                                        selectedExpense = expense
+                                    } label: {
+                                        ExpenseRow(expense: expense)
+                                    }
+                                    .buttonStyle(.plain)
+
+                                    if expense.id != visibleExpenses.last?.id {
+                                        Divider().overlay(FCTheme.border.opacity(0.45)).padding(.leading, 78)
+                                    }
+                                }
+                            }
+                        }
+                        .padding(.vertical, 8)
+                        .fcCard()
+
+                        SectionTitle(title: "Rimborsi da saldare")
+                            .id("rimborsi")
+                        VStack(spacing: 0) {
+                            ForEach(store.reimbursements) { reimbursement in
+                                ReimbursementRow(reimbursement: reimbursement)
+                                if reimbursement.id != store.reimbursements.last?.id {
+                                    Divider().overlay(FCTheme.border.opacity(0.45)).padding(.leading, 62)
+                                }
+                            }
+                        }
+                        .padding(.vertical, 8)
+                        .background(RoundedRectangle(cornerRadius: FCTheme.cardRadius, style: .continuous).fill(FCTheme.tealSoft))
+                        .overlay(RoundedRectangle(cornerRadius: FCTheme.cardRadius, style: .continuous).stroke(FCTheme.teal.opacity(0.12), lineWidth: 1))
+                    }
+                    .padding(.horizontal, FCTheme.screenPadding)
+                    .padding(.bottom, 88)
+                }
+                .fcKeyboardDismissal()
+                .fcScreenBackground()
+            }
+            .toolbar(.hidden, for: .navigationBar)
+        }
+        .sheet(isPresented: $showAddExpense) {
+            AddExpenseSheet()
+                .environmentObject(store)
+        }
+        .sheet(item: $selectedExpense) { expense in
+            ExpenseDetailSheet(expense: expense)
+                .environmentObject(store)
+        }
+        .sheet(isPresented: $showFilters) {
+            ExpenseFiltersSheet()
+        }
+    }
+}
+
+private struct ExpenseSummaryCard: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    let openReimbursements: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Riepilogo mese")
+                        .font(.system(size: 19, weight: .bold, design: .rounded))
+                        .foregroundStyle(FCTheme.text)
+                    Text("Budget famiglia €700")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(FCTheme.mutedText)
+                }
+                Spacer()
+                Image(systemName: "chart.pie.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(FCTheme.green)
+                    .frame(width: 38, height: 38)
+                    .background(Circle().fill(FCTheme.greenSoft))
+            }
+
+            HStack(spacing: 10) {
+                ExpenseSummaryMetric(title: "Totale", value: store.monthlyTotal.euro, symbol: "wallet.pass", tint: FCTheme.teal)
+                Button(action: openReimbursements) {
+                    ExpenseSummaryMetric(title: "Rimborsi", value: store.pendingReimbursementTotal.euro, symbol: "arrow.clockwise", tint: FCTheme.amber)
+                }
+                .buttonStyle(.plain)
+                ExpenseSummaryMetric(title: "Residuo", value: max(0.0, 700 - store.monthlyTotal).euro, symbol: "chart.bar.fill", tint: FCTheme.green)
+            }
+        }
+        .padding(16)
+        .fcCard()
+    }
+}
+
+private struct ExpenseSummaryMetric: View {
+    let title: String
+    let value: String
+    let symbol: String
+    let tint: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Image(systemName: symbol)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 30, height: 30)
+                .background(Circle().fill(tint.opacity(0.14)))
+            Text(title)
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(FCTheme.mutedText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+            Text(value)
+                .font(.system(size: 20, weight: .bold, design: .rounded))
+                .foregroundStyle(FCTheme.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.72)
+        }
+        .padding(11)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FCTheme.background.opacity(0.65)))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(FCTheme.border.opacity(0.45), lineWidth: 1))
+    }
+}
+
+private struct ExpenseFiltersSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var onlyToReview = true
+    @State private var currentMonth = true
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Periodo") {
+                    Toggle("Solo questo mese", isOn: $currentMonth)
+                    Toggle("Mostra spese da rivedere", isOn: $onlyToReview)
+                }
+                Section("Categorie") {
+                    ForEach(ExpenseCategory.allCases) { category in
+                        Label(category.rawValue, systemImage: category.symbol)
+                    }
+                }
+            }
+            .navigationTitle("Filtri spese")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Fine") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+}
+
+private struct ExpenseBreakdownCard: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    @Binding var selectedCategory: ExpenseCategory?
+
+    private var grouped: [(ExpenseCategory, Double)] {
+        ExpenseCategory.allCases.compactMap { category in
+            let total = store.expenses.filter { $0.category == category }.reduce(0) { $0 + $1.amount }
+            return total > 0 ? (category, total) : nil
+        }
+        .sorted { $0.1 > $1.1 }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Spese per categoria")
+                    .font(.system(size: 19, weight: .bold, design: .rounded))
+                    .foregroundStyle(FCTheme.text)
+                Text("Questo mese")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(FCTheme.mutedText)
+            }
+
+            HStack(alignment: .center, spacing: 15) {
+                DonutChart(data: grouped, total: store.monthlyTotal)
+                    .frame(width: 112, height: 112)
+
+                VStack(spacing: 9) {
+                    ForEach(grouped.prefix(5), id: \.0.id) { item in
+                        Button {
+                            withAnimation(.spring(response: 0.24, dampingFraction: 0.88)) {
+                                selectedCategory = selectedCategory == item.0 ? nil : item.0
+                            }
+                        } label: {
+                            HStack(spacing: 9) {
+                                Circle()
+                                    .fill(FCTheme.tint(for: item.0))
+                                    .frame(width: 10, height: 10)
+                                Text(item.0.rawValue)
+                                    .font(.system(size: 14, weight: .semibold))
+                                    .foregroundStyle(FCTheme.text)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.82)
+                                Spacer()
+                                Text(item.1.euro)
+                                    .font(.system(size: 14, weight: .medium))
+                                    .foregroundStyle(FCTheme.mutedText)
+                            }
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 6)
+                            .background(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .fill(selectedCategory == item.0 ? FCTheme.tealSoft : Color.clear)
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(16)
+        .fcCard()
+    }
+}
+
+private struct DonutChart: View {
+    let data: [(ExpenseCategory, Double)]
+    let total: Double
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .stroke(FCTheme.border.opacity(0.35), lineWidth: 28)
+            ForEach(Array(data.enumerated()), id: \.offset) { index, item in
+                Circle()
+                    .trim(from: start(for: index), to: end(for: index))
+                    .stroke(FCTheme.tint(for: item.0), style: StrokeStyle(lineWidth: 28, lineCap: .butt))
+                    .rotationEffect(.degrees(-90))
+            }
+            VStack(spacing: 0) {
+                Text(total.euro)
+                    .font(.system(size: 18, weight: .bold, design: .rounded))
+                    .foregroundStyle(FCTheme.tealDark)
+                Text("totali")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(FCTheme.mutedText)
+            }
+        }
+    }
+
+    private func start(for index: Int) -> CGFloat {
+        guard total > 0 else { return 0 }
+        let previous = data.prefix(index).reduce(0) { $0 + $1.1 }
+        return CGFloat(previous / total)
+    }
+
+    private func end(for index: Int) -> CGFloat {
+        guard total > 0 else { return 0 }
+        let current = data.prefix(index + 1).reduce(0) { $0 + $1.1 }
+        return CGFloat(current / total)
+    }
+}
+
+private struct ExpenseRow: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    let expense: Expense
+
+    var body: some View {
+        HStack(spacing: 13) {
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                .fill(FCTheme.softTint(for: expense.category.eventProxy))
+                .frame(width: 52, height: 52)
+                .overlay(
+                    Image(systemName: expense.category.symbol)
+                        .font(.system(size: 21, weight: .semibold))
+                        .foregroundStyle(FCTheme.tint(for: expense.category))
+                )
+            VStack(alignment: .leading, spacing: 4) {
+                Text(expense.title)
+                    .font(.system(size: 18, weight: .bold, design: .rounded))
+                    .foregroundStyle(FCTheme.text)
+                Text("\(expense.dateText) · pagato da \(store.memberName(for: expense.paidBy))")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(FCTheme.mutedText)
+                Text(expense.receiptName)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(FCTheme.teal)
+            }
+            Spacer()
+            Text(expense.amount.euro)
+                .font(.system(size: 18, weight: .bold, design: .rounded))
+                .foregroundStyle(FCTheme.text)
+            Image(systemName: "chevron.right")
+                .foregroundStyle(FCTheme.mutedText)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+    }
+}
+
+private struct EmptyExpenseList: View {
+    var body: some View {
+        HStack(spacing: 12) {
+            FCIconBubble(symbol: "tray", tint: FCTheme.teal, softTint: FCTheme.tealSoft, size: 46)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Nessuna spesa")
+                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .foregroundStyle(FCTheme.text)
+                Text("Cambia categoria o aggiungi una nuova spesa.")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(FCTheme.mutedText)
+            }
+        }
+        .padding(16)
+    }
+}
+
+private struct ExpenseDetailSheet: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    @Environment(\.dismiss) private var dismiss
+    let expense: Expense
+    @State private var showEdit = false
+    @State private var showDeleteConfirm = false
+
+    private var currentExpense: Expense {
+        store.expenses.first(where: { $0.id == expense.id }) ?? expense
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 16) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(alignment: .top, spacing: 14) {
+                            FCIconBubble(
+                                symbol: currentExpense.category.symbol,
+                                tint: FCTheme.tint(for: currentExpense.category),
+                                softTint: FCTheme.softTint(for: currentExpense.category.eventProxy),
+                                size: 58
+                            )
+                            VStack(alignment: .leading, spacing: 5) {
+                                Text(currentExpense.title)
+                                    .font(.system(size: 24, weight: .bold, design: .rounded))
+                                    .foregroundStyle(FCTheme.text)
+                                Text(currentExpense.amount.euro)
+                                    .font(.system(size: 28, weight: .bold, design: .rounded))
+                                    .foregroundStyle(FCTheme.tealDark)
+                            }
+                            Spacer()
+                        }
+
+                        DetailLine(symbol: "tag", text: currentExpense.category.rawValue)
+                        DetailLine(symbol: "calendar", text: currentExpense.dateText)
+                        DetailLine(symbol: "person.crop.circle", text: "Pagata da \(store.memberName(for: currentExpense.paidBy))")
+                        DetailLine(symbol: "doc.text", text: currentExpense.receiptName)
+                        Text(currentExpense.notes)
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundStyle(FCTheme.mutedText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(18)
+                    .fcCard()
+
+                    FiloDocumentPreviewCard(
+                        name: currentExpense.receiptName,
+                        detail: "Ricevuta collegata a \(currentExpense.title)",
+                        fileURL: currentExpense.receiptFileURL,
+                        imageData: currentExpense.receiptImageData,
+                        tint: FCTheme.tint(for: currentExpense.category)
+                    )
+
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Azioni")
+                            .font(.system(size: 18, weight: .bold, design: .rounded))
+                            .foregroundStyle(FCTheme.text)
+                        HStack(spacing: 10) {
+                            Button {
+                                showEdit = true
+                            } label: {
+                                Label("Modifica", systemImage: "pencil")
+                                    .font(.system(size: 14, weight: .bold))
+                                    .foregroundStyle(FCTheme.tealDark)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 12)
+                                    .background(Capsule().fill(FCTheme.tealSoft))
+                            }
+                            .buttonStyle(.plain)
+
+                            Button(role: .destructive) {
+                                showDeleteConfirm = true
+                            } label: {
+                                Label("Elimina", systemImage: "trash")
+                                    .font(.system(size: 14, weight: .bold))
+                                    .foregroundStyle(FCTheme.coral)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 12)
+                                    .background(Capsule().fill(FCTheme.coral.opacity(0.12)))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(18)
+                    .fcCard()
+
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Divisione")
+                            .font(.system(size: 18, weight: .bold, design: .rounded))
+                            .foregroundStyle(FCTheme.text)
+                        ForEach(currentExpense.splitBetween, id: \.self) { memberID in
+                            HStack {
+                                Text(store.memberName(for: memberID))
+                                    .font(.system(size: 15, weight: .semibold))
+                                    .foregroundStyle(FCTheme.text)
+                                Spacer()
+                                Text((currentExpense.amount / Double(max(currentExpense.splitBetween.count, 1))).euro)
+                                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                                    .foregroundStyle(FCTheme.tealDark)
+                            }
+                            .padding(.vertical, 4)
+                        }
+                    }
+                    .padding(18)
+                    .fcCard()
+                }
+                .padding(20)
+                .padding(.bottom, 24)
+            }
+            .background(FCTheme.background.ignoresSafeArea())
+            .navigationTitle("Dettaglio spesa")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Fine") { dismiss() }
+                }
+            }
+        }
+        .sheet(isPresented: $showEdit) {
+            ExpenseEditSheet(expense: currentExpense)
+                .environmentObject(store)
+        }
+        .confirmationDialog("Eliminare \(currentExpense.title)?", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
+            Button("Elimina spesa", role: .destructive) {
+                store.deleteExpense(currentExpense)
+                dismiss()
+            }
+            Button("Annulla", role: .cancel) {}
+        }
+        .presentationDetents([.medium, .large])
+        .presentationBackground(FCTheme.background)
+    }
+}
+
+private struct ReimbursementRow: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    let reimbursement: Reimbursement
+
+    var body: some View {
+        HStack(spacing: 13) {
+            AvatarView(name: store.memberName(for: reimbursement.debtor), seed: store.members.first(where: { $0.id == reimbursement.debtor })?.avatarSeed ?? "family", size: 44)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("\(store.memberName(for: reimbursement.debtor).components(separatedBy: " ").first ?? "Qualcuno") deve \(reimbursement.amount.euro) ad \(store.memberName(for: reimbursement.creditor).components(separatedBy: " ").first ?? "famiglia")")
+                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .foregroundStyle(reimbursement.isPaid ? FCTheme.mutedText : FCTheme.text)
+                Text(reimbursement.note)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(FCTheme.mutedText)
+            }
+            Spacer()
+            Button {
+                store.toggleReimbursementPaid(reimbursement)
+            } label: {
+                Label(reimbursement.isPaid ? "Pagato" : "Segna pagato", systemImage: reimbursement.isPaid ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(reimbursement.isPaid ? FCTheme.green : FCTheme.teal)
+                    .labelStyle(.titleAndIcon)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .background(Capsule().fill(reimbursement.isPaid ? FCTheme.greenSoft : FCTheme.surface))
+                    .overlay(Capsule().stroke((reimbursement.isPaid ? FCTheme.green : FCTheme.teal).opacity(0.24), lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 13)
+        .opacity(reimbursement.isPaid ? 0.72 : 1)
+    }
+}
+
+private struct AddExpenseSheet: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var title = "Farmacia Centrale"
+    @State private var amount = "38,90"
+    @State private var paidBy = FiloCuraSeed.annaID
+    @State private var category: ExpenseCategory = .pharmacy
+    @State private var receiptName = "Scontrino farmacia"
+    @State private var notes = ""
+    @State private var receiptFileURL: URL?
+    @State private var receiptImageData: Data?
+    @State private var showReceiptCamera = false
+    @State private var showPDFImporter = false
+    @State private var showReceiptScanner = false
+
+    private var canSave: Bool {
+        !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 16) {
+                    ExpenseSheetSection(title: "Dettagli") {
+                        ExpenseTextField(title: "Descrizione", placeholder: "Es. Farmacia Centrale", symbol: "text.alignleft", text: $title)
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+                        ExpenseTextField(title: "Importo", placeholder: "38,90", symbol: "eurosign.circle", text: $amount, keyboard: .decimalPad)
+                    }
+
+                    ExpenseSheetSection(title: "Categoria") {
+                        Picker("Categoria", selection: $category) {
+                            ForEach(ExpenseCategory.allCases) { category in
+                                Label(category.rawValue, systemImage: category.symbol).tag(category)
+                            }
+                        }
+                        .tint(FCTheme.teal)
+
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+
+                        Picker("Pagata da", selection: $paidBy) {
+                            ForEach(store.members.filter { $0.role != .badante }) { member in
+                                Text(member.name).tag(member.id)
+                            }
+                        }
+                        .tint(FCTheme.teal)
+                    }
+
+                    ExpenseSheetSection(title: "Ricevuta e note") {
+                        ExpenseReceiptInput(
+                            receiptName: $receiptName,
+                            receiptFileURL: receiptFileURL,
+                            receiptImageData: receiptImageData,
+                            takePhoto: { showReceiptCamera = true },
+                            importPDF: { showPDFImporter = true },
+                            scanDocument: { showReceiptScanner = true },
+                            removeAttachment: {
+                                receiptFileURL = nil
+                                receiptImageData = nil
+                                receiptName = "Ricevuta spesa"
+                            }
+                        )
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+                        TextField("Note per la famiglia", text: $notes, axis: .vertical)
+                            .font(.system(size: 16, weight: .medium))
+                            .fcInputText()
+                            .lineLimit(3...5)
+                    }
+
+                    HStack(spacing: 10) {
+                        Image(systemName: "person.3.fill")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(FCTheme.teal)
+                        Text("Divisa in parti uguali tra Anna, Luca e Marco")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(FCTheme.mutedText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FCTheme.tealSoft.opacity(0.75)))
+                }
+                .padding(20)
+                .padding(.bottom, 24)
+            }
+            .fcKeyboardDismissal()
+            .background(FCTheme.background.ignoresSafeArea())
+            .navigationTitle("Nuova spesa")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Annulla") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Salva") {
+                        let normalized = amount.replacingOccurrences(of: ",", with: ".")
+                        store.addQuickExpense(
+                            title: title,
+                            amount: Double(normalized) ?? 0,
+                            paidBy: paidBy,
+                            category: category,
+                            receiptName: receiptName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Ricevuta spesa" : receiptName,
+                            notes: notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Spesa caricata dalla famiglia." : notes,
+                            receiptFileURL: receiptFileURL,
+                            receiptImageData: receiptImageData
+                        )
+                        dismiss()
+                    }
+                    .fontWeight(.bold)
+                    .disabled(!canSave)
+                }
+            }
+        }
+        .fullScreenCover(isPresented: $showReceiptCamera) {
+            FiloCameraCaptureView { image in
+                attachPhotoReceipt(image)
+            } onCancel: {
+                showReceiptCamera = false
+            }
+            .ignoresSafeArea()
+        }
+        .fileImporter(isPresented: $showPDFImporter, allowedContentTypes: [.pdf], allowsMultipleSelection: false) { result in
+            handlePDFImport(result)
+        }
+        .sheet(isPresented: $showReceiptScanner) {
+            receiptScannerSheet
+        }
+        .presentationDetents([.large])
+        .presentationBackground(FCTheme.background)
+    }
+
+    @ViewBuilder
+    private var receiptScannerSheet: some View {
+        #if canImport(VisionKit)
+        if FiloCameraTools.isDocumentScannerAvailable {
+            FiloDocumentScannerView { scan in
+                attachScannedReceipt(scan)
+            } onCancel: {
+                showReceiptScanner = false
+            }
+            .ignoresSafeArea()
+        } else {
+            FiloScannerUnavailableSheet {
+                attachDemoScan()
+            } onCancel: {
+                showReceiptScanner = false
+            }
+        }
+        #else
+        FiloScannerUnavailableSheet {
+            attachDemoScan()
+        } onCancel: {
+            showReceiptScanner = false
+        }
+        #endif
+    }
+
+    private var receiptBaseName: String {
+        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmedTitle.isEmpty ? "Ricevuta spesa" : "Ricevuta \(trimmedTitle)"
+    }
+
+    #if canImport(UIKit)
+    private func attachPhotoReceipt(_ image: UIImage) {
+        let fileName = "\(receiptBaseName).jpg"
+        let saved = FiloDocumentStorage.saveImage(image, preferredName: fileName)
+        receiptName = fileName
+        receiptFileURL = saved.fileURL
+        receiptImageData = saved.imageData
+        showReceiptCamera = false
+    }
+    #endif
+
+    private func handlePDFImport(_ result: Result<[URL], Error>) {
+        guard case .success(let urls) = result, let url = urls.first else { return }
+        let copiedURL = FiloDocumentStorage.copyImportedFile(url)
+        receiptName = copiedURL?.lastPathComponent ?? url.lastPathComponent
+        receiptFileURL = copiedURL ?? url
+        receiptImageData = nil
+    }
+
+    private func attachScannedReceipt(_ scan: FiloScannedDocument) {
+        receiptName = scan.fileURL?.lastPathComponent ?? "Scansione ricevuta.pdf"
+        receiptFileURL = scan.fileURL
+        receiptImageData = nil
+        showReceiptScanner = false
+    }
+
+    private func attachDemoScan() {
+        receiptName = "Scansione ricevuta demo.pdf"
+        receiptFileURL = nil
+        receiptImageData = nil
+        showReceiptScanner = false
+    }
+}
+
+private struct ExpenseEditSheet: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    @Environment(\.dismiss) private var dismiss
+    let expense: Expense
+    @State private var title: String
+    @State private var amount: String
+    @State private var paidBy: UUID
+    @State private var category: ExpenseCategory
+    @State private var dateText: String
+    @State private var receiptName: String
+    @State private var notes: String
+    @State private var receiptFileURL: URL?
+    @State private var receiptImageData: Data?
+    @State private var receiptAttachmentChanged = false
+    @State private var showReceiptCamera = false
+    @State private var showPDFImporter = false
+    @State private var showReceiptScanner = false
+
+    init(expense: Expense) {
+        self.expense = expense
+        _title = State(initialValue: expense.title)
+        _amount = State(initialValue: expense.amount == floor(expense.amount) ? String(format: "%.0f", expense.amount) : String(format: "%.2f", expense.amount).replacingOccurrences(of: ".", with: ","))
+        _paidBy = State(initialValue: expense.paidBy)
+        _category = State(initialValue: expense.category)
+        _dateText = State(initialValue: expense.dateText)
+        _receiptName = State(initialValue: expense.receiptName)
+        _notes = State(initialValue: expense.notes)
+        _receiptFileURL = State(initialValue: expense.receiptFileURL)
+        _receiptImageData = State(initialValue: expense.receiptImageData)
+    }
+
+    private var canSave: Bool {
+        !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 16) {
+                    ExpenseSheetSection(title: "Dettagli") {
+                        ExpenseTextField(title: "Descrizione", placeholder: "Es. Farmacia Centrale", symbol: "text.alignleft", text: $title)
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+                        ExpenseTextField(title: "Importo", placeholder: "38,90", symbol: "eurosign.circle", text: $amount, keyboard: .decimalPad)
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+                        ExpenseTextField(title: "Data", placeholder: "Oggi", symbol: "calendar", text: $dateText)
+                    }
+
+                    ExpenseSheetSection(title: "Categoria") {
+                        Picker("Categoria", selection: $category) {
+                            ForEach(ExpenseCategory.allCases) { category in
+                                Label(category.rawValue, systemImage: category.symbol).tag(category)
+                            }
+                        }
+                        .tint(FCTheme.teal)
+
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+
+                        Picker("Pagata da", selection: $paidBy) {
+                            ForEach(store.members.filter { $0.role != .badante }) { member in
+                                Text(member.name).tag(member.id)
+                            }
+                        }
+                        .tint(FCTheme.teal)
+                    }
+
+                    ExpenseSheetSection(title: "Ricevuta e note") {
+                        ExpenseReceiptInput(
+                            receiptName: $receiptName,
+                            receiptFileURL: receiptFileURL,
+                            receiptImageData: receiptImageData,
+                            takePhoto: { showReceiptCamera = true },
+                            importPDF: { showPDFImporter = true },
+                            scanDocument: { showReceiptScanner = true },
+                            removeAttachment: {
+                                receiptFileURL = nil
+                                receiptImageData = nil
+                                receiptAttachmentChanged = true
+                            }
+                        )
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+                        TextField("Note per la famiglia", text: $notes, axis: .vertical)
+                            .font(.system(size: 16, weight: .medium))
+                            .fcInputText()
+                            .lineLimit(3...5)
+                    }
+                }
+                .padding(20)
+                .padding(.bottom, 24)
+            }
+            .fcKeyboardDismissal()
+            .background(FCTheme.background.ignoresSafeArea())
+            .navigationTitle("Modifica spesa")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Annulla") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Salva") {
+                        let normalizedAmount = amount.replacingOccurrences(of: ",", with: ".")
+                        store.updateExpense(
+                            expenseID: expense.id,
+                            title: title,
+                            amount: Double(normalizedAmount) ?? expense.amount,
+                            paidBy: paidBy,
+                            category: category,
+                            dateText: dateText,
+                            receiptName: receiptName,
+                            notes: notes,
+                            splitBetween: expense.splitBetween,
+                            receiptFileURL: receiptFileURL,
+                            receiptImageData: receiptImageData,
+                            updateReceiptAttachment: receiptAttachmentChanged
+                        )
+                        dismiss()
+                    }
+                    .fontWeight(.bold)
+                    .disabled(!canSave)
+                }
+            }
+        }
+        .fullScreenCover(isPresented: $showReceiptCamera) {
+            FiloCameraCaptureView { image in
+                attachPhotoReceipt(image)
+            } onCancel: {
+                showReceiptCamera = false
+            }
+            .ignoresSafeArea()
+        }
+        .fileImporter(isPresented: $showPDFImporter, allowedContentTypes: [.pdf], allowsMultipleSelection: false) { result in
+            handlePDFImport(result)
+        }
+        .sheet(isPresented: $showReceiptScanner) {
+            receiptScannerSheet
+        }
+        .presentationDetents([.large])
+        .presentationBackground(FCTheme.background)
+    }
+
+    @ViewBuilder
+    private var receiptScannerSheet: some View {
+        #if canImport(VisionKit)
+        if FiloCameraTools.isDocumentScannerAvailable {
+            FiloDocumentScannerView { scan in
+                attachScannedReceipt(scan)
+            } onCancel: {
+                showReceiptScanner = false
+            }
+            .ignoresSafeArea()
+        } else {
+            FiloScannerUnavailableSheet {
+                attachDemoScan()
+            } onCancel: {
+                showReceiptScanner = false
+            }
+        }
+        #else
+        FiloScannerUnavailableSheet {
+            attachDemoScan()
+        } onCancel: {
+            showReceiptScanner = false
+        }
+        #endif
+    }
+
+    private var receiptBaseName: String {
+        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmedTitle.isEmpty ? "Ricevuta spesa" : "Ricevuta \(trimmedTitle)"
+    }
+
+    #if canImport(UIKit)
+    private func attachPhotoReceipt(_ image: UIImage) {
+        let fileName = "\(receiptBaseName).jpg"
+        let saved = FiloDocumentStorage.saveImage(image, preferredName: fileName)
+        receiptName = fileName
+        receiptFileURL = saved.fileURL
+        receiptImageData = saved.imageData
+        receiptAttachmentChanged = true
+        showReceiptCamera = false
+    }
+    #endif
+
+    private func handlePDFImport(_ result: Result<[URL], Error>) {
+        guard case .success(let urls) = result, let url = urls.first else { return }
+        let copiedURL = FiloDocumentStorage.copyImportedFile(url)
+        receiptName = copiedURL?.lastPathComponent ?? url.lastPathComponent
+        receiptFileURL = copiedURL ?? url
+        receiptImageData = nil
+        receiptAttachmentChanged = true
+    }
+
+    private func attachScannedReceipt(_ scan: FiloScannedDocument) {
+        receiptName = scan.fileURL?.lastPathComponent ?? "Scansione ricevuta.pdf"
+        receiptFileURL = scan.fileURL
+        receiptImageData = nil
+        receiptAttachmentChanged = true
+        showReceiptScanner = false
+    }
+
+    private func attachDemoScan() {
+        receiptName = "Scansione ricevuta demo.pdf"
+        receiptFileURL = nil
+        receiptImageData = nil
+        receiptAttachmentChanged = true
+        showReceiptScanner = false
+    }
+}
+
+private struct ExpenseSheetSection<Content: View>: View {
+    let title: String
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(title)
+                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .foregroundStyle(FCTheme.mutedText)
+            content
+                .font(.system(size: 16, weight: .medium))
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(FCTheme.surface))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(FCTheme.border.opacity(0.45), lineWidth: 1))
+        .shadow(color: Color.black.opacity(0.035), radius: 12, x: 0, y: 6)
+    }
+}
+
+private struct ExpenseReceiptInput: View {
+    @Binding var receiptName: String
+    let receiptFileURL: URL?
+    let receiptImageData: Data?
+    let takePhoto: () -> Void
+    let importPDF: () -> Void
+    let scanDocument: () -> Void
+    let removeAttachment: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ExpenseTextField(title: "Ricevuta", placeholder: "Nome file o foto", symbol: "doc.text.viewfinder", text: $receiptName)
+
+            HStack(spacing: 9) {
+                ExpenseReceiptAction(title: "Foto", symbol: "camera.fill", tint: FCTheme.green, action: takePhoto)
+                ExpenseReceiptAction(title: "PDF", symbol: "doc.fill", tint: FCTheme.coral, action: importPDF)
+                ExpenseReceiptAction(title: "Scan", symbol: "doc.viewfinder", tint: FCTheme.teal, action: scanDocument)
+            }
+
+            if hasAttachment {
+                ExpenseReceiptPreviewLine(
+                    name: receiptName,
+                    fileURL: receiptFileURL,
+                    imageData: receiptImageData,
+                    removeAttachment: removeAttachment
+                )
+            }
+        }
+    }
+
+    private var hasAttachment: Bool {
+        receiptFileURL != nil || receiptImageData != nil
+    }
+}
+
+private struct ExpenseReceiptAction: View {
+    let title: String
+    let symbol: String
+    let tint: Color
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label(title, systemImage: symbol)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(tint)
+                .lineLimit(1)
+                .minimumScaleFactor(0.78)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+                .background(Capsule().fill(tint.opacity(0.12)))
+                .overlay(Capsule().stroke(tint.opacity(0.22), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct ExpenseReceiptPreviewLine: View {
+    let name: String
+    let fileURL: URL?
+    let imageData: Data?
+    let removeAttachment: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            previewIcon
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(previewTitle)
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundStyle(FCTheme.text)
+                Text(name.isEmpty ? "Ricevuta collegata" : name)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(FCTheme.mutedText)
+                    .lineLimit(1)
+            }
+
+            Spacer()
+
+            Button(action: removeAttachment) {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(FCTheme.mutedText)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Rimuovi ricevuta")
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(FCTheme.tealSoft.opacity(0.55)))
+    }
+
+    @ViewBuilder
+    private var previewIcon: some View {
+        #if canImport(UIKit)
+        if let imageData, let image = UIImage(data: imageData) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: 46, height: 46)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        } else {
+            iconBubble
+        }
+        #else
+        iconBubble
+        #endif
+    }
+
+    private var iconBubble: some View {
+        FCIconBubble(symbol: fileURL == nil ? "photo" : "doc.richtext.fill", tint: FCTheme.teal, softTint: FCTheme.surface, size: 46)
+    }
+
+    private var previewTitle: String {
+        if imageData != nil {
+            return "Foto salvata"
+        }
+        if fileURL != nil {
+            return "PDF salvato"
+        }
+        return "Ricevuta"
+    }
+}
+
+private struct ExpenseTextField: View {
+    let title: String
+    let placeholder: String
+    let symbol: String
+    @Binding var text: String
+    var keyboard: UIKeyboardType = .default
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: symbol)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(FCTheme.teal)
+                .frame(width: 24, height: 24)
+                .padding(.top, 2)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title)
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(FCTheme.mutedText)
+                TextField(placeholder, text: $text)
+                    .font(.system(size: 17, weight: .semibold))
+                    .keyboardType(keyboard)
+                    .fcInputText()
+                    .lineLimit(1)
+            }
+        }
+    }
+}
+
+private extension ExpenseCategory {
+    var eventProxy: EventCategory {
+        switch self {
+        case .medicines, .pharmacy: .farmaco
+        case .privateVisit: .visitaMedica
+        case .exams: .esame
+        case .assistance: .turnoAssistenza
+        case .transport: .trasporto
+        case .groceries: .scadenza
+        case .other: .altro
+        }
+    }
+}

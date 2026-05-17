@@ -35,6 +35,19 @@ struct SpeseView: View {
                         }
                         .padding(.top, 10)
 
+                        if store.expenses.isEmpty {
+                            FirstUseTipCard(
+                                title: "Tieni traccia della prima spesa",
+                                detail: "Aggiungi importo, categoria, chi ha pagato e una ricevuta foto o PDF. I rimborsi restano chiari.",
+                                symbol: "wallet.pass.fill",
+                                tint: FCTheme.green,
+                                actionTitle: "Aggiungi spesa",
+                                action: {
+                                showAddExpense = true
+                                }
+                            )
+                        }
+
                         ExpenseSummaryCard {
                             withAnimation(.spring(response: 0.32, dampingFraction: 0.88)) {
                                 proxy.scrollTo("rimborsi", anchor: .top)
@@ -74,10 +87,14 @@ struct SpeseView: View {
                         SectionTitle(title: "Rimborsi da saldare")
                             .id("rimborsi")
                         VStack(spacing: 0) {
-                            ForEach(store.reimbursements) { reimbursement in
-                                ReimbursementRow(reimbursement: reimbursement)
-                                if reimbursement.id != store.reimbursements.last?.id {
-                                    Divider().overlay(FCTheme.border.opacity(0.45)).padding(.leading, 62)
+                            if store.reimbursements.isEmpty {
+                                EmptyReimbursementList()
+                            } else {
+                                ForEach(store.reimbursements) { reimbursement in
+                                    ReimbursementRow(reimbursement: reimbursement)
+                                    if reimbursement.id != store.reimbursements.last?.id {
+                                        Divider().overlay(FCTheme.border.opacity(0.45)).padding(.leading, 62)
+                                    }
                                 }
                             }
                         }
@@ -354,6 +371,23 @@ private struct EmptyExpenseList: View {
                     .font(.system(size: 17, weight: .bold, design: .rounded))
                     .foregroundStyle(FCTheme.text)
                 Text("Cambia categoria o aggiungi una nuova spesa.")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(FCTheme.mutedText)
+            }
+        }
+        .padding(16)
+    }
+}
+
+private struct EmptyReimbursementList: View {
+    var body: some View {
+        HStack(spacing: 12) {
+            FCIconBubble(symbol: "checkmark.circle", tint: FCTheme.green, softTint: FCTheme.surface, size: 46)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Nessun rimborso aperto")
+                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .foregroundStyle(FCTheme.text)
+                Text("Quando una spesa sara divisa, i rimborsi compariranno qui.")
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(FCTheme.mutedText)
             }

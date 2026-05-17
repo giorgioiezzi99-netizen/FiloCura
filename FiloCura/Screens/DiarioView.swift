@@ -53,6 +53,19 @@ struct DiarioView: View {
                 attachmentCount: filteredNotes.filter { $0.attachmentName != nil }.count
             )
 
+            if store.notes.isEmpty {
+                FirstUseTipCard(
+                    title: "Lascia il primo aggiornamento",
+                    detail: "Il diario serve per note veloci, foto, salute, pasti, umore e cose da ricordare alla famiglia.",
+                    symbol: "text.bubble.fill",
+                    tint: FCTheme.teal,
+                    actionTitle: "Aggiungi nota",
+                    action: {
+                    topDestination = .note
+                    }
+                )
+            }
+
             if let highlighted = store.openTasks.first(where: { $0.priority == .high }) {
                 HighlightedDiaryTask(task: highlighted)
                     .environmentObject(store)

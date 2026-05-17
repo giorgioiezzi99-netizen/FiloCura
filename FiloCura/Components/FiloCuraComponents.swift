@@ -466,6 +466,131 @@ struct CategoryChip: View {
     }
 }
 
+struct FirstUseTipCard: View {
+    let title: String
+    let detail: String
+    let symbol: String
+    var tint: Color = FCTheme.teal
+    var actionTitle: String?
+    var action: (() -> Void)?
+    var dismissTitle: String?
+    var dismiss: (() -> Void)?
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 13) {
+            FCIconBubble(symbol: symbol, tint: tint, softTint: tint.opacity(0.13), size: 48)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .top, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(title)
+                            .font(.system(size: 18, weight: .bold, design: .rounded))
+                            .foregroundStyle(FCTheme.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(detail)
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(FCTheme.mutedText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                    if let dismiss {
+                        Button(action: dismiss) {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundStyle(FCTheme.mutedText)
+                                .frame(width: 28, height: 28)
+                                .background(Circle().fill(FCTheme.surface))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(dismissTitle ?? "Nascondi")
+                    }
+                }
+
+                if let actionTitle, let action {
+                    Button(action: action) {
+                        Label(actionTitle, systemImage: "arrow.right")
+                            .font(.system(size: 14, weight: .bold, design: .rounded))
+                            .foregroundStyle(tint)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(Capsule().fill(tint.opacity(0.12)))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .layoutPriority(1)
+        }
+        .padding(15)
+        .fcCard(radius: 18)
+    }
+}
+
+struct FlowWrap: Layout {
+    var spacing: CGFloat = 8
+    var rowSpacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = rows(for: subviews, proposal: proposal)
+        let width = proposal.width ?? rows.map(\.width).max() ?? 0
+        let height = rows.map(\.height).reduce(0, +) + CGFloat(max(0, rows.count - 1)) * rowSpacing
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let rows = rows(for: subviews, proposal: ProposedViewSize(width: bounds.width, height: proposal.height))
+        var y = bounds.minY
+
+        for row in rows {
+            var x = bounds.minX
+            for element in row.elements {
+                element.subview.place(
+                    at: CGPoint(x: x, y: y),
+                    anchor: .topLeading,
+                    proposal: ProposedViewSize(width: element.size.width, height: element.size.height)
+                )
+                x += element.size.width + spacing
+            }
+            y += row.height + rowSpacing
+        }
+    }
+
+    private func rows(for subviews: Subviews, proposal: ProposedViewSize) -> [FlowRow] {
+        let maxWidth = proposal.width ?? .infinity
+        var rows: [FlowRow] = []
+        var current = FlowRow()
+
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            let nextWidth = current.elements.isEmpty ? size.width : current.width + spacing + size.width
+
+            if nextWidth > maxWidth, !current.elements.isEmpty {
+                rows.append(current)
+                current = FlowRow()
+            }
+
+            current.elements.append(FlowElement(subview: subview, size: size))
+            current.width = current.elements.count == 1 ? size.width : current.width + spacing + size.width
+            current.height = max(current.height, size.height)
+        }
+
+        if !current.elements.isEmpty {
+            rows.append(current)
+        }
+
+        return rows
+    }
+
+    private struct FlowElement {
+        let subview: LayoutSubview
+        let size: CGSize
+    }
+
+    private struct FlowRow {
+        var elements: [FlowElement] = []
+        var width: CGFloat = 0
+        var height: CGFloat = 0
+    }
+}
+
 struct FiloTabBar: View {
     @Binding var selectedTab: AppTab
 

@@ -28,12 +28,29 @@ struct CompitiView: View {
                 MetricCard(title: "Alta priorita", value: "\(store.openTasks.filter { $0.priority == .high }.count)", symbol: "flag.fill", tint: FCTheme.amber)
             }
 
+            if store.tasks.isEmpty {
+                FirstUseTipCard(
+                    title: "Crea il primo compito",
+                    detail: "Assegna cosa fare, a chi, entro quando e con quale priorita. Home mostrera solo quelli di oggi.",
+                    symbol: "checklist",
+                    tint: FCTheme.amber,
+                    actionTitle: "Aggiungi compito",
+                    action: {
+                    showNewTask = true
+                    }
+                )
+            }
+
             FiloSegmentedControl(options: TaskFilter.allCases, selection: $filter) { $0.rawValue }
 
             VStack(spacing: 14) {
-                ForEach(filteredTasks) { task in
-                    TaskDetailCard(task: task) {
-                        selectedTask = task
+                if filteredTasks.isEmpty {
+                    EmptyTaskList()
+                } else {
+                    ForEach(filteredTasks) { task in
+                        TaskDetailCard(task: task) {
+                            selectedTask = task
+                        }
                     }
                 }
             }
@@ -62,6 +79,24 @@ private enum TaskFilter: String, CaseIterable, Identifiable {
     case mine = "Assegnati a me"
     case done = "Completati"
     var id: String { rawValue }
+}
+
+private struct EmptyTaskList: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            FCIconBubble(symbol: "checklist", tint: FCTheme.mutedText, softTint: FCTheme.surface, size: 48)
+            Text("Nessun compito qui")
+                .font(.system(size: 19, weight: .bold, design: .rounded))
+                .foregroundStyle(FCTheme.text)
+            Text("Quando aggiungi un compito, puoi seguirlo per priorita, responsabile e scadenza.")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(FCTheme.mutedText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .fcCard(radius: 18)
+    }
 }
 
 private struct TaskDetailCard: View {

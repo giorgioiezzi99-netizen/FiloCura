@@ -24,6 +24,19 @@ struct FascicoloView: View {
         ) {
             FolderModePicker(selection: $mode)
 
+            if isFascicoloEmpty {
+                FirstUseTipCard(
+                    title: "Costruisci il fascicolo",
+                    detail: "Inizia da un medico, una visita o un documento. Tutto resta cercabile e ordinato per la famiglia.",
+                    symbol: "folder.badge.plus",
+                    tint: FCTheme.blue,
+                    actionTitle: "Aggiungi ora",
+                    action: {
+                    activeAddSheet = FolderAddSheet(mode: mode)
+                    }
+                )
+            }
+
             HStack(spacing: 10) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 20, weight: .semibold))
@@ -54,6 +67,14 @@ struct FascicoloView: View {
         .sheet(item: $activeAddSheet) { sheet in
             addSheet(for: sheet.mode)
         }
+    }
+
+    private var isFascicoloEmpty: Bool {
+        store.doctors.isEmpty &&
+        store.visits.isEmpty &&
+        store.doctorDocuments.isEmpty &&
+        store.personDocuments.isEmpty &&
+        store.places.isEmpty
     }
 
     @ViewBuilder

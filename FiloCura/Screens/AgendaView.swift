@@ -23,6 +23,19 @@ struct AgendaView: View {
         ) {
             FiloSegmentedControl(options: AgendaMode.allCases, selection: $mode) { $0.rawValue }
 
+            if agendaEvents.isEmpty {
+                FirstUseTipCard(
+                    title: "Aggiungi il primo appuntamento",
+                    detail: "Salva visite, esami, trasporti e scadenze importanti. Ogni evento puo avere orario, luogo, note e priorita.",
+                    symbol: "calendar.badge.plus",
+                    tint: FCTheme.amber,
+                    actionTitle: "Aggiungi visita",
+                    action: {
+                    showAddEvent = true
+                    }
+                )
+            }
+
             if mode != .month {
                 WeekStrip(selectedDate: $selectedDate, visibleWeekStart: $visibleWeekStart)
             }

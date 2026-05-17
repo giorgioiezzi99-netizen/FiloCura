@@ -5,6 +5,7 @@ struct DashboardView: View {
     @EnvironmentObject private var store: FiloCuraStore
     @Binding var selectedTab: AppTab
     let openAddHub: () -> Void
+    @AppStorage(FiloFirstRunKeys.homeGuideDismissed) private var homeGuideDismissed = false
     @State private var showNotifications = false
     @State private var selectedNote: CareNote?
 
@@ -37,6 +38,14 @@ struct DashboardView: View {
                     Label("Vedi calendario", systemImage: "calendar")
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(FCTheme.teal)
+                }
+            }
+
+            if shouldShowSetupGuide {
+                HomeSetupGuideCard(items: setupGuideItems) { item in
+                    selectedTab = item.tab
+                } dismiss: {
+                    homeGuideDismissed = true
                 }
             }
 
@@ -79,9 +88,22 @@ struct DashboardView: View {
             }
 
             VStack(spacing: 12) {
-                ForEach(store.notes.prefix(3)) { note in
-                    MiniActivityRow(note: note) {
-                        selectedNote = note
+                if store.notes.isEmpty {
+                    FirstUseTipCard(
+                        title: "Il diario e ancora vuoto",
+                        detail: "Quando qualcuno aggiunge una nota, una foto o completa un compito, gli aggiornamenti appariranno qui.",
+                        symbol: "text.bubble",
+                        tint: FCTheme.teal,
+                        actionTitle: "Apri diario",
+                        action: {
+                            selectedTab = .diary
+                        }
+                    )
+                } else {
+                    ForEach(store.notes.prefix(3)) { note in
+                        MiniActivityRow(note: note) {
+                            selectedNote = note
+                        }
                     }
                 }
             }
@@ -94,6 +116,55 @@ struct DashboardView: View {
             CareNoteDetailSheet(note: note)
                 .environmentObject(store)
         }
+    }
+
+    private var setupGuideItems: [HomeSetupGuideItem] {
+        [
+            HomeSetupGuideItem(
+                title: "Completa profilo",
+                detail: store.person.name == "Persona assistita" ? "Aggiungi nome, eta e dati essenziali." : store.person.name,
+                symbol: "person.text.rectangle",
+                tint: FCTheme.teal,
+                isDone: store.person.name != "Persona assistita",
+                tab: .members
+            ),
+            HomeSetupGuideItem(
+                title: "Aggiungi farmaco",
+                detail: "Inserisci terapia, frequenza e orari.",
+                symbol: "pills.fill",
+                tint: FCTheme.coral,
+                isDone: !store.medications.isEmpty,
+                tab: .medications
+            ),
+            HomeSetupGuideItem(
+                title: "Prima visita",
+                detail: "Salva il prossimo appuntamento importante.",
+                symbol: "calendar",
+                tint: FCTheme.amber,
+                isDone: !AgendaCalendar.visibleEvents(store.events).isEmpty,
+                tab: .agenda
+            ),
+            HomeSetupGuideItem(
+                title: "Carica documento",
+                detail: "Foto, PDF, ricette o referti nel Fascicolo.",
+                symbol: "folder.fill",
+                tint: FCTheme.blue,
+                isDone: !store.doctorDocuments.isEmpty || !store.personDocuments.isEmpty,
+                tab: .folder
+            ),
+            HomeSetupGuideItem(
+                title: "Invita famiglia",
+                detail: "Aggiungi chi ti aiuta nella cura.",
+                symbol: "person.2.fill",
+                tint: FCTheme.green,
+                isDone: store.members.count > 1,
+                tab: .members
+            )
+        ]
+    }
+
+    private var shouldShowSetupGuide: Bool {
+        !homeGuideDismissed && setupGuideItems.contains { !$0.isDone }
     }
 
     private var firstAppointmentToday: CareEvent? {
@@ -155,6 +226,89 @@ struct DashboardView: View {
         case .open: 1
         case .done: 2
         }
+    }
+}
+
+private struct HomeSetupGuideItem: Identifiable {
+    let id = UUID()
+    let title: String
+    let detail: String
+    let symbol: String
+    let tint: Color
+    let isDone: Bool
+    let tab: AppTab
+}
+
+private struct HomeSetupGuideCard: View {
+    let items: [HomeSetupGuideItem]
+    let open: (HomeSetupGuideItem) -> Void
+    let dismiss: () -> Void
+
+    private var completedCount: Int {
+        items.filter(\.isDone).count
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 12) {
+                FCIconBubble(symbol: "sparkles", tint: FCTheme.teal, softTint: FCTheme.tealSoft, size: 52)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Primi passi")
+                        .font(.system(size: 22, weight: .bold, design: .rounded))
+                        .foregroundStyle(FCTheme.text)
+                    Text("\(completedCount)/\(items.count) completati. Parti dalle cose piu urgenti, il resto puo aspettare.")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(FCTheme.mutedText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer()
+                Button(action: dismiss) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(FCTheme.mutedText)
+                        .frame(width: 30, height: 30)
+                        .background(Circle().fill(FCTheme.surface))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Nascondi primi passi")
+            }
+
+            VStack(spacing: 8) {
+                ForEach(items) { item in
+                    Button {
+                        open(item)
+                    } label: {
+                        HStack(spacing: 11) {
+                            Image(systemName: item.isDone ? "checkmark.circle.fill" : item.symbol)
+                                .font(.system(size: 17, weight: .bold))
+                                .foregroundStyle(item.isDone ? FCTheme.green : item.tint)
+                                .frame(width: 36, height: 36)
+                                .background(Circle().fill((item.isDone ? FCTheme.green : item.tint).opacity(0.13)))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.title)
+                                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                                    .foregroundStyle(FCTheme.text)
+                                Text(item.detail)
+                                    .font(.system(size: 12, weight: .medium))
+                                    .foregroundStyle(FCTheme.mutedText)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.82)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundStyle(FCTheme.mutedText)
+                        }
+                        .padding(10)
+                        .background(RoundedRectangle(cornerRadius: 15, style: .continuous).fill(item.isDone ? FCTheme.greenSoft.opacity(0.45) : FCTheme.surface))
+                        .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).stroke((item.isDone ? FCTheme.green : FCTheme.border).opacity(0.28), lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(17)
+        .fcCard(radius: 22)
     }
 }
 

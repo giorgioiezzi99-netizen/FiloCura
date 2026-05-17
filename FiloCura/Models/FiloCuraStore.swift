@@ -34,6 +34,27 @@ final class FiloCuraStore: ObservableObject {
         personDocuments = seed.personDocuments
     }
 
+    func reset(to seed: FiloCuraSeed) {
+        apply(seed: seed)
+    }
+
+    private func apply(seed: FiloCuraSeed) {
+        person = seed.person
+        members = seed.members
+        events = seed.events
+        doctors = seed.doctors
+        visits = seed.visits
+        medications = seed.medications
+        expenses = seed.expenses
+        reimbursements = seed.reimbursements
+        tasks = seed.tasks
+        notes = seed.notes
+        notifications = seed.notifications
+        doctorDocuments = []
+        places = seed.places
+        personDocuments = seed.personDocuments
+    }
+
     var unreadNotificationCount: Int {
         notifications.filter { !$0.isRead }.count
     }
@@ -804,6 +825,49 @@ final class FiloCuraStore: ObservableObject {
 struct FiloCuraSeed {
     static let sample = FiloCuraSeed()
 
+    static func starter(personName: String, relationName: String, city: String, userName: String, userRole: MemberRole) -> FiloCuraSeed {
+        let cleanPersonName = personName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanRelation = relationName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanCity = city.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanUserName = userName.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        let person = CarePerson(
+            id: personID,
+            name: cleanPersonName.isEmpty ? "Persona assistita" : cleanPersonName,
+            age: 0,
+            relationName: cleanRelation.isEmpty ? "Persona cara" : cleanRelation,
+            city: cleanCity.isEmpty ? "Citta da completare" : cleanCity,
+            summary: "Profilo appena creato. Aggiungi farmaci, visite, documenti e persone quando sei pronto."
+        )
+
+        let owner = FamilyMember(
+            id: annaID,
+            name: cleanUserName.isEmpty ? "Io" : cleanUserName,
+            relation: userRole == .badante ? "Assistente" : "Referente",
+            role: userRole,
+            phone: "",
+            email: "",
+            avatarSeed: "anna",
+            notificationsEnabled: true
+        )
+
+        return FiloCuraSeed(
+            person: person,
+            members: [owner],
+            events: [],
+            doctors: [],
+            visits: [],
+            medications: [],
+            expenses: [],
+            reimbursements: [],
+            tasks: [],
+            notes: [],
+            notifications: [],
+            places: [],
+            personDocuments: []
+        )
+    }
+
     static let personID = UUID(uuidString: "10000000-0000-0000-0000-000000000001")!
     static let annaID = UUID(uuidString: "10000000-0000-0000-0000-000000000101")!
     static let lucaID = UUID(uuidString: "10000000-0000-0000-0000-000000000102")!
@@ -836,6 +900,36 @@ struct FiloCuraSeed {
     let notifications: [NotificationItem]
     let places: [SavedPlace]
     let personDocuments: [PersonDocument]
+
+    private init(
+        person: CarePerson,
+        members: [FamilyMember],
+        events: [CareEvent],
+        doctors: [DoctorContact],
+        visits: [ClinicalVisit],
+        medications: [Medication],
+        expenses: [Expense],
+        reimbursements: [Reimbursement],
+        tasks: [CareTask],
+        notes: [CareNote],
+        notifications: [NotificationItem],
+        places: [SavedPlace],
+        personDocuments: [PersonDocument]
+    ) {
+        self.person = person
+        self.members = members
+        self.events = events
+        self.doctors = doctors
+        self.visits = visits
+        self.medications = medications
+        self.expenses = expenses
+        self.reimbursements = reimbursements
+        self.tasks = tasks
+        self.notes = notes
+        self.notifications = notifications
+        self.places = places
+        self.personDocuments = personDocuments
+    }
 
     init() {
         person = CarePerson(

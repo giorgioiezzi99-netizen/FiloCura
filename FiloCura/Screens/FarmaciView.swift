@@ -33,11 +33,28 @@ struct FarmaciView: View {
                 showTherapyList = true
             }
 
+            if store.medications.isEmpty {
+                FirstUseTipCard(
+                    title: "Aggiungi la prima terapia",
+                    detail: "Imposta nome, dosaggio, frequenza e uno o piu orari. Poi Home mostrera cosa va preso oggi.",
+                    symbol: "pills.fill",
+                    tint: FCTheme.coral,
+                    actionTitle: "Aggiungi farmaco",
+                    action: {
+                    showAddMedication = true
+                    }
+                )
+            }
+
             SectionTitle(title: "Dosi di oggi")
 
             VStack(spacing: 14) {
-                ForEach(displayedMedications) { medication in
-                    MedicationCard(medication: medication)
+                if displayedMedications.isEmpty {
+                    EmptyMedicationList()
+                } else {
+                    ForEach(displayedMedications) { medication in
+                        MedicationCard(medication: medication)
+                    }
                 }
             }
 
@@ -120,6 +137,24 @@ private struct CompactMedicationMetric: View {
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity)
         .fcCard(radius: 16)
+    }
+}
+
+private struct EmptyMedicationList: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            FCIconBubble(symbol: "pills", tint: FCTheme.mutedText, softTint: FCTheme.surface, size: 48)
+            Text("Nessuna dose per oggi")
+                .font(.system(size: 19, weight: .bold, design: .rounded))
+                .foregroundStyle(FCTheme.text)
+            Text("Quando aggiungi una terapia, le dosi del giorno appariranno qui in ordine di orario.")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(FCTheme.mutedText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .fcCard(radius: 18)
     }
 }
 

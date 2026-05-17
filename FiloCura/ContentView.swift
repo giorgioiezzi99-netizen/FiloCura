@@ -8,12 +8,85 @@
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject private var store = FiloCuraStore()
+    @AppStorage(FiloFirstRunKeys.didCompleteOnboarding) private var didCompleteOnboarding = false
+    @AppStorage(FiloFirstRunKeys.launchMode) private var launchMode = "demo"
+    @AppStorage(FiloFirstRunKeys.personName) private var savedPersonName = ""
+    @AppStorage(FiloFirstRunKeys.relationName) private var savedRelationName = ""
+    @AppStorage(FiloFirstRunKeys.city) private var savedCity = ""
+    @AppStorage(FiloFirstRunKeys.userName) private var savedUserName = ""
+    @AppStorage(FiloFirstRunKeys.userRole) private var savedUserRole = MemberRole.referente.rawValue
+    @AppStorage(FiloFirstRunKeys.focusAreas) private var savedFocusAreas = ""
+    @AppStorage(FiloFirstRunKeys.homeGuideDismissed) private var homeGuideDismissed = false
+    @StateObject private var store: FiloCuraStore
+
+    init() {
+        _store = StateObject(wrappedValue: FiloCuraStore(seed: Self.initialSeed()))
+    }
 
     var body: some View {
-        FiloCuraRootView()
-            .environmentObject(store)
+        Group {
+            if didCompleteOnboarding {
+                FiloCuraRootView()
+                    .environmentObject(store)
+            } else {
+                FirstRunOnboardingView { configuration in
+                    completeOnboarding(configuration)
+                }
+                .environmentObject(store)
+            }
+        }
+        .preferredColorScheme(.light)
     }
+
+    private func completeOnboarding(_ configuration: OnboardingConfiguration) {
+        if configuration.usesDemo {
+            launchMode = "demo"
+            store.reset(to: .sample)
+        } else {
+            launchMode = "clean"
+            savedPersonName = configuration.personName
+            savedRelationName = configuration.relationName
+            savedCity = configuration.city
+            savedUserName = configuration.userName
+            savedUserRole = configuration.userRole.rawValue
+            savedFocusAreas = configuration.focusAreas.map(\.rawValue).sorted().joined(separator: ",")
+            store.reset(to: configuration.seed)
+        }
+
+        homeGuideDismissed = false
+        didCompleteOnboarding = true
+    }
+
+    private static func initialSeed() -> FiloCuraSeed {
+        let defaults = UserDefaults.standard
+        guard defaults.bool(forKey: FiloFirstRunKeys.didCompleteOnboarding),
+              defaults.string(forKey: FiloFirstRunKeys.launchMode) == "clean" else {
+            return .sample
+        }
+
+        let roleValue = defaults.string(forKey: FiloFirstRunKeys.userRole) ?? MemberRole.referente.rawValue
+        let role = MemberRole(rawValue: roleValue) ?? .referente
+
+        return .starter(
+            personName: defaults.string(forKey: FiloFirstRunKeys.personName) ?? "",
+            relationName: defaults.string(forKey: FiloFirstRunKeys.relationName) ?? "",
+            city: defaults.string(forKey: FiloFirstRunKeys.city) ?? "",
+            userName: defaults.string(forKey: FiloFirstRunKeys.userName) ?? "",
+            userRole: role
+        )
+    }
+}
+
+enum FiloFirstRunKeys {
+    static let didCompleteOnboarding = "filocura.didCompleteOnboarding"
+    static let launchMode = "filocura.launchMode"
+    static let personName = "filocura.onboarding.personName"
+    static let relationName = "filocura.onboarding.relationName"
+    static let city = "filocura.onboarding.city"
+    static let userName = "filocura.onboarding.userName"
+    static let userRole = "filocura.onboarding.userRole"
+    static let focusAreas = "filocura.onboarding.focusAreas"
+    static let homeGuideDismissed = "filocura.homeGuideDismissed"
 }
 
 struct FiloCuraRootView: View {

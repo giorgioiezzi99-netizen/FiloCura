@@ -20,6 +20,19 @@ struct MembriView: View {
             }
             .buttonStyle(.plain)
 
+            if store.members.count <= 1 {
+                FirstUseTipCard(
+                    title: "Invita chi ti aiuta",
+                    detail: "Aggiungi familiari o assistenti cosi ognuno vede compiti, note e promemoria utili.",
+                    symbol: "person.badge.plus",
+                    tint: FCTheme.green,
+                    actionTitle: "Invita membro",
+                    action: {
+                    invitePresented = true
+                    }
+                )
+            }
+
             VStack(alignment: .leading, spacing: 12) {
                 SectionTitle(title: "Cerchia di cura")
                 Text("Spazio condiviso per \(store.person.name). Si entra solo con invito e ogni ruolo vede solo cio che serve.")

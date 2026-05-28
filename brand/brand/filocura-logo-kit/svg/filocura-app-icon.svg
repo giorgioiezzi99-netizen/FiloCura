@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">FiloCura app icon tile</title>
+  <desc id="desc">Rounded square app icon with the FiloCura shield-heart mark.</desc>
+  <rect width="1024" height="1024" fill="#F7FAFC"/>
+  <rect x="34" y="34" width="956" height="956" rx="196" fill="none" stroke="#D8E2EA" stroke-width="12"/>
+  <g transform="translate(168 120) scale(1.34)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 58C207 91 151 105 96 112C68 116 48 138 46 166C36 287 96 397 210 450" stroke="#0D1B2A" stroke-width="24"/>
+    <path d="M256 58C305 91 361 105 416 112C444 116 464 138 466 166C476 287 416 397 302 450" stroke="#0D1B2A" stroke-width="24"/>
+    <path d="M256 346C236 309 151 276 151 205C151 163 198 139 230 168C245 181 252 195 256 207C260 195 267 181 282 168C314 139 361 163 361 205C361 276 276 309 256 346Z" stroke="#0D1B2A" stroke-width="22"/>
+    <path d="M256 346C259 371 258 396 256 424" stroke="#14B8A6" stroke-width="20"/>
+    <path d="M228 358L284 396M284 358L228 396M236 415L276 383M276 415L236 383" stroke="#14B8A6" stroke-width="20"/>
+  </g>
+</svg>

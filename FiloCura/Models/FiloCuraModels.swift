@@ -1,12 +1,12 @@
 import Foundation
 
-enum MemberRole: String, CaseIterable {
+enum MemberRole: String, CaseIterable, Codable {
     case referente = "Referente"
     case familiare = "Familiare"
     case badante = "Assistente"
 }
 
-struct CarePerson: Identifiable {
+struct CarePerson: Identifiable, Codable {
     let id: UUID
     var name: String
     var age: Int
@@ -19,14 +19,14 @@ struct CarePerson: Identifiable {
     var parkingPermitInfo: String = ""
 }
 
-struct FamilyMember: Identifiable {
+struct FamilyMember: Identifiable, Codable {
     let id: UUID
-    let name: String
-    let relation: String
-    let role: MemberRole
-    let phone: String
-    let email: String
-    let avatarSeed: String
+    var name: String
+    var relation: String
+    var role: MemberRole
+    var phone: String
+    var email: String
+    var avatarSeed: String
     var notificationsEnabled: Bool
     var initials: String {
         name.split(separator: " ")
@@ -37,7 +37,7 @@ struct FamilyMember: Identifiable {
     }
 }
 
-enum CareCategory: String, CaseIterable, Identifiable {
+enum CareCategory: String, CaseIterable, Identifiable, Codable {
     case salute = "Salute"
     case farmaci = "Farmaci"
     case umore = "Umore"
@@ -61,7 +61,7 @@ enum CareCategory: String, CaseIterable, Identifiable {
     }
 }
 
-enum EventCategory: String, CaseIterable, Identifiable {
+enum EventCategory: String, CaseIterable, Identifiable, Codable {
     case visitaMedica = "Visita medica"
     case esame = "Esame"
     case farmaco = "Farmaco"
@@ -93,7 +93,7 @@ enum EventCategory: String, CaseIterable, Identifiable {
     }
 }
 
-enum PrototypeStatus: String, CaseIterable {
+enum PrototypeStatus: String, CaseIterable, Codable {
     case pending = "In attesa"
     case completed = "Completato"
     case confirmed = "Confermato"
@@ -101,7 +101,7 @@ enum PrototypeStatus: String, CaseIterable {
     case missed = "Saltato"
 }
 
-struct CareEvent: Identifiable {
+struct CareEvent: Identifiable, Codable {
     let id: UUID
     var title: String
     var category: EventCategory
@@ -116,7 +116,7 @@ struct CareEvent: Identifiable {
     var priority: TaskPriority = .medium
 }
 
-struct DoctorContact: Identifiable {
+struct DoctorContact: Identifiable, Codable {
     let id: UUID
     var name: String
     var specialty: String
@@ -128,7 +128,7 @@ struct DoctorContact: Identifiable {
     var isFavorite: Bool = false
 }
 
-struct ClinicalVisit: Identifiable {
+struct ClinicalVisit: Identifiable, Codable {
     let id: UUID
     var doctorID: UUID
     var dateText: String
@@ -142,13 +142,13 @@ struct ClinicalVisit: Identifiable {
     var isFavorite: Bool = false
 }
 
-enum DoctorDocumentKind: String, CaseIterable {
+enum DoctorDocumentKind: String, CaseIterable, Codable {
     case scan
     case photo
     case pdf
 }
 
-enum DocumentTag: String, CaseIterable, Identifiable {
+enum DocumentTag: String, CaseIterable, Identifiable, Codable {
     case ricetta = "Ricetta"
     case esame = "Esame"
     case farmacia = "Farmacia"
@@ -203,7 +203,7 @@ enum DocumentTag: String, CaseIterable, Identifiable {
     }
 }
 
-struct DoctorDocument: Identifiable {
+struct DoctorDocument: Identifiable, Codable {
     let id: UUID
     var doctorID: UUID
     var name: String
@@ -219,7 +219,7 @@ struct DoctorDocument: Identifiable {
     }
 }
 
-enum PersonDocumentKind: String, CaseIterable, Identifiable {
+enum PersonDocumentKind: String, CaseIterable, Identifiable, Codable {
     case identity = "Documento identita"
     case fiscalCode = "Codice fiscale"
     case disability = "Invalidita"
@@ -239,7 +239,7 @@ enum PersonDocumentKind: String, CaseIterable, Identifiable {
     }
 }
 
-struct PersonDocument: Identifiable {
+struct PersonDocument: Identifiable, Codable {
     let id: UUID
     var name: String
     var detail: String
@@ -254,7 +254,7 @@ struct PersonDocument: Identifiable {
     }
 }
 
-enum SavedPlaceKind: String, CaseIterable, Identifiable {
+enum SavedPlaceKind: String, CaseIterable, Identifiable, Codable {
     case pharmacy = "Farmacia"
     case hospital = "Ospedale"
     case grocery = "Spesa"
@@ -274,7 +274,7 @@ enum SavedPlaceKind: String, CaseIterable, Identifiable {
     }
 }
 
-struct SavedPlace: Identifiable {
+struct SavedPlace: Identifiable, Codable {
     let id: UUID
     var name: String
     var kind: SavedPlaceKind
@@ -284,13 +284,13 @@ struct SavedPlace: Identifiable {
     var isFavorite: Bool
 }
 
-enum MedicationDoseStatus: String, CaseIterable {
+enum MedicationDoseStatus: String, CaseIterable, Codable {
     case pending = "Da prendere"
     case taken = "Presa"
     case missed = "Saltata"
 }
 
-struct Medication: Identifiable {
+struct Medication: Identifiable, Codable {
     let id: UUID
     var name: String
     var dosage: String
@@ -304,7 +304,33 @@ struct Medication: Identifiable {
     var todayStatus: MedicationDoseStatus
 }
 
-enum ExpenseCategory: String, CaseIterable, Identifiable {
+struct MedicationEarlyDoseWarning: Identifiable, Equatable {
+    let medicationID: UUID
+    let medicationName: String
+    let scheduledTimeText: String
+    let minutesEarly: Int
+
+    var id: UUID { medicationID }
+
+    var message: String {
+        "E programmata alle \(scheduledTimeText). La stai segnando \(earlyText) prima: confermi che e gia stata data?"
+    }
+
+    private var earlyText: String {
+        let hours = minutesEarly / 60
+        let minutes = minutesEarly % 60
+
+        if hours > 0, minutes > 0 {
+            return "\(hours) h \(minutes) min"
+        }
+        if hours > 0 {
+            return hours == 1 ? "1 ora" : "\(hours) ore"
+        }
+        return "\(minutes) min"
+    }
+}
+
+enum ExpenseCategory: String, CaseIterable, Identifiable, Codable {
     case medicines = "Farmaci"
     case privateVisit = "Visite"
     case exams = "Esami"
@@ -330,7 +356,7 @@ enum ExpenseCategory: String, CaseIterable, Identifiable {
     }
 }
 
-struct Expense: Identifiable {
+struct Expense: Identifiable, Codable {
     let id: UUID
     var title: String
     var amount: Double
@@ -348,28 +374,29 @@ struct Expense: Identifiable {
     }
 }
 
-struct Reimbursement: Identifiable {
+struct Reimbursement: Identifiable, Codable {
     let id: UUID
     var debtor: UUID
     var creditor: UUID
     var amount: Double
     var note: String
     var isPaid: Bool = false
+    var sourceExpenseID: UUID? = nil
 }
 
-enum TaskPriority: String, CaseIterable {
+enum TaskPriority: String, CaseIterable, Codable {
     case low = "Bassa"
     case medium = "Media"
     case high = "Alta"
 }
 
-enum TaskStatus: String, CaseIterable {
+enum TaskStatus: String, CaseIterable, Codable {
     case open = "Aperto"
     case inProgress = "In corso"
     case done = "Completato"
 }
 
-struct CareTask: Identifiable {
+struct CareTask: Identifiable, Codable {
     let id: UUID
     var title: String
     var dueText: String
@@ -381,7 +408,7 @@ struct CareTask: Identifiable {
     var relatedCategory: CareCategory
 }
 
-struct CareNote: Identifiable {
+struct CareNote: Identifiable, Codable {
     let id: UUID
     var authorID: UUID
     var dateText: String
@@ -397,7 +424,7 @@ struct CareNote: Identifiable {
     }
 }
 
-enum NotificationKind: String, CaseIterable {
+enum NotificationKind: String, CaseIterable, Codable {
     case appointment = "Appuntamento"
     case medication = "Farmaco"
     case task = "Compito"
@@ -415,16 +442,17 @@ enum NotificationKind: String, CaseIterable {
     }
 }
 
-struct NotificationItem: Identifiable {
+struct NotificationItem: Identifiable, Codable {
     let id: UUID
     var kind: NotificationKind
     var title: String
     var detail: String
     var timeText: String
     var isRead: Bool
+    var relatedItemID: UUID? = nil
 }
 
-enum QuickAction: String, CaseIterable, Identifiable {
+enum QuickAction: String, CaseIterable, Identifiable, Codable {
     case appointment = "Visita"
     case expense = "Spesa"
     case note = "Nota"
@@ -442,15 +470,16 @@ enum QuickAction: String, CaseIterable, Identifiable {
     }
 }
 
-enum AppTab: String, CaseIterable, Identifiable {
+enum AppTab: String, CaseIterable, Identifiable, Codable {
     case today = "Oggi"
     case agenda = "Agenda"
     case folder = "Fascicolo"
     case medications = "Farmaci"
     case expenses = "Spese"
     case tasks = "Compiti"
-    case diary = "Diario"
+    case diary = "Bacheca"
     case members = "Membri"
+    case more = "Altro"
 
     var id: String { rawValue }
 
@@ -470,8 +499,9 @@ enum AppTab: String, CaseIterable, Identifiable {
         case .medications: "pills.fill"
         case .expenses: "wallet.pass.fill"
         case .tasks: "checklist"
-        case .diary: "text.bubble.fill"
+        case .diary: "rectangle.stack.fill"
         case .members: "person.2.fill"
+        case .more: "square.grid.2x2.fill"
         }
     }
 }

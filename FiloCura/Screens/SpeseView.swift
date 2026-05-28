@@ -63,7 +63,7 @@ struct SpeseView: View {
                             selectedCategory = nil
                         }
 
-                        VStack(spacing: 0) {
+                        LazyVStack(spacing: 10) {
                             if visibleExpenses.isEmpty {
                                 EmptyExpenseList()
                             } else {
@@ -74,15 +74,9 @@ struct SpeseView: View {
                                         ExpenseRow(expense: expense)
                                     }
                                     .buttonStyle(.plain)
-
-                                    if expense.id != visibleExpenses.last?.id {
-                                        Divider().overlay(FCTheme.border.opacity(0.45)).padding(.leading, 78)
-                                    }
                                 }
                             }
                         }
-                        .padding(.vertical, 8)
-                        .fcCard()
 
                         SectionTitle(title: "Rimborsi da saldare")
                             .id("rimborsi")
@@ -128,14 +122,16 @@ private struct ExpenseSummaryCard: View {
     @EnvironmentObject private var store: FiloCuraStore
     let openReimbursements: () -> Void
 
+    private let budget: Double = 700
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 16) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Riepilogo mese")
                         .font(.system(size: 19, weight: .bold, design: .rounded))
                         .foregroundStyle(FCTheme.text)
-                    Text("Budget famiglia €700")
+                    Text("Budget famiglia \(budget.euro)")
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(FCTheme.mutedText)
                 }
@@ -147,48 +143,74 @@ private struct ExpenseSummaryCard: View {
                     .background(Circle().fill(FCTheme.greenSoft))
             }
 
-            HStack(spacing: 10) {
-                ExpenseSummaryMetric(title: "Totale", value: store.monthlyTotal.euro, symbol: "wallet.pass", tint: FCTheme.teal)
-                Button(action: openReimbursements) {
-                    ExpenseSummaryMetric(title: "Rimborsi", value: store.pendingReimbursementTotal.euro, symbol: "arrow.clockwise", tint: FCTheme.amber)
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .lastTextBaseline) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Speso finora")
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(FCTheme.mutedText)
+                        Text(store.monthlyTotal.euro)
+                            .font(.system(size: 34, weight: .bold, design: .rounded))
+                            .foregroundStyle(FCTheme.tealDark)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                    }
+
+                    Spacer()
+
+                    VStack(alignment: .trailing, spacing: 4) {
+                        Text("Residuo")
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(FCTheme.mutedText)
+                        Text(max(0.0, budget - store.monthlyTotal).euro)
+                            .font(.system(size: 22, weight: .bold, design: .rounded))
+                            .foregroundStyle(FCTheme.green)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                    }
                 }
-                .buttonStyle(.plain)
-                ExpenseSummaryMetric(title: "Residuo", value: max(0.0, 700 - store.monthlyTotal).euro, symbol: "chart.bar.fill", tint: FCTheme.green)
+
+                ProgressView(value: min(store.monthlyTotal / budget, 1))
+                    .tint(store.monthlyTotal > budget ? FCTheme.coral : FCTheme.teal)
+                    .scaleEffect(x: 1, y: 1.35, anchor: .center)
+
+                HStack(spacing: 8) {
+                    ExpenseSummaryPill(title: "\(store.expenses.count) spese", symbol: "list.bullet.rectangle", tint: FCTheme.teal)
+                    Button(action: openReimbursements) {
+                        ExpenseSummaryPill(title: "\(store.pendingReimbursementTotal.euro) rimborsi", symbol: "arrow.clockwise", tint: FCTheme.amber)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Rimborsi \(store.pendingReimbursementTotal.euro)")
+                    Spacer(minLength: 0)
+                }
             }
+            .padding(14)
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(FCTheme.tealSoft.opacity(0.75)))
         }
         .padding(16)
         .fcCard()
     }
 }
 
-private struct ExpenseSummaryMetric: View {
+private struct ExpenseSummaryPill: View {
     let title: String
-    let value: String
     let symbol: String
     let tint: Color
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
+        HStack(spacing: 6) {
             Image(systemName: symbol)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(tint)
-                .frame(width: 30, height: 30)
-                .background(Circle().fill(tint.opacity(0.14)))
-            Text(title)
                 .font(.system(size: 12, weight: .bold))
-                .foregroundStyle(FCTheme.mutedText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-            Text(value)
-                .font(.system(size: 20, weight: .bold, design: .rounded))
+                .foregroundStyle(tint)
+            Text(title)
+                .font(.system(size: 12, weight: .bold, design: .rounded))
                 .foregroundStyle(FCTheme.text)
                 .lineLimit(1)
-                .minimumScaleFactor(0.72)
         }
-        .padding(11)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FCTheme.background.opacity(0.65)))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(FCTheme.border.opacity(0.45), lineWidth: 1))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(Capsule().fill(tint.opacity(0.12)))
+        .overlay(Capsule().stroke(tint.opacity(0.18), lineWidth: 1))
     }
 }
 
@@ -235,44 +257,79 @@ private struct ExpenseBreakdownCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Spese per categoria")
-                    .font(.system(size: 19, weight: .bold, design: .rounded))
-                    .foregroundStyle(FCTheme.text)
-                Text("Questo mese")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(FCTheme.mutedText)
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Categorie")
+                        .font(.system(size: 19, weight: .bold, design: .rounded))
+                        .foregroundStyle(FCTheme.text)
+                    Text("Questo mese")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(FCTheme.mutedText)
+                }
+
+                Spacer()
+
+                if selectedCategory != nil {
+                    Button {
+                        withAnimation(.spring(response: 0.24, dampingFraction: 0.88)) {
+                            selectedCategory = nil
+                        }
+                    } label: {
+                        Text("Tutte")
+                            .font(.system(size: 13, weight: .bold, design: .rounded))
+                            .foregroundStyle(FCTheme.teal)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .background(Capsule().fill(FCTheme.tealSoft))
+                    }
+                    .buttonStyle(.plain)
+                }
             }
 
-            HStack(alignment: .center, spacing: 15) {
+            HStack(alignment: .top, spacing: 16) {
                 DonutChart(data: grouped, total: store.monthlyTotal)
-                    .frame(width: 112, height: 112)
+                    .frame(width: 86, height: 86)
+                    .padding(.top, 3)
 
-                VStack(spacing: 9) {
+                VStack(spacing: 8) {
                     ForEach(grouped.prefix(5), id: \.0.id) { item in
                         Button {
                             withAnimation(.spring(response: 0.24, dampingFraction: 0.88)) {
                                 selectedCategory = selectedCategory == item.0 ? nil : item.0
                             }
                         } label: {
-                            HStack(spacing: 9) {
-                                Circle()
-                                    .fill(FCTheme.tint(for: item.0))
-                                    .frame(width: 10, height: 10)
-                                Text(item.0.rawValue)
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .foregroundStyle(FCTheme.text)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.82)
-                                Spacer()
-                                Text(item.1.euro)
-                                    .font(.system(size: 14, weight: .medium))
-                                    .foregroundStyle(FCTheme.mutedText)
+                            VStack(alignment: .leading, spacing: 6) {
+                                HStack(spacing: 8) {
+                                    Circle()
+                                        .fill(FCTheme.tint(for: item.0))
+                                        .frame(width: 9, height: 9)
+                                    Text(item.0.rawValue)
+                                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                                        .foregroundStyle(FCTheme.text)
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.82)
+                                    Spacer()
+                                    Text(item.1.euro)
+                                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                                        .foregroundStyle(FCTheme.text)
+                                        .lineLimit(1)
+                                }
+
+                                GeometryReader { proxy in
+                                    Capsule()
+                                        .fill(FCTheme.border.opacity(0.35))
+                                        .overlay(alignment: .leading) {
+                                            Capsule()
+                                                .fill(FCTheme.tint(for: item.0))
+                                                .frame(width: proxy.size.width * categoryShare(for: item.1))
+                                        }
+                                }
+                                .frame(height: 6)
                             }
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 6)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 9)
                             .background(
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
                                     .fill(selectedCategory == item.0 ? FCTheme.tealSoft : Color.clear)
                             )
                         }
@@ -285,6 +342,11 @@ private struct ExpenseBreakdownCard: View {
         .padding(16)
         .fcCard()
     }
+
+    private func categoryShare(for amount: Double) -> CGFloat {
+        guard store.monthlyTotal > 0 else { return 0 }
+        return CGFloat(min(amount / store.monthlyTotal, 1))
+    }
 }
 
 private struct DonutChart: View {
@@ -294,21 +356,24 @@ private struct DonutChart: View {
     var body: some View {
         ZStack {
             Circle()
-                .stroke(FCTheme.border.opacity(0.35), lineWidth: 28)
+                .stroke(FCTheme.border.opacity(0.35), lineWidth: 18)
             ForEach(Array(data.enumerated()), id: \.offset) { index, item in
                 Circle()
                     .trim(from: start(for: index), to: end(for: index))
-                    .stroke(FCTheme.tint(for: item.0), style: StrokeStyle(lineWidth: 28, lineCap: .butt))
+                    .stroke(FCTheme.tint(for: item.0), style: StrokeStyle(lineWidth: 18, lineCap: .round))
                     .rotationEffect(.degrees(-90))
             }
-            VStack(spacing: 0) {
+            VStack(spacing: 1) {
                 Text(total.euro)
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundStyle(FCTheme.tealDark)
-                Text("totali")
-                    .font(.system(size: 12, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
+                Text("totale")
+                    .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(FCTheme.mutedText)
             }
+            .padding(14)
         }
     }
 
@@ -330,35 +395,60 @@ private struct ExpenseRow: View {
     let expense: Expense
 
     var body: some View {
-        HStack(spacing: 13) {
-            RoundedRectangle(cornerRadius: 11, style: .continuous)
-                .fill(FCTheme.softTint(for: expense.category.eventProxy))
-                .frame(width: 52, height: 52)
-                .overlay(
-                    Image(systemName: expense.category.symbol)
-                        .font(.system(size: 21, weight: .semibold))
-                        .foregroundStyle(FCTheme.tint(for: expense.category))
-                )
-            VStack(alignment: .leading, spacing: 4) {
-                Text(expense.title)
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
-                    .foregroundStyle(FCTheme.text)
-                Text("\(expense.dateText) · pagato da \(store.memberName(for: expense.paidBy))")
-                    .font(.system(size: 14, weight: .medium))
+        HStack(alignment: .center, spacing: 13) {
+            FCIconBubble(
+                symbol: expense.category.symbol,
+                tint: FCTheme.tint(for: expense.category),
+                softTint: FCTheme.softTint(for: expense.category.eventProxy),
+                size: 50
+            )
+
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(expense.title)
+                        .font(.system(size: 18, weight: .bold, design: .rounded))
+                        .foregroundStyle(FCTheme.text)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.82)
+
+                    Spacer(minLength: 8)
+
+                    Text(expense.amount.euro)
+                        .font(.system(size: 18, weight: .bold, design: .rounded))
+                        .foregroundStyle(FCTheme.text)
+                        .lineLimit(1)
+                }
+
+                Text("\(expense.dateText) · \(store.memberName(for: expense.paidBy))")
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(FCTheme.mutedText)
-                Text(expense.receiptName)
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(FCTheme.teal)
+                    .lineLimit(1)
+
+                HStack(spacing: 7) {
+                    Text(expense.category.rawValue)
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundStyle(FCTheme.tint(for: expense.category))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 5)
+                        .background(Capsule().fill(FCTheme.softTint(for: expense.category.eventProxy)))
+
+                    Text(ExpenseSplitText.rowSummary(expense, store: store))
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundStyle(FCTheme.teal)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.78)
+
+                    Spacer(minLength: 0)
+                }
             }
-            Spacer()
-            Text(expense.amount.euro)
-                .font(.system(size: 18, weight: .bold, design: .rounded))
-                .foregroundStyle(FCTheme.text)
+
             Image(systemName: "chevron.right")
-                .foregroundStyle(FCTheme.mutedText)
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(FCTheme.mutedText.opacity(0.75))
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(FCTheme.surface))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(FCTheme.border.opacity(0.55), lineWidth: 1))
     }
 }
 
@@ -483,25 +573,7 @@ private struct ExpenseDetailSheet: View {
                     .padding(18)
                     .fcCard()
 
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("Divisione")
-                            .font(.system(size: 18, weight: .bold, design: .rounded))
-                            .foregroundStyle(FCTheme.text)
-                        ForEach(currentExpense.splitBetween, id: \.self) { memberID in
-                            HStack {
-                                Text(store.memberName(for: memberID))
-                                    .font(.system(size: 15, weight: .semibold))
-                                    .foregroundStyle(FCTheme.text)
-                                Spacer()
-                                Text((currentExpense.amount / Double(max(currentExpense.splitBetween.count, 1))).euro)
-                                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                                    .foregroundStyle(FCTheme.tealDark)
-                            }
-                            .padding(.vertical, 4)
-                        }
-                    }
-                    .padding(18)
-                    .fcCard()
+                    ExpenseSplitDetailCard(expense: currentExpense)
                 }
                 .padding(20)
                 .padding(.bottom, 24)
@@ -528,6 +600,259 @@ private struct ExpenseDetailSheet: View {
         }
         .presentationDetents([.medium, .large])
         .presentationBackground(FCTheme.background)
+    }
+}
+
+private struct ExpenseSplitDetailCard: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    let expense: Expense
+
+    private var participants: [UUID] {
+        ExpenseSplitText.normalized(expense.splitBetween, paidBy: expense.paidBy, members: store.members)
+    }
+
+    private var share: Double {
+        expense.amount / Double(max(participants.count, 1))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 12) {
+                FCIconBubble(
+                    symbol: participants.count > 1 ? "person.3.fill" : "person.fill.checkmark",
+                    tint: FCTheme.teal,
+                    softTint: FCTheme.tealSoft,
+                    size: 46
+                )
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Divisione")
+                        .font(.system(size: 18, weight: .bold, design: .rounded))
+                        .foregroundStyle(FCTheme.text)
+                    Text(ExpenseSplitText.detailSummary(expense, store: store))
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(FCTheme.mutedText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            VStack(spacing: 8) {
+                ForEach(participants, id: \.self) { memberID in
+                    HStack(spacing: 10) {
+                        AvatarView(
+                            name: store.memberName(for: memberID),
+                            seed: store.members.first(where: { $0.id == memberID })?.avatarSeed ?? "family",
+                            size: 34
+                        )
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(store.memberName(for: memberID))
+                                .font(.system(size: 15, weight: .bold))
+                                .foregroundStyle(FCTheme.text)
+                            Text(memberID == expense.paidBy ? "Ha anticipato la spesa" : "Quota da rimborsare")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(FCTheme.mutedText)
+                        }
+                        Spacer()
+                        Text(share.euro)
+                            .font(.system(size: 15, weight: .bold, design: .rounded))
+                            .foregroundStyle(memberID == expense.paidBy ? FCTheme.green : FCTheme.tealDark)
+                    }
+                    .padding(10)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(FCTheme.background.opacity(0.58)))
+                }
+            }
+        }
+        .padding(18)
+        .fcCard()
+    }
+}
+
+private enum ExpenseSplitMode: String, CaseIterable, Identifiable {
+    case personal = "Solo chi ha pagato"
+    case shared = "Condivisa"
+
+    var id: String { rawValue }
+}
+
+private struct ExpenseSplitSection: View {
+    let amount: Double
+    let paidBy: UUID
+    let members: [FamilyMember]
+    @Binding var mode: ExpenseSplitMode
+    @Binding var selectedMembers: Set<UUID>
+
+    private var participants: [FamilyMember] {
+        ExpenseSplitText.normalized(Array(selectedMembers), paidBy: paidBy, members: members)
+            .compactMap { id in members.first { $0.id == id } }
+    }
+
+    private var share: Double {
+        amount / Double(max(participants.count, 1))
+    }
+
+    var body: some View {
+        ExpenseSheetSection(title: "Divisione") {
+            Picker("Tipo divisione", selection: $mode) {
+                ForEach(ExpenseSplitMode.allCases) { option in
+                    Text(option.rawValue).tag(option)
+                }
+            }
+            .pickerStyle(.segmented)
+            .tint(FCTheme.teal)
+            .onChange(of: mode) { _, newMode in
+                if newMode == .personal {
+                    selectedMembers = [paidBy]
+                } else {
+                    selectedMembers.insert(paidBy)
+                }
+            }
+
+            Divider().overlay(FCTheme.border.opacity(0.45))
+
+            if mode == .personal {
+                ExpenseSplitInfoBox(
+                    symbol: "person.fill.checkmark",
+                    title: "Nessun rimborso",
+                    detail: "La spesa resta registrata come pagata da \(firstName(for: paidBy))."
+                )
+            } else {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Chi partecipa")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(FCTheme.mutedText)
+
+                    ForEach(members) { member in
+                        Button {
+                            toggle(member.id)
+                        } label: {
+                            HStack(spacing: 11) {
+                                Image(systemName: selectedMembers.contains(member.id) ? "checkmark.circle.fill" : "circle")
+                                    .font(.system(size: 20, weight: .semibold))
+                                    .foregroundStyle(selectedMembers.contains(member.id) ? FCTheme.teal : FCTheme.mutedText.opacity(0.55))
+                                AvatarView(name: member.name, seed: member.avatarSeed, size: 32)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(member.name)
+                                        .font(.system(size: 15, weight: .bold))
+                                        .foregroundStyle(FCTheme.text)
+                                    if member.id == paidBy {
+                                        Text("Chi ha pagato")
+                                            .font(.system(size: 12, weight: .semibold))
+                                            .foregroundStyle(FCTheme.green)
+                                    }
+                                }
+                                Spacer()
+                            }
+                            .padding(.vertical, 4)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+
+                Divider().overlay(FCTheme.border.opacity(0.45))
+
+                ExpenseSplitInfoBox(
+                    symbol: "arrow.left.arrow.right.circle.fill",
+                    title: participants.count > 1 ? "Quota: \(share.euro) a persona" : "Aggiungi almeno un familiare",
+                    detail: reimbursementSummary
+                )
+            }
+        }
+    }
+
+    private var reimbursementSummary: String {
+        guard participants.count > 1 else {
+            return "Seleziona chi partecipa per preparare i rimborsi."
+        }
+        let debtors = participants
+            .filter { $0.id != paidBy }
+            .map { "\($0.name.components(separatedBy: " ").first ?? $0.name) \(share.euro)" }
+        if debtors.isEmpty {
+            return "Nessun rimborso necessario."
+        }
+        return "Da rimborsare a \(firstName(for: paidBy)): \(debtors.joined(separator: ", "))."
+    }
+
+    private func toggle(_ memberID: UUID) {
+        guard memberID != paidBy else {
+            selectedMembers.insert(memberID)
+            return
+        }
+        if selectedMembers.contains(memberID) {
+            selectedMembers.remove(memberID)
+        } else {
+            selectedMembers.insert(memberID)
+        }
+        selectedMembers.insert(paidBy)
+    }
+
+    private func firstName(for memberID: UUID) -> String {
+        members.first { $0.id == memberID }?.name.components(separatedBy: " ").first ?? "chi ha pagato"
+    }
+}
+
+private struct ExpenseSplitInfoBox: View {
+    let symbol: String
+    let title: String
+    let detail: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 11) {
+            Image(systemName: symbol)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(FCTheme.teal)
+                .frame(width: 28, height: 28)
+                .background(Circle().fill(FCTheme.tealSoft))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(FCTheme.text)
+                Text(detail)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(FCTheme.mutedText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FCTheme.tealSoft.opacity(0.58)))
+    }
+}
+
+private enum ExpenseSplitText {
+    static func normalized(_ selected: [UUID], paidBy: UUID, members: [FamilyMember]) -> [UUID] {
+        var selectedSet = Set(selected)
+        selectedSet.insert(paidBy)
+        let ordered = members.map(\.id).filter { selectedSet.contains($0) }
+        let missing = selected.filter { !ordered.contains($0) && $0 != paidBy }
+        return ordered + missing
+    }
+
+    static func rowSummary(_ expense: Expense, store: FiloCuraStore) -> String {
+        let participants = normalized(expense.splitBetween, paidBy: expense.paidBy, members: store.members)
+        if participants.count <= 1 {
+            return "Non condivisa"
+        }
+        let names = participants
+            .filter { $0 != expense.paidBy }
+            .map { store.memberName(for: $0).components(separatedBy: " ").first ?? store.memberName(for: $0) }
+            .reduce(into: [String]()) { result, name in
+                if !result.contains(name) {
+                    result.append(name)
+                }
+            }
+        guard !names.isEmpty else { return "Condivisa" }
+        if names.count <= 2 {
+            return "Condivisa con \(names.joined(separator: ", "))"
+        }
+        return "Condivisa con \(names.prefix(2).joined(separator: ", ")) +\(names.count - 2)"
+    }
+
+    static func detailSummary(_ expense: Expense, store: FiloCuraStore) -> String {
+        let participants = normalized(expense.splitBetween, paidBy: expense.paidBy, members: store.members)
+        if participants.count <= 1 {
+            return "Registrata solo su \(store.memberName(for: expense.paidBy)). Nessun rimborso creato."
+        }
+        let share = expense.amount / Double(participants.count)
+        return "\(participants.count) persone coinvolte, \(share.euro) a testa. I rimborsi sono verso \(store.memberName(for: expense.paidBy))."
     }
 }
 
@@ -572,7 +897,10 @@ private struct AddExpenseSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var title = "Farmacia Centrale"
     @State private var amount = "38,90"
+    @State private var expenseDate = Date()
     @State private var paidBy = FiloCuraSeed.annaID
+    @State private var splitMode: ExpenseSplitMode = .personal
+    @State private var splitBetween: Set<UUID> = [FiloCuraSeed.annaID]
     @State private var category: ExpenseCategory = .pharmacy
     @State private var receiptName = "Scontrino farmacia"
     @State private var notes = ""
@@ -586,6 +914,23 @@ private struct AddExpenseSheet: View {
         !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
+    private var parsedAmount: Double {
+        Double(amount.replacingOccurrences(of: ",", with: ".")) ?? 0
+    }
+
+    private var expenseMembers: [FamilyMember] {
+        store.members.filter { $0.role != .badante }
+    }
+
+    private var resolvedSplitBetween: [UUID] {
+        switch splitMode {
+        case .personal:
+            [paidBy]
+        case .shared:
+            ExpenseSplitText.normalized(Array(splitBetween), paidBy: paidBy, members: expenseMembers)
+        }
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
@@ -594,6 +939,13 @@ private struct AddExpenseSheet: View {
                         ExpenseTextField(title: "Descrizione", placeholder: "Es. Farmacia Centrale", symbol: "text.alignleft", text: $title)
                         Divider().overlay(FCTheme.border.opacity(0.45))
                         ExpenseTextField(title: "Importo", placeholder: "38,90", symbol: "eurosign.circle", text: $amount, keyboard: .decimalPad)
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+                        FiloCalendarPicker(
+                            title: "Data spesa",
+                            selection: $expenseDate,
+                            displayedComponents: [.date],
+                            summary: FiloDateText.dateString(from: expenseDate)
+                        )
                     }
 
                     ExpenseSheetSection(title: "Categoria") {
@@ -635,18 +987,13 @@ private struct AddExpenseSheet: View {
                             .lineLimit(3...5)
                     }
 
-                    HStack(spacing: 10) {
-                        Image(systemName: "person.3.fill")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(FCTheme.teal)
-                        Text("Divisa in parti uguali tra Anna, Luca e Marco")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(FCTheme.mutedText)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(14)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FCTheme.tealSoft.opacity(0.75)))
+                    ExpenseSplitSection(
+                        amount: parsedAmount,
+                        paidBy: paidBy,
+                        members: expenseMembers,
+                        mode: $splitMode,
+                        selectedMembers: $splitBetween
+                    )
                 }
                 .padding(20)
                 .padding(.bottom, 24)
@@ -661,14 +1008,15 @@ private struct AddExpenseSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Salva") {
-                        let normalized = amount.replacingOccurrences(of: ",", with: ".")
                         store.addQuickExpense(
                             title: title,
-                            amount: Double(normalized) ?? 0,
+                            amount: parsedAmount,
                             paidBy: paidBy,
                             category: category,
+                            dateText: FiloDateText.dateString(from: expenseDate),
                             receiptName: receiptName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Ricevuta spesa" : receiptName,
                             notes: notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Spesa caricata dalla famiglia." : notes,
+                            splitBetween: resolvedSplitBetween,
                             receiptFileURL: receiptFileURL,
                             receiptImageData: receiptImageData
                         )
@@ -677,6 +1025,19 @@ private struct AddExpenseSheet: View {
                     .fontWeight(.bold)
                     .disabled(!canSave)
                 }
+            }
+        }
+        .onAppear {
+            if !expenseMembers.contains(where: { $0.id == paidBy }), let firstMember = expenseMembers.first {
+                paidBy = firstMember.id
+            }
+            splitBetween = [paidBy]
+        }
+        .onChange(of: paidBy) { _, newValue in
+            if splitMode == .personal {
+                splitBetween = [newValue]
+            } else {
+                splitBetween.insert(newValue)
             }
         }
         .fullScreenCover(isPresented: $showReceiptCamera) {
@@ -769,8 +1130,10 @@ private struct ExpenseEditSheet: View {
     @State private var title: String
     @State private var amount: String
     @State private var paidBy: UUID
+    @State private var splitMode: ExpenseSplitMode
+    @State private var splitBetween: Set<UUID>
     @State private var category: ExpenseCategory
-    @State private var dateText: String
+    @State private var expenseDate: Date
     @State private var receiptName: String
     @State private var notes: String
     @State private var receiptFileURL: URL?
@@ -785,8 +1148,11 @@ private struct ExpenseEditSheet: View {
         _title = State(initialValue: expense.title)
         _amount = State(initialValue: expense.amount == floor(expense.amount) ? String(format: "%.0f", expense.amount) : String(format: "%.2f", expense.amount).replacingOccurrences(of: ".", with: ","))
         _paidBy = State(initialValue: expense.paidBy)
+        let initialSplit = Set(expense.splitBetween.isEmpty ? [expense.paidBy] : expense.splitBetween)
+        _splitMode = State(initialValue: initialSplit.count > 1 ? .shared : .personal)
+        _splitBetween = State(initialValue: initialSplit)
         _category = State(initialValue: expense.category)
-        _dateText = State(initialValue: expense.dateText)
+        _expenseDate = State(initialValue: FiloDateText.date(from: expense.dateText))
         _receiptName = State(initialValue: expense.receiptName)
         _notes = State(initialValue: expense.notes)
         _receiptFileURL = State(initialValue: expense.receiptFileURL)
@@ -795,6 +1161,23 @@ private struct ExpenseEditSheet: View {
 
     private var canSave: Bool {
         !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var parsedAmount: Double {
+        Double(amount.replacingOccurrences(of: ",", with: ".")) ?? expense.amount
+    }
+
+    private var expenseMembers: [FamilyMember] {
+        store.members.filter { $0.role != .badante }
+    }
+
+    private var resolvedSplitBetween: [UUID] {
+        switch splitMode {
+        case .personal:
+            [paidBy]
+        case .shared:
+            ExpenseSplitText.normalized(Array(splitBetween), paidBy: paidBy, members: expenseMembers)
+        }
     }
 
     var body: some View {
@@ -806,7 +1189,12 @@ private struct ExpenseEditSheet: View {
                         Divider().overlay(FCTheme.border.opacity(0.45))
                         ExpenseTextField(title: "Importo", placeholder: "38,90", symbol: "eurosign.circle", text: $amount, keyboard: .decimalPad)
                         Divider().overlay(FCTheme.border.opacity(0.45))
-                        ExpenseTextField(title: "Data", placeholder: "Oggi", symbol: "calendar", text: $dateText)
+                        FiloCalendarPicker(
+                            title: "Data spesa",
+                            selection: $expenseDate,
+                            displayedComponents: [.date],
+                            summary: FiloDateText.dateString(from: expenseDate)
+                        )
                     }
 
                     ExpenseSheetSection(title: "Categoria") {
@@ -826,6 +1214,14 @@ private struct ExpenseEditSheet: View {
                         }
                         .tint(FCTheme.teal)
                     }
+
+                    ExpenseSplitSection(
+                        amount: parsedAmount,
+                        paidBy: paidBy,
+                        members: expenseMembers,
+                        mode: $splitMode,
+                        selectedMembers: $splitBetween
+                    )
 
                     ExpenseSheetSection(title: "Ricevuta e note") {
                         ExpenseReceiptInput(
@@ -861,17 +1257,16 @@ private struct ExpenseEditSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Salva") {
-                        let normalizedAmount = amount.replacingOccurrences(of: ",", with: ".")
                         store.updateExpense(
                             expenseID: expense.id,
                             title: title,
-                            amount: Double(normalizedAmount) ?? expense.amount,
+                            amount: parsedAmount,
                             paidBy: paidBy,
                             category: category,
-                            dateText: dateText,
+                            dateText: FiloDateText.dateString(from: expenseDate),
                             receiptName: receiptName,
                             notes: notes,
-                            splitBetween: expense.splitBetween,
+                            splitBetween: resolvedSplitBetween,
                             receiptFileURL: receiptFileURL,
                             receiptImageData: receiptImageData,
                             updateReceiptAttachment: receiptAttachmentChanged
@@ -881,6 +1276,19 @@ private struct ExpenseEditSheet: View {
                     .fontWeight(.bold)
                     .disabled(!canSave)
                 }
+            }
+        }
+        .onAppear {
+            if !expenseMembers.contains(where: { $0.id == paidBy }), let firstMember = expenseMembers.first {
+                paidBy = firstMember.id
+            }
+            splitBetween.insert(paidBy)
+        }
+        .onChange(of: paidBy) { _, newValue in
+            if splitMode == .personal {
+                splitBetween = [newValue]
+            } else {
+                splitBetween.insert(newValue)
             }
         }
         .fullScreenCover(isPresented: $showReceiptCamera) {

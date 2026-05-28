@@ -10,15 +10,27 @@ struct DiarioView: View {
     @State private var selectedAttachment: DiaryAttachment?
     @State private var topDestination: ComposerDestination?
 
-    private var filteredNotes: [CareNote] {
-        guard let selectedCategory else { return store.notes }
-        return store.notes.filter { $0.category == selectedCategory }
+    private var todayNotes: [CareNote] {
+        store.notes.filter(Self.isTodayNote)
+    }
+
+    private var recentNotes: [CareNote] {
+        store.notes.filter { !Self.isTodayNote($0) }
+    }
+
+    private var attachmentCount: Int {
+        store.notes.filter { $0.attachmentName != nil }.count
+    }
+
+    nonisolated private static func isTodayNote(_ note: CareNote) -> Bool {
+        let dateText = note.dateText.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+        return dateText.contains("oggi") || dateText.contains("ora")
     }
 
     var body: some View {
         FiloScreen(
-            title: "Diario",
-            subtitle: "Aggiornamenti e cura quotidiana",
+            title: "Bacheca",
+            subtitle: "Aggiornamenti di famiglia",
             trailing: AnyView(
                 HStack(spacing: 10) {
                     HeaderIconButton(symbol: "plus") {
@@ -33,72 +45,44 @@ struct DiarioView: View {
                 }
             )
         ) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    CategoryChip(title: "Tutti", symbol: "square.stack.3d.up", isSelected: selectedCategory == nil, tint: FCTheme.teal) {
-                        selectedCategory = nil
-                    }
-                    ForEach(CareCategory.allCases.filter { $0 != .altro }) { category in
-                        CategoryChip(title: category.rawValue, symbol: category.symbol, isSelected: selectedCategory == category, tint: FCTheme.tint(for: category)) {
-                            selectedCategory = category
-                        }
-                    }
-                }
-                .padding(.vertical, 2)
-            }
-
-            DiaryOverviewStrip(
-                noteCount: filteredNotes.count,
-                taskCount: store.openTasks.count,
-                attachmentCount: filteredNotes.filter { $0.attachmentName != nil }.count
+            BachecaIntroCard(
+                todayCount: todayNotes.count,
+                attachmentCount: attachmentCount,
+                unreadCount: store.unreadNotificationCount
             )
 
             if store.notes.isEmpty {
                 FirstUseTipCard(
                     title: "Lascia il primo aggiornamento",
-                    detail: "Il diario serve per note veloci, foto, salute, pasti, umore e cose da ricordare alla famiglia.",
-                    symbol: "text.bubble.fill",
+                    detail: "Usa la bacheca per note veloci, foto e aggiornamenti che la famiglia deve vedere.",
+                    symbol: "rectangle.stack.fill",
                     tint: FCTheme.teal,
                     actionTitle: "Aggiungi nota",
                     action: {
-                    topDestination = .note
+                        topDestination = .note
                     }
                 )
-            }
+            } else {
+                VStack(spacing: 18) {
+                    BachecaSection(
+                        title: "Oggi",
+                        notes: todayNotes,
+                        emptyText: "Nessun aggiornamento oggi.",
+                        selectedNote: $selectedNote,
+                        editingNote: $editingNote,
+                        noteToDelete: $noteToDelete,
+                        selectedAttachment: $selectedAttachment
+                    )
 
-            if let highlighted = store.openTasks.first(where: { $0.priority == .high }) {
-                HighlightedDiaryTask(task: highlighted)
-                    .environmentObject(store)
-            }
-
-            VStack(spacing: 0) {
-                if filteredNotes.isEmpty {
-                    EmptyDiaryState()
-                } else {
-                    ForEach(filteredNotes) { note in
-                        DiaryTimelineRow(
-                            note: note,
-                            openNote: {
-                                selectedNote = note
-                            },
-                            openAttachment: { attachment in
-                                selectedAttachment = DiaryAttachment(note: note, fallbackName: attachment)
-                            },
-                            editNote: {
-                                editingNote = note
-                            },
-                            deleteNote: {
-                                noteToDelete = note
-                            },
-                            createTask: {
-                                store.addQuickTask(
-                                    title: note.message,
-                                    assignee: FiloCuraSeed.annaID,
-                                    dueText: "Domani",
-                                    dueDate: TaskDueDateText.defaultDate(),
-                                    relatedCategory: note.category
-                                )
-                            }
+                    if !recentNotes.isEmpty {
+                        BachecaSection(
+                            title: "Recenti",
+                            notes: Array(recentNotes.prefix(6)),
+                            emptyText: "Nessun aggiornamento precedente.",
+                            selectedNote: $selectedNote,
+                            editingNote: $editingNote,
+                            noteToDelete: $noteToDelete,
+                            selectedAttachment: $selectedAttachment
                         )
                     }
                 }
@@ -132,7 +116,7 @@ struct DiarioView: View {
                 noteToDelete = nil
             }
         } message: {
-            Text("La nota verra rimossa dal diario.")
+            Text("La nota verra rimossa dalla bacheca.")
         }
     }
 }
@@ -156,6 +140,120 @@ private struct DiaryAttachment: Identifiable {
         self.category = note.category
         self.fileURL = note.attachmentFileURL
         self.imageData = note.attachmentImageData
+    }
+}
+
+private struct BachecaIntroCard: View {
+    let todayCount: Int
+    let attachmentCount: Int
+    let unreadCount: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .top, spacing: 14) {
+                FCIconBubble(symbol: "rectangle.stack.fill", tint: FCTheme.teal, softTint: FCTheme.tealSoft, size: 56)
+
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("Cosa e successo oggi")
+                        .font(.system(size: 22, weight: .bold, design: .rounded))
+                        .foregroundStyle(FCTheme.text)
+                    Text("Un posto leggero per lasciare aggiornamenti, foto e cose viste dalla famiglia.")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(FCTheme.mutedText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .layoutPriority(1)
+            }
+
+            HStack(spacing: 10) {
+                BachecaMiniMetric(title: "Oggi", value: "\(todayCount)", tint: FCTheme.teal)
+                BachecaMiniMetric(title: "Foto e file", value: "\(attachmentCount)", tint: FCTheme.green)
+                BachecaMiniMetric(title: "Avvisi", value: "\(unreadCount)", tint: unreadCount == 0 ? FCTheme.green : FCTheme.coral)
+            }
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(LinearGradient(colors: [FCTheme.tealSoft, FCTheme.surface], startPoint: .topLeading, endPoint: .bottomTrailing))
+        )
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(FCTheme.teal.opacity(0.16), lineWidth: 1))
+    }
+}
+
+private struct BachecaMiniMetric: View {
+    let title: String
+    let value: String
+    let tint: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title)
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(FCTheme.mutedText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(value)
+                .font(.system(size: 22, weight: .bold, design: .rounded))
+                .foregroundStyle(tint)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FCTheme.surface.opacity(0.88)))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(FCTheme.border.opacity(0.45), lineWidth: 1))
+    }
+}
+
+private struct BachecaSection: View {
+    let title: String
+    let notes: [CareNote]
+    let emptyText: String
+    @Binding var selectedNote: CareNote?
+    @Binding var editingNote: CareNote?
+    @Binding var noteToDelete: CareNote?
+    @Binding var selectedAttachment: DiaryAttachment?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title)
+                .font(.system(size: 24, weight: .bold, design: .rounded))
+                .foregroundStyle(FCTheme.tealDark)
+
+            if notes.isEmpty {
+                HStack(spacing: 12) {
+                    FCIconBubble(symbol: "checkmark.circle.fill", tint: FCTheme.green, softTint: FCTheme.greenSoft, size: 44)
+                    Text(emptyText)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(FCTheme.mutedText)
+                    Spacer(minLength: 0)
+                }
+                .padding(14)
+                .fcCard(radius: 18)
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(notes) { note in
+                        DiaryTimelineRow(
+                            note: note,
+                            openNote: {
+                                selectedNote = note
+                            },
+                            openAttachment: { attachment in
+                                selectedAttachment = DiaryAttachment(note: note, fallbackName: attachment)
+                            },
+                            editNote: {
+                                editingNote = note
+                            },
+                            deleteNote: {
+                                noteToDelete = note
+                            }
+                        )
+                    }
+                }
+                .padding(16)
+                .fcCard(radius: 22)
+            }
+        }
     }
 }
 
@@ -227,7 +325,7 @@ private struct HighlightedDiaryTask: View {
     @State private var notificationsEnabled = true
 
     private var compactDueText: String {
-        task.dueText
+        TaskDueDateText.string(for: task)
             .replacingOccurrences(of: "Oggi, entro le ", with: "Oggi ")
             .replacingOccurrences(of: "Domani, entro le ", with: "Domani ")
     }
@@ -316,7 +414,6 @@ private struct DiaryTimelineRow: View {
     let openAttachment: (String) -> Void
     let editNote: () -> Void
     let deleteNote: () -> Void
-    let createTask: () -> Void
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -359,7 +456,6 @@ private struct DiaryTimelineRow: View {
                                     openAttachment(attachment)
                                 }
                             }
-                            Button("Crea compito da nota", action: createTask)
                             Button("Elimina nota", role: .destructive, action: deleteNote)
                         } label: {
                             Image(systemName: "ellipsis")
@@ -495,7 +591,7 @@ private struct DiaryNoteDetailSheet: View {
                                 .font(.system(size: 18, weight: .bold, design: .rounded))
                                 .foregroundStyle(FCTheme.tealDark)
                             DetailLine(symbol: "checklist", text: relatedTask.title)
-                            DetailLine(symbol: "calendar", text: relatedTask.dueText)
+                            DetailLine(symbol: "calendar", text: TaskDueDateText.string(for: relatedTask))
                             StatusChip(
                                 title: relatedTask.status.rawValue,
                                 tint: relatedTask.status == .done ? FCTheme.green : FCTheme.taskTint(relatedTask.priority),
@@ -535,7 +631,7 @@ private struct DiaryNoteDetailSheet: View {
             }
             Button("Annulla", role: .cancel) {}
         } message: {
-            Text("La nota verra rimossa dal diario.")
+            Text("La nota verra rimossa dalla bacheca.")
         }
     }
 }
@@ -655,7 +751,7 @@ private struct DiaryAttachmentSheet: View {
 
                     FiloDocumentPreviewCard(
                         name: attachment.name,
-                        detail: "Allegato collegato al diario.",
+                        detail: "Allegato collegato alla bacheca.",
                         fileURL: attachment.fileURL,
                         imageData: attachment.imageData,
                         tint: FCTheme.tint(for: attachment.category)
@@ -715,7 +811,7 @@ private struct DiaryTaskDetailSheet: View {
                         }
 
                         VStack(alignment: .leading, spacing: 10) {
-                            DetailLine(symbol: "calendar", text: task.dueText)
+                            DetailLine(symbol: "calendar", text: TaskDueDateText.string(for: task))
                             DetailLine(symbol: "person", text: "Assegnato a \(store.memberName(for: task.assignedTo))")
                             HStack(spacing: 8) {
                                 StatusChip(title: task.status.rawValue, tint: task.status == .done ? FCTheme.green : FCTheme.taskTint(task.priority), symbol: task.status == .done ? "checkmark.circle" : "clock")
@@ -853,7 +949,7 @@ private struct DiaryTaskDetailSheet: View {
             }
             Button("Annulla", role: .cancel) {}
         } message: {
-            Text("Il compito verra rimosso dal diario.")
+            Text("Il compito verra rimosso dalla bacheca.")
         }
     }
 }
@@ -1027,10 +1123,6 @@ private struct ComposerCard: View {
                 ComposerButton(title: "Foto", symbol: "camera", tint: FCTheme.green) {
                     showPhotoCamera = true
                 }
-                Divider().frame(height: 26)
-                ComposerButton(title: "Compito", symbol: "checkmark.circle", tint: FCTheme.amber) {
-                    destination = .task
-                }
             }
         }
         .padding(16)
@@ -1041,8 +1133,8 @@ private struct ComposerCard: View {
         }
         .fullScreenCover(isPresented: $showPhotoCamera) {
             FiloCameraCaptureView { image in
-                let message = draft.isEmpty ? "Foto aggiunta al diario." : draft
-                let fileName = "foto-diario.jpg"
+                let message = draft.isEmpty ? "Foto aggiunta alla bacheca." : draft
+                let fileName = "foto-bacheca.jpg"
                 let saved = FiloDocumentStorage.saveImage(image, preferredName: fileName)
                 store.addQuickNote(
                     message: message,
@@ -1199,8 +1291,8 @@ private struct ComposerDestinationSheet: View {
 
                         if capturedPhotoData != nil || capturedPhotoURL != nil {
                             FiloDocumentPreviewCard(
-                                name: capturedPhotoName.isEmpty ? "foto-diario.jpg" : capturedPhotoName,
-                                detail: "Foto pronta per il diario.",
+                                name: capturedPhotoName.isEmpty ? "foto-bacheca.jpg" : capturedPhotoName,
+                                detail: "Foto pronta per la bacheca.",
                                 fileURL: capturedPhotoURL,
                                 imageData: capturedPhotoData,
                                 tint: FCTheme.green
@@ -1242,7 +1334,7 @@ private struct ComposerDestinationSheet: View {
         .presentationDetents([.medium, .large])
         .fullScreenCover(isPresented: $showPhotoCamera) {
             FiloCameraCaptureView { image in
-                let fileName = "foto-diario.jpg"
+                let fileName = "foto-bacheca.jpg"
                 let saved = FiloDocumentStorage.saveImage(image, preferredName: fileName)
                 capturedPhotoName = fileName
                 capturedPhotoURL = saved.fileURL
@@ -1266,7 +1358,7 @@ private struct ComposerDestinationSheet: View {
     private var detail: String {
         switch destination {
         case .note: "Scrivi un aggiornamento ordinato per la famiglia."
-        case .photo: "Aggiungi una foto a supporto del diario di cura."
+        case .photo: "Aggiungi una foto a supporto della bacheca."
         case .task: "Trasforma un aggiornamento in qualcosa da fare."
         }
     }
@@ -1320,7 +1412,7 @@ private struct ComposerDestinationSheet: View {
             store.addQuickNote(
                 message: value,
                 category: category,
-                attachmentName: capturedPhotoName.isEmpty ? "foto-diario.jpg" : capturedPhotoName,
+                attachmentName: capturedPhotoName.isEmpty ? "foto-bacheca.jpg" : capturedPhotoName,
                 attachmentFileURL: capturedPhotoURL,
                 attachmentImageData: capturedPhotoData
             )

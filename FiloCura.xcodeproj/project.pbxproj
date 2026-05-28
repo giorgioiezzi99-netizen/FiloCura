@@ -6,6 +6,14 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		FC0000012FC9000000000001 /* FiloCuraWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC0000042FC9000000000004 /* FiloCuraWidgets.swift */; };
+		FC0000022FC9000000000002 /* FiloCuraWidgets.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = FC0000032FC9000000000003 /* FiloCuraWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FCB000012FB8000000000001 /* NotificationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCB000042FB8000000000004 /* NotificationViewController.swift */; };
+		FCB000022FB8000000000002 /* FiloCuraNotificationContent.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = FCB000032FB8000000000003 /* FiloCuraNotificationContent.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FCB000112FB8000000000011 /* MainInterface.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = FCB000122FB8000000000012 /* MainInterface.storyboard */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		4341194A2FB4CA0600BB284C /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -21,12 +29,48 @@
 			remoteGlobalIDString = 4341193B2FB4CA0500BB284C;
 			remoteInfo = FiloCura;
 		};
+		FC00000C2FC900000000000C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 434119342FB4CA0500BB284C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FC00000B2FC900000000000B;
+			remoteInfo = FiloCuraWidgets;
+		};
+		FCB0000C2FB800000000000C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 434119342FB4CA0500BB284C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FCB0000B2FB800000000000B;
+			remoteInfo = FiloCuraNotificationContent;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		FCB0000A2FB800000000000A /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				FCB000022FB8000000000002 /* FiloCuraNotificationContent.appex in Embed App Extensions */,
+				FC0000022FC9000000000002 /* FiloCuraWidgets.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		4341193C2FB4CA0500BB284C /* FiloCura.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FiloCura.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		434119492FB4CA0600BB284C /* FiloCuraTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FiloCuraTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		434119532FB4CA0600BB284C /* FiloCuraUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FiloCuraUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FC0000032FC9000000000003 /* FiloCuraWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FiloCuraWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		FC0000042FC9000000000004 /* FiloCuraWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiloCuraWidgets.swift; sourceTree = "<group>"; };
+		FC0000052FC9000000000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		FCB000032FB8000000000003 /* FiloCuraNotificationContent.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FiloCuraNotificationContent.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		FCB000042FB8000000000004 /* NotificationViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationViewController.swift; sourceTree = "<group>"; };
+		FCB000052FB8000000000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		FCB000122FB8000000000012 /* MainInterface.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = MainInterface.storyboard; path = Base.lproj/MainInterface.storyboard; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -69,6 +113,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FC0000072FC9000000000007 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FCB000072FB8000000000007 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -76,6 +134,8 @@
 			isa = PBXGroup;
 			children = (
 				4341193E2FB4CA0500BB284C /* FiloCura */,
+				FCB000062FB8000000000006 /* FiloCuraNotificationContent */,
+				FC0000062FC9000000000006 /* FiloCuraWidgets */,
 				4341194C2FB4CA0600BB284C /* FiloCuraTests */,
 				434119562FB4CA0600BB284C /* FiloCuraUITests */,
 				4341193D2FB4CA0500BB284C /* Products */,
@@ -86,10 +146,31 @@
 			isa = PBXGroup;
 			children = (
 				4341193C2FB4CA0500BB284C /* FiloCura.app */,
+				FCB000032FB8000000000003 /* FiloCuraNotificationContent.appex */,
+				FC0000032FC9000000000003 /* FiloCuraWidgets.appex */,
 				434119492FB4CA0600BB284C /* FiloCuraTests.xctest */,
 				434119532FB4CA0600BB284C /* FiloCuraUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		FC0000062FC9000000000006 /* FiloCuraWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				FC0000042FC9000000000004 /* FiloCuraWidgets.swift */,
+				FC0000052FC9000000000005 /* Info.plist */,
+			);
+			path = FiloCuraWidgets;
+			sourceTree = "<group>";
+		};
+		FCB000062FB8000000000006 /* FiloCuraNotificationContent */ = {
+			isa = PBXGroup;
+			children = (
+				FCB000042FB8000000000004 /* NotificationViewController.swift */,
+				FCB000122FB8000000000012 /* MainInterface.storyboard */,
+				FCB000052FB8000000000005 /* Info.plist */,
+			);
+			path = FiloCuraNotificationContent;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -102,10 +183,13 @@
 				434119382FB4CA0500BB284C /* Sources */,
 				434119392FB4CA0500BB284C /* Frameworks */,
 				4341193A2FB4CA0500BB284C /* Resources */,
+				FCB0000A2FB800000000000A /* Embed App Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				FCB0000D2FB800000000000D /* PBXTargetDependency */,
+				FC00000D2FC900000000000D /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				4341193E2FB4CA0500BB284C /* FiloCura */,
@@ -163,6 +247,44 @@
 			productReference = 434119532FB4CA0600BB284C /* FiloCuraUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		FC00000B2FC900000000000B /* FiloCuraWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FC0000102FC9000000000010 /* Build configuration list for PBXNativeTarget "FiloCuraWidgets" */;
+			buildPhases = (
+				FC0000092FC9000000000009 /* Sources */,
+				FC0000072FC9000000000007 /* Frameworks */,
+				FC0000082FC9000000000008 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FiloCuraWidgets;
+			packageProductDependencies = (
+			);
+			productName = FiloCuraWidgets;
+			productReference = FC0000032FC9000000000003 /* FiloCuraWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		FCB0000B2FB800000000000B /* FiloCuraNotificationContent */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FCB000102FB8000000000010 /* Build configuration list for PBXNativeTarget "FiloCuraNotificationContent" */;
+			buildPhases = (
+				FCB000092FB8000000000009 /* Sources */,
+				FCB000072FB8000000000007 /* Frameworks */,
+				FCB000082FB8000000000008 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FiloCuraNotificationContent;
+			packageProductDependencies = (
+			);
+			productName = FiloCuraNotificationContent;
+			productReference = FCB000032FB8000000000003 /* FiloCuraNotificationContent.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -184,6 +306,12 @@
 						CreatedOnToolsVersion = 26.4.1;
 						TestTargetID = 4341193B2FB4CA0500BB284C;
 					};
+					FC00000B2FC900000000000B = {
+						CreatedOnToolsVersion = 26.4.1;
+					};
+					FCB0000B2FB800000000000B = {
+						CreatedOnToolsVersion = 26.4.1;
+					};
 				};
 			};
 			buildConfigurationList = 434119372FB4CA0500BB284C /* Build configuration list for PBXProject "FiloCura" */;
@@ -201,6 +329,8 @@
 			projectRoot = "";
 			targets = (
 				4341193B2FB4CA0500BB284C /* FiloCura */,
+				FCB0000B2FB800000000000B /* FiloCuraNotificationContent */,
+				FC00000B2FC900000000000B /* FiloCuraWidgets */,
 				434119482FB4CA0600BB284C /* FiloCuraTests */,
 				434119522FB4CA0600BB284C /* FiloCuraUITests */,
 			);
@@ -229,6 +359,21 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FC0000082FC9000000000008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FCB000082FB8000000000008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FCB000112FB8000000000011 /* MainInterface.storyboard in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -253,6 +398,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FC0000092FC9000000000009 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FC0000012FC9000000000001 /* FiloCuraWidgets.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FCB000092FB8000000000009 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FCB000012FB8000000000001 /* NotificationViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -265,6 +426,16 @@
 			isa = PBXTargetDependency;
 			target = 4341193B2FB4CA0500BB284C /* FiloCura */;
 			targetProxy = 434119542FB4CA0600BB284C /* PBXContainerItemProxy */;
+		};
+		FC00000D2FC900000000000D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FC00000B2FC900000000000B /* FiloCuraWidgets */;
+			targetProxy = FC00000C2FC900000000000C /* PBXContainerItemProxy */;
+		};
+		FCB0000D2FB800000000000D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FCB0000B2FB800000000000B /* FiloCuraNotificationContent */;
+			targetProxy = FCB0000C2FB800000000000C /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -397,18 +568,13 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = FiloCura.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 3V8A5RMMFK;
 				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSCameraUsageDescription = "FiloCura usa la fotocamera per scansionare documenti, ricevute e foto del diario.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "FiloCura usa la libreria foto per importare immagini di documenti, ricevute e note.";
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "FiloCura-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -431,18 +597,13 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = FiloCura.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 3V8A5RMMFK;
 				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSCameraUsageDescription = "FiloCura usa la fotocamera per scansionare documenti, ricevute e foto del diario.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "FiloCura usa la libreria foto per importare immagini di documenti, ricevute e note.";
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "FiloCura-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -544,6 +705,122 @@
 			};
 			name = Release;
 		};
+		FC00000E2FC900000000000E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = FiloCuraWidgets/FiloCuraWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3V8A5RMMFK;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FiloCuraWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.giorgio.iezzi.FiloCura.Widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FC00000F2FC900000000000F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = FiloCuraWidgets/FiloCuraWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3V8A5RMMFK;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FiloCuraWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.giorgio.iezzi.FiloCura.Widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		FCB0000E2FB800000000000E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3V8A5RMMFK;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FiloCuraNotificationContent/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.giorgio.iezzi.FiloCura.NotificationContent;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FCB0000F2FB800000000000F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3V8A5RMMFK;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FiloCuraNotificationContent/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.giorgio.iezzi.FiloCura.NotificationContent;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -579,6 +856,24 @@
 			buildConfigurations = (
 				434119642FB4CA0600BB284C /* Debug */,
 				434119652FB4CA0600BB284C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FC0000102FC9000000000010 /* Build configuration list for PBXNativeTarget "FiloCuraWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FC00000E2FC900000000000E /* Debug */,
+				FC00000F2FC900000000000F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FCB000102FB8000000000010 /* Build configuration list for PBXNativeTarget "FiloCuraNotificationContent" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FCB0000E2FB800000000000E /* Debug */,
+				FCB0000F2FB800000000000F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:03,000
+Quando ci si prende cura di una persona cara,
+
+2
+00:00:03,000 --> 00:00:06,000
+serve un posto semplice da cui partire.
+
+3
+00:00:06,000 --> 00:00:10,000
+In FiloCura inizi creando lo spazio dedicato alla persona assistita.
+
+4
+00:00:10,000 --> 00:00:15,000
+Aggiungi nome, riferimenti principali e informazioni utili.
+
+5
+00:00:15,000 --> 00:00:21,000
+Poi scegli cosa tenere in ordine: farmaci, visite, documenti, spese e note.
+
+6
+00:00:21,000 --> 00:00:27,000
+Da qui, la famiglia ha un punto unico per coordinarsi ogni giorno.
+
+7
+00:00:27,000 --> 00:00:32,000
+Meno messaggi dispersi. Più chiarezza per tutti.
+
+8
+00:00:32,000 --> 00:00:35,000
+Crea il tuo primo spazio di cura.

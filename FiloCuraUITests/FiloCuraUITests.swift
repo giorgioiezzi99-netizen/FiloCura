@@ -79,11 +79,17 @@ final class FiloCuraUITests: XCTestCase {
         dismissSheet(in: app)
         app.terminate()
 
-        app = launchApp(on: "Diario")
-        assertVisible("Diario", in: app)
+        app = launchApp(on: "Bacheca")
+        assertVisible("Bacheca", in: app)
         tapButton("Aggiungi", in: app)
         assertVisible("Nuova nota", in: app)
         dismissSheet(in: app)
+        app.terminate()
+
+        app = launchApp(on: "Altro")
+        assertVisible("Altro", in: app)
+        tapButton("Compiti", in: app)
+        assertVisible("Compiti", in: app)
         app.terminate()
 
         app = launchApp(on: "Membri")
@@ -105,7 +111,7 @@ final class FiloCuraUITests: XCTestCase {
     @MainActor
     private func launchApp(on tab: String) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-uiTestingTab", tab]
+        app.launchArguments = ["-uiTestingSkipOnboarding", "-uiTestingTab", tab]
         app.launch()
         return app
     }

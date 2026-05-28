@@ -118,20 +118,27 @@ private struct MemberCard: View {
 }
 
 private struct MemberContactSheet: View {
+    @EnvironmentObject private var store: FiloCuraStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     let member: FamilyMember
+    @State private var showEdit = false
+    @State private var showDeleteConfirm = false
+
+    private var currentMember: FamilyMember {
+        store.members.first(where: { $0.id == member.id }) ?? member
+    }
 
     private var cleanPhoneForCall: String {
-        member.phone.filter { $0.isNumber || $0 == "+" }
+        currentMember.phone.filter { $0.isNumber || $0 == "+" }
     }
 
     private var whatsAppPhone: String {
-        member.phone.filter(\.isNumber)
+        currentMember.phone.filter(\.isNumber)
     }
 
     private var subtitle: String {
-        member.relation == member.role.rawValue ? member.role.rawValue : "\(member.relation) · \(member.role.rawValue)"
+        currentMember.relation == currentMember.role.rawValue ? currentMember.role.rawValue : "\(currentMember.relation) · \(currentMember.role.rawValue)"
     }
 
     var body: some View {
@@ -139,9 +146,9 @@ private struct MemberContactSheet: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 18) {
                     VStack(spacing: 12) {
-                        AvatarView(name: member.name, seed: member.avatarSeed, size: 76)
+                        AvatarView(name: currentMember.name, seed: currentMember.avatarSeed, size: 76)
                         VStack(spacing: 4) {
-                            Text(member.name)
+                            Text(currentMember.name)
                                 .font(.system(size: 28, weight: .bold, design: .rounded))
                                 .foregroundStyle(FCTheme.text)
                                 .multilineTextAlignment(.center)
@@ -156,7 +163,7 @@ private struct MemberContactSheet: View {
                     VStack(spacing: 10) {
                         MemberActionButton(
                             title: "Chiama",
-                            detail: member.phone,
+                            detail: currentMember.phone,
                             symbol: "phone.fill",
                             tint: FCTheme.teal
                         ) {
@@ -165,7 +172,7 @@ private struct MemberContactSheet: View {
 
                         MemberActionButton(
                             title: "WhatsApp",
-                            detail: "Scrivi a \(member.name)",
+                            detail: "Scrivi a \(currentMember.name)",
                             symbol: "message.fill",
                             tint: FCTheme.green
                         ) {
@@ -174,7 +181,7 @@ private struct MemberContactSheet: View {
 
                         MemberActionButton(
                             title: "Email",
-                            detail: member.email,
+                            detail: currentMember.email,
                             symbol: "envelope.fill",
                             tint: FCTheme.blue
                         ) {
@@ -186,12 +193,42 @@ private struct MemberContactSheet: View {
                         Text("Dettagli contatto")
                             .font(.system(size: 18, weight: .bold, design: .rounded))
                             .foregroundStyle(FCTheme.tealDark)
-                        DetailLine(symbol: "phone", text: member.phone)
-                        DetailLine(symbol: "envelope", text: member.email)
-                        DetailLine(symbol: "bell.badge", text: member.notificationsEnabled ? "Notifiche attive" : "Notifiche disattivate")
+                        DetailLine(symbol: "phone", text: currentMember.phone)
+                        DetailLine(symbol: "envelope", text: currentMember.email)
+                        DetailLine(symbol: "bell.badge", text: currentMember.notificationsEnabled ? "Notifiche attive" : "Notifiche disattivate")
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .fcCard(radius: 18)
+
+                    HStack(spacing: 12) {
+                        Button {
+                            showEdit = true
+                        } label: {
+                            Label("Modifica", systemImage: "pencil")
+                                .font(.system(size: 15, weight: .bold, design: .rounded))
+                                .foregroundStyle(FCTheme.teal)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 13)
+                                .background(Capsule().fill(FCTheme.tealSoft))
+                        }
+                        .buttonStyle(.plain)
+
+                        Button {
+                            showDeleteConfirm = true
+                        } label: {
+                            Label("Elimina", systemImage: "trash")
+                                .font(.system(size: 15, weight: .bold, design: .rounded))
+                                .foregroundStyle(FCTheme.coral)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 13)
+                                .background(Capsule().fill(FCTheme.coralSoft.opacity(0.58)))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(store.members.count <= 1)
+                        .opacity(store.members.count <= 1 ? 0.45 : 1)
+                    }
+                    .padding(14)
                     .fcCard(radius: 18)
 
                     Text("WhatsApp si apre se disponibile sul telefono. In alternativa viene usato WhatsApp Web.")
@@ -212,6 +249,19 @@ private struct MemberContactSheet: View {
                 }
             }
         }
+        .sheet(isPresented: $showEdit) {
+            InviteMemberSheet(member: currentMember)
+                .environmentObject(store)
+        }
+        .confirmationDialog("Eliminare \(currentMember.name)?", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
+            Button("Elimina membro", role: .destructive) {
+                store.deleteMember(currentMember)
+                dismiss()
+            }
+            Button("Annulla", role: .cancel) {}
+        } message: {
+            Text("Il membro verra rimosso dalla cerchia e dai promemoria farmaci.")
+        }
         .presentationDetents([.height(560), .large])
         .presentationBackground(FCTheme.background)
     }
@@ -222,7 +272,7 @@ private struct MemberContactSheet: View {
     }
 
     private func openEmail() {
-        guard let url = URL(string: "mailto:\(member.email)") else { return }
+        guard let url = URL(string: "mailto:\(currentMember.email)") else { return }
         openURL(url)
     }
 
@@ -260,6 +310,13 @@ private struct PersonProfileSheet: View {
     @State private var showCamera = false
     @State private var showPDFImporter = false
     @State private var selectedPersonDocument: PersonDocument?
+    @State private var draftDocumentName = ""
+    @State private var draftDocumentDetail = ""
+    @State private var draftSourceKind: DoctorDocumentKind = .photo
+    @State private var draftFileURL: URL?
+    @State private var draftImageData: Data?
+    @State private var draftTags: Set<DocumentTag> = []
+    @State private var hasDraftDocument = false
 
     var body: some View {
         NavigationStack {
@@ -320,6 +377,52 @@ private struct PersonProfileSheet: View {
                             }
                         }
 
+                        if hasDraftDocument {
+                            Divider().overlay(FCTheme.border.opacity(0.45))
+
+                            VStack(alignment: .leading, spacing: 13) {
+                                HStack {
+                                    StatusChip(title: "Documento da salvare", tint: FCTheme.green, symbol: "checkmark.circle")
+                                    Spacer()
+                                    Button {
+                                        clearDraftDocument()
+                                    } label: {
+                                        Label("Annulla", systemImage: "xmark")
+                                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                                    }
+                                    .buttonStyle(.plain)
+                                    .foregroundStyle(FCTheme.coral)
+                                }
+
+                                InviteTextField(title: "Nome documento", placeholder: "Es. Carta identita fronte", symbol: "doc.text", text: $draftDocumentName)
+                                Divider().overlay(FCTheme.border.opacity(0.45))
+                                ProfileTextArea(title: "Dettaglio", placeholder: "Numero, scadenza o note utili", symbol: "note.text", text: $draftDocumentDetail)
+                                ProfileDocumentTagEditor(selectedTags: $draftTags)
+
+                                FiloDocumentPreviewCard(
+                                    name: draftDocumentName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? documentKind.rawValue : draftDocumentName,
+                                    detail: draftDocumentDetail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Controlla nome e dettaglio prima di salvare." : draftDocumentDetail,
+                                    fileURL: draftFileURL,
+                                    imageData: draftImageData,
+                                    tint: documentKind.tint
+                                )
+
+                                Button {
+                                    saveDraftDocument()
+                                } label: {
+                                    Label("Salva documento", systemImage: "checkmark")
+                                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                                        .foregroundStyle(.white)
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 14)
+                                        .background(Capsule().fill(FCTheme.teal))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                            .padding(14)
+                            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(FCTheme.background))
+                        }
+
                         if !store.personDocuments.isEmpty {
                             Divider().overlay(FCTheme.border.opacity(0.45))
                             VStack(spacing: 9) {
@@ -350,6 +453,7 @@ private struct PersonProfileSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Salva") {
                         saveProfile()
+                        saveDraftDocumentIfNeeded()
                         dismiss()
                     }
                     .fontWeight(.bold)
@@ -367,15 +471,7 @@ private struct PersonProfileSheet: View {
                 let fileName = "\(documentKind.rawValue).jpg"
                 let detail = "\(Int(image.size.width)) x \(Int(image.size.height)) px"
                 let saved = FiloDocumentStorage.saveImage(image, preferredName: fileName)
-                store.addPersonDocument(
-                    name: fileName,
-                    detail: detail,
-                    kind: documentKind,
-                    sourceKind: .photo,
-                    fileURL: saved.fileURL,
-                    imageData: saved.imageData,
-                    tags: documentTags(name: fileName, detail: detail, sourceKind: .photo)
-                )
+                prepareDraftDocument(name: fileName, detail: detail, sourceKind: .photo, fileURL: saved.fileURL, imageData: saved.imageData)
                 showCamera = false
             } onCancel: {
                 showCamera = false
@@ -386,7 +482,7 @@ private struct PersonProfileSheet: View {
             guard case .success(let urls) = result, let url = urls.first else { return }
             let fileURL = FiloDocumentStorage.copyImportedFile(url, preferredName: url.lastPathComponent)
             let detail = "PDF importato da File"
-            store.addPersonDocument(name: url.lastPathComponent, detail: detail, kind: documentKind, sourceKind: .pdf, fileURL: fileURL, tags: documentTags(name: url.lastPathComponent, detail: detail, sourceKind: .pdf))
+            prepareDraftDocument(name: url.lastPathComponent, detail: detail, sourceKind: .pdf, fileURL: fileURL)
         }
         .sheet(item: $selectedPersonDocument) { document in
             PersonDocumentDetailSheet(document: document)
@@ -400,14 +496,7 @@ private struct PersonProfileSheet: View {
             FiloDocumentScannerView { scan in
                 let fileName = "\(documentKind.rawValue).pdf"
                 let detail = scan.pageCount == 1 ? "1 pagina scansionata" : "\(scan.pageCount) pagine scansionate"
-                store.addPersonDocument(
-                    name: fileName,
-                    detail: detail,
-                    kind: documentKind,
-                    sourceKind: .scan,
-                    fileURL: scan.fileURL,
-                    tags: documentTags(name: fileName, detail: detail, sourceKind: .scan)
-                )
+                prepareDraftDocument(name: fileName, detail: detail, sourceKind: .scan, fileURL: scan.fileURL)
                 showScanner = false
             } onCancel: {
                 showScanner = false
@@ -417,7 +506,7 @@ private struct PersonProfileSheet: View {
             FiloScannerUnavailableSheet {
                 let fileName = "\(documentKind.rawValue) demo.pdf"
                 let detail = "Scanner non disponibile nel simulatore"
-                store.addPersonDocument(name: fileName, detail: detail, kind: documentKind, sourceKind: .scan, tags: documentTags(name: fileName, detail: detail, sourceKind: .scan))
+                prepareDraftDocument(name: fileName, detail: detail, sourceKind: .scan)
                 showScanner = false
             } onCancel: {
                 showScanner = false
@@ -427,12 +516,51 @@ private struct PersonProfileSheet: View {
         FiloScannerUnavailableSheet {
             let fileName = "\(documentKind.rawValue) demo.pdf"
             let detail = "Scanner non disponibile"
-            store.addPersonDocument(name: fileName, detail: detail, kind: documentKind, sourceKind: .scan, tags: documentTags(name: fileName, detail: detail, sourceKind: .scan))
+            prepareDraftDocument(name: fileName, detail: detail, sourceKind: .scan)
             showScanner = false
         } onCancel: {
             showScanner = false
         }
         #endif
+    }
+
+    private func prepareDraftDocument(name: String, detail: String, sourceKind: DoctorDocumentKind, fileURL: URL? = nil, imageData: Data? = nil) {
+        draftDocumentName = name
+        draftDocumentDetail = detail
+        draftSourceKind = sourceKind
+        draftFileURL = fileURL
+        draftImageData = imageData
+        draftTags = Set(documentTags(name: name, detail: detail, sourceKind: sourceKind))
+        hasDraftDocument = true
+    }
+
+    private func saveDraftDocument() {
+        saveDraftDocumentIfNeeded()
+        clearDraftDocument()
+    }
+
+    private func saveDraftDocumentIfNeeded() {
+        guard hasDraftDocument else { return }
+        let tags = draftTags.isEmpty ? documentTags(name: draftDocumentName, detail: draftDocumentDetail, sourceKind: draftSourceKind) : DocumentTag.ordered(from: draftTags)
+        store.addPersonDocument(
+            name: draftDocumentName,
+            detail: draftDocumentDetail,
+            kind: documentKind,
+            sourceKind: draftSourceKind,
+            fileURL: draftFileURL,
+            imageData: draftImageData,
+            tags: tags
+        )
+    }
+
+    private func clearDraftDocument() {
+        draftDocumentName = ""
+        draftDocumentDetail = ""
+        draftSourceKind = .photo
+        draftFileURL = nil
+        draftImageData = nil
+        draftTags = []
+        hasDraftDocument = false
     }
 
     private func documentTags(name: String, detail: String, sourceKind: DoctorDocumentKind) -> [DocumentTag] {
@@ -523,6 +651,81 @@ private struct ProfileDocumentAction: View {
     }
 }
 
+private struct ProfileDocumentTagEditor: View {
+    @Binding var selectedTags: Set<DocumentTag>
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("Tag", systemImage: "tag")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(FCTheme.mutedText)
+                Spacer()
+                if selectedTags.isEmpty {
+                    Text("Automatici")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(FCTheme.teal)
+                }
+            }
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(DocumentTag.allCases) { tag in
+                        Button {
+                            if selectedTags.contains(tag) {
+                                selectedTags.remove(tag)
+                            } else {
+                                selectedTags.insert(tag)
+                            }
+                        } label: {
+                            ProfileDocumentTagChip(tag: tag, isSelected: selectedTags.contains(tag), compact: false)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private struct ProfileDocumentTagList: View {
+    let tags: [DocumentTag]
+
+    var body: some View {
+        if !tags.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 7) {
+                    ForEach(tags) { tag in
+                        ProfileDocumentTagChip(tag: tag, isSelected: true, compact: true)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+private struct ProfileDocumentTagChip: View {
+    let tag: DocumentTag
+    let isSelected: Bool
+    let compact: Bool
+
+    var body: some View {
+        HStack(spacing: compact ? 4 : 6) {
+            Image(systemName: tag.profileSymbol)
+                .font(.system(size: compact ? 11 : 13, weight: .bold))
+            Text(tag.rawValue)
+                .font(.system(size: compact ? 11 : 13, weight: .bold, design: .rounded))
+                .lineLimit(1)
+        }
+        .foregroundStyle(isSelected ? tag.profileTint : FCTheme.mutedText)
+        .padding(.horizontal, compact ? 8 : 11)
+        .padding(.vertical, compact ? 5 : 8)
+        .background(Capsule().fill(isSelected ? tag.profileTint.opacity(0.14) : FCTheme.surface))
+        .overlay(Capsule().stroke(isSelected ? tag.profileTint.opacity(0.28) : FCTheme.border.opacity(0.55), lineWidth: 1))
+    }
+}
+
 private struct PersonDocumentRow: View {
     let document: PersonDocument
 
@@ -554,10 +757,15 @@ private struct PersonDocumentDetailSheet: View {
     @EnvironmentObject private var store: FiloCuraStore
     @Environment(\.dismiss) private var dismiss
     let document: PersonDocument
+    @State private var showEdit = false
     @State private var showDeleteConfirm = false
 
     private var currentDocument: PersonDocument {
         store.personDocuments.first { $0.id == document.id } ?? document
+    }
+
+    private var resolvedTags: [DocumentTag] {
+        currentDocument.tags.isEmpty ? DocumentTag.suggested(for: "\(currentDocument.name) \(currentDocument.detail) \(currentDocument.kind.rawValue)", kind: currentDocument.sourceKind) : currentDocument.tags
     }
 
     var body: some View {
@@ -578,6 +786,7 @@ private struct PersonDocumentDetailSheet: View {
                     }
 
                     DetailLine(symbol: currentDocument.sourceKind.symbol, text: currentDocument.detail)
+                    ProfileDocumentTagList(tags: resolvedTags)
 
                     FiloDocumentPreviewCard(
                         name: currentDocument.name,
@@ -587,18 +796,32 @@ private struct PersonDocumentDetailSheet: View {
                         tint: currentDocument.kind.tint
                     )
 
-                    Button {
-                        showDeleteConfirm = true
-                    } label: {
-                        Label("Elimina documento", systemImage: "trash")
-                            .font(.system(size: 16, weight: .bold, design: .rounded))
-                            .foregroundStyle(FCTheme.coral)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
-                            .background(Capsule().fill(FCTheme.coralSoft.opacity(0.58)))
-                            .overlay(Capsule().stroke(FCTheme.coral.opacity(0.24), lineWidth: 1))
+                    HStack(spacing: 12) {
+                        Button {
+                            showEdit = true
+                        } label: {
+                            Label("Modifica", systemImage: "pencil")
+                                .font(.system(size: 15, weight: .bold, design: .rounded))
+                                .foregroundStyle(.white)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 13)
+                                .background(Capsule().fill(FCTheme.teal))
+                        }
+                        .buttonStyle(.plain)
+
+                        Button {
+                            showDeleteConfirm = true
+                        } label: {
+                            Label("Elimina", systemImage: "trash")
+                                .font(.system(size: 15, weight: .bold, design: .rounded))
+                                .foregroundStyle(FCTheme.coral)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 13)
+                                .background(Capsule().fill(FCTheme.coralSoft.opacity(0.58)))
+                                .overlay(Capsule().stroke(FCTheme.coral.opacity(0.24), lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
                 .padding(20)
                 .padding(.bottom, 24)
@@ -620,6 +843,10 @@ private struct PersonDocumentDetailSheet: View {
                 }
             }
         }
+        .sheet(isPresented: $showEdit) {
+            PersonDocumentEditorSheet(document: currentDocument)
+                .environmentObject(store)
+        }
         .confirmationDialog("Eliminare \(currentDocument.name)?", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
             Button("Elimina documento", role: .destructive) {
                 store.deletePersonDocument(currentDocument)
@@ -634,6 +861,76 @@ private struct PersonDocumentDetailSheet: View {
     }
 }
 
+private struct PersonDocumentEditorSheet: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    @Environment(\.dismiss) private var dismiss
+    let document: PersonDocument
+    @State private var name: String
+    @State private var detail: String
+    @State private var kind: PersonDocumentKind
+    @State private var selectedTags: Set<DocumentTag>
+
+    init(document: PersonDocument) {
+        self.document = document
+        _name = State(initialValue: document.name)
+        _detail = State(initialValue: document.detail)
+        _kind = State(initialValue: document.kind)
+        _selectedTags = State(initialValue: Set(document.tags.isEmpty ? DocumentTag.suggested(for: "\(document.name) \(document.detail) \(document.kind.rawValue)", kind: document.sourceKind) : document.tags))
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 16) {
+                    InviteFormSection(title: "Documento") {
+                        InviteTextField(title: "Nome", placeholder: "Nome documento", symbol: "doc.text", text: $name)
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+                        ProfileTextArea(title: "Dettaglio", placeholder: "Numero, scadenza o note", symbol: "note.text", text: $detail)
+                    }
+
+                    InviteFormSection(title: "Tipo") {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(PersonDocumentKind.allCases) { option in
+                                    CategoryChip(title: option.rawValue, symbol: option.symbol, isSelected: kind == option, tint: option.tint) {
+                                        kind = option
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    InviteFormSection(title: "Tag") {
+                        ProfileDocumentTagEditor(selectedTags: $selectedTags)
+                    }
+                }
+                .padding(20)
+                .padding(.bottom, 24)
+            }
+            .fcKeyboardDismissal()
+            .fcDismissKeyboardOnTap()
+            .background(FCTheme.background.ignoresSafeArea())
+            .navigationTitle("Modifica documento")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Annulla") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Salva") {
+                        let tags = selectedTags.isEmpty ? DocumentTag.suggested(for: "\(name) \(detail) \(kind.rawValue)", kind: document.sourceKind) : DocumentTag.ordered(from: selectedTags)
+                        store.updatePersonDocument(documentID: document.id, name: name, detail: detail, kind: kind, tags: tags)
+                        dismiss()
+                    }
+                    .fontWeight(.bold)
+                }
+            }
+        }
+        .presentationDetents([.large])
+        .presentationBackground(FCTheme.background)
+    }
+}
+
 private extension PersonDocumentKind {
     var tint: Color {
         switch self {
@@ -642,6 +939,30 @@ private extension PersonDocumentKind {
         case .disability: FCTheme.coral
         case .parkingPermit: FCTheme.amber
         case .other: FCTheme.green
+        }
+    }
+}
+
+private extension DocumentTag {
+    var profileSymbol: String {
+        switch self {
+        case .ricetta: "pills"
+        case .esame: "doc.text.magnifyingglass"
+        case .farmacia: "cross.case"
+        case .documento: "doc.text"
+        case .importante: "exclamationmark.circle"
+        case .daRinnovare: "calendar.badge.clock"
+        }
+    }
+
+    var profileTint: Color {
+        switch self {
+        case .ricetta: FCTheme.coral
+        case .esame: FCTheme.amber
+        case .farmacia: FCTheme.green
+        case .documento: FCTheme.teal
+        case .importante: FCTheme.coral
+        case .daRinnovare: FCTheme.blue
         }
     }
 }
@@ -703,7 +1024,7 @@ private struct PermissionsCard: View {
     private let rows = [
         ("Referente", "Gestisce inviti, fascicolo, spese e impostazioni", "key.fill", FCTheme.teal),
         ("Familiare", "Vede tutto, aggiunge note, compiti e spese", "person.2.fill", FCTheme.blue),
-        ("Assistente", "Aggiorna diario, farmaci e turni assegnati", "heart.text.square.fill", FCTheme.green)
+        ("Assistente", "Aggiorna bacheca, farmaci e turni assegnati", "heart.text.square.fill", FCTheme.green)
     ]
 
     var body: some View {
@@ -764,11 +1085,21 @@ private struct CalmNotificationsCard: View {
 private struct InviteMemberSheet: View {
     @EnvironmentObject private var store: FiloCuraStore
     @Environment(\.dismiss) private var dismiss
+    let member: FamilyMember?
     @State private var name = ""
     @State private var relation = ""
     @State private var phone = ""
     @State private var email = ""
     @State private var role: MemberRole = .familiare
+
+    init(member: FamilyMember? = nil) {
+        self.member = member
+        _name = State(initialValue: member?.name ?? "")
+        _relation = State(initialValue: member?.relation ?? "")
+        _phone = State(initialValue: member?.phone ?? "")
+        _email = State(initialValue: member?.email ?? "")
+        _role = State(initialValue: member?.role ?? .familiare)
+    }
 
     private var canCreateContact: Bool {
         let hasName = !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -837,7 +1168,7 @@ private struct InviteMemberSheet: View {
                             Image(systemName: "lock.shield")
                                 .font(.system(size: 20, weight: .semibold))
                                 .foregroundStyle(FCTheme.teal)
-                            Text("Il contatto viene creato subito nella cerchia. L'accesso resta privato e su invito.")
+                            Text(member == nil ? "Il contatto viene creato subito nella cerchia. L'accesso resta privato e su invito." : "Aggiorna i dati del contatto senza cambiare lo storico condiviso.")
                                 .font(.system(size: 14, weight: .medium))
                                 .foregroundStyle(FCTheme.mutedText)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -849,15 +1180,19 @@ private struct InviteMemberSheet: View {
             }
             .fcKeyboardDismissal()
             .background(FCTheme.background.ignoresSafeArea())
-            .navigationTitle("Invita membro")
+            .navigationTitle(member == nil ? "Invita membro" : "Modifica membro")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Annulla") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Crea") {
-                        store.addMember(name: name, relation: relation, role: role, phone: phone, email: email)
+                    Button(member == nil ? "Crea" : "Salva") {
+                        if let member {
+                            store.updateMember(memberID: member.id, name: name, relation: relation, role: role, phone: phone, email: email)
+                        } else {
+                            store.addMember(name: name, relation: relation, role: role, phone: phone, email: email)
+                        }
                         dismiss()
                     }
                     .fontWeight(.bold)

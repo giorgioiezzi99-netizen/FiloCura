@@ -6,8 +6,10 @@ struct DashboardView: View {
     @Binding var selectedTab: AppTab
     let openAddHub: () -> Void
     @AppStorage(FiloFirstRunKeys.homeGuideDismissed) private var homeGuideDismissed = false
+    @AppStorage(FiloFirstRunKeys.focusAreas) private var savedFocusAreas = ""
     @State private var showNotifications = false
     @State private var selectedNote: CareNote?
+    @State private var activeSetupAction: HomeSetupAction?
 
     var body: some View {
         FiloScreen(
@@ -42,8 +44,12 @@ struct DashboardView: View {
             }
 
             if shouldShowSetupGuide {
-                HomeSetupGuideCard(items: setupGuideItems) { item in
-                    selectedTab = item.tab
+                HomeSetupGuideCard(items: setupGuideItems, canDismiss: setupCompletedCount >= 2) { item in
+                    if item.isDone {
+                        selectedTab = item.tab
+                    } else {
+                        activeSetupAction = item.action
+                    }
                 } dismiss: {
                     homeGuideDismissed = true
                 }
@@ -60,6 +66,16 @@ struct DashboardView: View {
                     DashboardEventCard(event: nextAppointment) {
                         selectedTab = .agenda
                     }
+                } else {
+                    DashboardEmptyTodayCard(
+                        symbol: "calendar.badge.checkmark",
+                        title: "Nessun appuntamento oggi",
+                        detail: "Visite ed eventi futuri restano in Agenda.",
+                        actionTitle: "Apri agenda",
+                        tint: FCTheme.green
+                    ) {
+                        selectedTab = .agenda
+                    }
                 }
 
                 if !sortedTodayOpenTasks.isEmpty {
@@ -68,6 +84,16 @@ struct DashboardView: View {
                             store.markTaskDone(task)
                         }
                     } openTasks: {
+                        selectedTab = .tasks
+                    }
+                } else {
+                    DashboardEmptyTodayCard(
+                        symbol: "checklist.checked",
+                        title: "Nessun compito oggi",
+                        detail: "Qui vedrai solo le cose da fare entro oggi.",
+                        actionTitle: "Apri compiti",
+                        tint: FCTheme.green
+                    ) {
                         selectedTab = .tasks
                     }
                 }
@@ -83,18 +109,18 @@ struct DashboardView: View {
                 }
             }
 
-            SectionTitle(title: "Ultime note", actionTitle: "Apri diario") {
+            SectionTitle(title: "Bacheca", actionTitle: "Apri") {
                 selectedTab = .diary
             }
 
             VStack(spacing: 12) {
                 if store.notes.isEmpty {
                     FirstUseTipCard(
-                        title: "Il diario e ancora vuoto",
-                        detail: "Quando qualcuno aggiunge una nota, una foto o completa un compito, gli aggiornamenti appariranno qui.",
-                        symbol: "text.bubble",
+                        title: "La bacheca e ancora vuota",
+                        detail: "Quando qualcuno aggiunge una nota o una foto, gli aggiornamenti appariranno qui.",
+                        symbol: "rectangle.stack",
                         tint: FCTheme.teal,
-                        actionTitle: "Apri diario",
+                        actionTitle: "Apri bacheca",
                         action: {
                             selectedTab = .diary
                         }
@@ -116,17 +142,23 @@ struct DashboardView: View {
             CareNoteDetailSheet(note: note)
                 .environmentObject(store)
         }
+        .sheet(item: $activeSetupAction) { action in
+            setupSheet(for: action)
+        }
     }
 
     private var setupGuideItems: [HomeSetupGuideItem] {
-        [
+        prioritizedSetupItems([
             HomeSetupGuideItem(
                 title: "Completa profilo",
-                detail: store.person.name == "Persona assistita" ? "Aggiungi nome, eta e dati essenziali." : store.person.name,
+                detail: profileIsReady ? store.person.name : "Nome, eta e dati essenziali.",
                 symbol: "person.text.rectangle",
                 tint: FCTheme.teal,
-                isDone: store.person.name != "Persona assistita",
-                tab: .members
+                isDone: profileIsReady,
+                tab: .members,
+                action: .profile,
+                focus: nil,
+                order: 0
             ),
             HomeSetupGuideItem(
                 title: "Aggiungi farmaco",
@@ -134,7 +166,10 @@ struct DashboardView: View {
                 symbol: "pills.fill",
                 tint: FCTheme.coral,
                 isDone: !store.medications.isEmpty,
-                tab: .medications
+                tab: .medications,
+                action: .medication,
+                focus: .medicines,
+                order: 1
             ),
             HomeSetupGuideItem(
                 title: "Prima visita",
@@ -142,15 +177,32 @@ struct DashboardView: View {
                 symbol: "calendar",
                 tint: FCTheme.amber,
                 isDone: !AgendaCalendar.visibleEvents(store.events).isEmpty,
-                tab: .agenda
+                tab: .agenda,
+                action: .appointment,
+                focus: .appointments,
+                order: 2
             ),
             HomeSetupGuideItem(
-                title: "Carica documento",
-                detail: "Foto, PDF, ricette o referti nel Fascicolo.",
-                symbol: "folder.fill",
-                tint: FCTheme.blue,
-                isDone: !store.doctorDocuments.isEmpty || !store.personDocuments.isEmpty,
-                tab: .folder
+                title: "Prima spesa",
+                detail: "Salva un costo con importo e ricevuta.",
+                symbol: "wallet.pass.fill",
+                tint: FCTheme.green,
+                isDone: !store.expenses.isEmpty,
+                tab: .expenses,
+                action: .expense,
+                focus: .expenses,
+                order: 4
+            ),
+            HomeSetupGuideItem(
+                title: "Primo compito",
+                detail: "Scegli cosa fare oggi e chi lo segue.",
+                symbol: "checklist",
+                tint: FCTheme.amber,
+                isDone: !store.tasks.isEmpty,
+                tab: .tasks,
+                action: .task,
+                focus: .tasks,
+                order: 5
             ),
             HomeSetupGuideItem(
                 title: "Invita famiglia",
@@ -158,18 +210,92 @@ struct DashboardView: View {
                 symbol: "person.2.fill",
                 tint: FCTheme.green,
                 isDone: store.members.count > 1,
-                tab: .members
+                tab: .members,
+                action: .member,
+                focus: nil,
+                order: 7
             )
-        ]
+        ])
     }
 
     private var shouldShowSetupGuide: Bool {
-        !homeGuideDismissed && setupGuideItems.contains { !$0.isDone }
+        setupGuideItems.contains { !$0.isDone } && (!homeGuideDismissed || setupCompletedCount < 2)
+    }
+
+    private var setupCompletedCount: Int {
+        setupGuideItems.filter(\.isDone).count
+    }
+
+    private var profileIsReady: Bool {
+        store.person.name != "Persona assistita" &&
+            store.person.city != "Citta da completare" &&
+            store.person.age > 0
+    }
+
+    private var selectedFocusOrder: [OnboardingFocus] {
+        savedFocusAreas
+            .split(separator: ",")
+            .compactMap { value in
+                OnboardingFocus(rawValue: String(value)) ?? (value == "Diario" ? .diary : nil)
+            }
+    }
+
+    private func prioritizedSetupItems(_ items: [HomeSetupGuideItem]) -> [HomeSetupGuideItem] {
+        items.sorted { lhs, rhs in
+            if lhs.action == .profile || rhs.action == .profile {
+                return lhs.action == .profile
+            }
+
+            if lhs.isDone != rhs.isDone {
+                return !lhs.isDone
+            }
+
+            let lhsFocusIndex = lhs.focus.flatMap { selectedFocusOrder.firstIndex(of: $0) } ?? Int.max
+            let rhsFocusIndex = rhs.focus.flatMap { selectedFocusOrder.firstIndex(of: $0) } ?? Int.max
+            if lhsFocusIndex != rhsFocusIndex {
+                return lhsFocusIndex < rhsFocusIndex
+            }
+
+            return lhs.order < rhs.order
+        }
+    }
+
+    @ViewBuilder
+    private func setupSheet(for action: HomeSetupAction) -> some View {
+        switch action {
+        case .profile:
+            StarterProfileSheet()
+                .environmentObject(store)
+        case .medication:
+            StarterMedicationSheet()
+                .environmentObject(store)
+        case .appointment:
+            QuickAgendaForm(initialDate: AgendaCalendar.referenceDate) { _ in
+                selectedTab = .agenda
+            }
+            .environmentObject(store)
+        case .document:
+            StarterDocumentSheet()
+                .environmentObject(store)
+        case .expense:
+            QuickActionSheet(action: .expense)
+                .environmentObject(store)
+        case .task:
+            QuickActionSheet(action: .task)
+                .environmentObject(store)
+        case .note:
+            QuickActionSheet(action: .note)
+                .environmentObject(store)
+        case .member:
+            StarterMemberSheet()
+                .environmentObject(store)
+        }
     }
 
     private var firstAppointmentToday: CareEvent? {
         AgendaCalendar
             .events(AgendaCalendar.visibleEvents(store.events), on: AgendaCalendar.referenceDate)
+            .filter { $0.status != .completed }
             .sorted { lhs, rhs in
                 if lhs.timeText != rhs.timeText {
                     return lhs.timeText < rhs.timeText
@@ -197,19 +323,7 @@ struct DashboardView: View {
     }
 
     private func isDueToday(_ task: CareTask) -> Bool {
-        if let dueDate = task.dueDate {
-            return Calendar.current.isDateInToday(dueDate)
-        }
-
-        let dueText = task.dueText.lowercased()
-        let todayWords = [
-            "oggi",
-            "stamattina",
-            "stasera",
-            "questo pomeriggio",
-            "questa sera"
-        ]
-        return todayWords.contains { dueText.localizedCaseInsensitiveContains($0) }
+        TaskDueDateText.isDueToday(task)
     }
 
     private func priorityRank(_ priority: TaskPriority) -> Int {
@@ -229,18 +343,47 @@ struct DashboardView: View {
     }
 }
 
+private enum HomeSetupAction: String, Identifiable {
+    case profile
+    case medication
+    case appointment
+    case document
+    case expense
+    case task
+    case note
+    case member
+
+    var id: String { rawValue }
+}
+
 private struct HomeSetupGuideItem: Identifiable {
-    let id = UUID()
+    var id: String { action.rawValue }
     let title: String
     let detail: String
     let symbol: String
     let tint: Color
     let isDone: Bool
     let tab: AppTab
+    let action: HomeSetupAction
+    let focus: OnboardingFocus?
+    let order: Int
+
+    init(title: String, detail: String, symbol: String, tint: Color, isDone: Bool, tab: AppTab, action: HomeSetupAction, focus: OnboardingFocus?, order: Int) {
+        self.title = title
+        self.detail = detail
+        self.symbol = symbol
+        self.tint = tint
+        self.isDone = isDone
+        self.tab = tab
+        self.action = action
+        self.focus = focus
+        self.order = order
+    }
 }
 
 private struct HomeSetupGuideCard: View {
     let items: [HomeSetupGuideItem]
+    let canDismiss: Bool
     let open: (HomeSetupGuideItem) -> Void
     let dismiss: () -> Void
 
@@ -256,21 +399,23 @@ private struct HomeSetupGuideCard: View {
                     Text("Primi passi")
                         .font(.system(size: 22, weight: .bold, design: .rounded))
                         .foregroundStyle(FCTheme.text)
-                    Text("\(completedCount)/\(items.count) completati. Parti dalle cose piu urgenti, il resto puo aspettare.")
+                    Text("\(completedCount)/\(items.count) completati. Una cosa alla volta: salva un dato reale e FiloCura prende forma.")
                         .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(FCTheme.mutedText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
-                Button(action: dismiss) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(FCTheme.mutedText)
-                        .frame(width: 30, height: 30)
-                        .background(Circle().fill(FCTheme.surface))
+                if canDismiss {
+                    Button(action: dismiss) {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundStyle(FCTheme.mutedText)
+                            .frame(width: 30, height: 30)
+                            .background(Circle().fill(FCTheme.surface))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Nascondi primi passi")
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Nascondi primi passi")
             }
 
             VStack(spacing: 8) {
@@ -291,7 +436,7 @@ private struct HomeSetupGuideCard: View {
                                 Text(item.detail)
                                     .font(.system(size: 12, weight: .medium))
                                     .foregroundStyle(FCTheme.mutedText)
-                                    .lineLimit(1)
+                                    .lineLimit(2)
                                     .minimumScaleFactor(0.82)
                             }
                             Spacer()
@@ -309,6 +454,393 @@ private struct HomeSetupGuideCard: View {
         }
         .padding(17)
         .fcCard(radius: 22)
+    }
+}
+
+private struct StarterProfileSheet: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var didLoad = false
+    @State private var name = ""
+    @State private var ageText = ""
+    @State private var relationName = ""
+    @State private var city = ""
+    @State private var summary = ""
+
+    var body: some View {
+        NavigationStack {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 16) {
+                    QuickFormSection {
+                        VStack(alignment: .leading, spacing: 8) {
+                            StarterFieldTitle("Nome assistito")
+                            TextField("Es. Maria Rossi", text: $name)
+                                .font(.system(size: 18, weight: .semibold))
+                                .fcInputText()
+                        }
+
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+
+                        HStack(spacing: 14) {
+                            VStack(alignment: .leading, spacing: 8) {
+                                StarterFieldTitle("Eta")
+                                TextField("82", text: $ageText)
+                                    .keyboardType(.numberPad)
+                                    .font(.system(size: 18, weight: .semibold))
+                                    .fcInputText()
+                            }
+
+                            VStack(alignment: .leading, spacing: 8) {
+                                StarterFieldTitle("Relazione")
+                                TextField("Mamma", text: $relationName)
+                                    .font(.system(size: 18, weight: .semibold))
+                                    .fcInputText()
+                            }
+                        }
+
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            StarterFieldTitle("Citta")
+                            TextField("Milano", text: $city)
+                                .font(.system(size: 18, weight: .semibold))
+                                .fcInputText()
+                        }
+                    }
+
+                    QuickFormSection {
+                        VStack(alignment: .leading, spacing: 8) {
+                            StarterFieldTitle("Nota utile")
+                            TextField("Es. Vive da sola, preferisce chiamate al mattino.", text: $summary, axis: .vertical)
+                                .font(.system(size: 16, weight: .medium))
+                                .fcInputText()
+                                .lineLimit(3...5)
+                        }
+                    }
+                }
+                .padding(20)
+            }
+            .fcKeyboardDismissal()
+            .background(FCTheme.background.ignoresSafeArea())
+            .navigationTitle("Profilo base")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Annulla") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Salva") {
+                        store.updatePerson(
+                            name: name,
+                            ageText: ageText,
+                            relationName: relationName,
+                            city: city,
+                            summary: summary,
+                            fiscalCode: store.person.fiscalCode,
+                            identityDocumentNumber: store.person.identityDocumentNumber,
+                            disabilityInfo: store.person.disabilityInfo,
+                            parkingPermitInfo: store.person.parkingPermitInfo
+                        )
+                        dismiss()
+                    }
+                    .fontWeight(.bold)
+                }
+            }
+        }
+        .presentationDetents([.large])
+        .presentationBackground(FCTheme.background)
+        .onAppear(perform: loadCurrentProfile)
+    }
+
+    private func loadCurrentProfile() {
+        guard !didLoad else { return }
+        didLoad = true
+        name = store.person.name == "Persona assistita" ? "" : store.person.name
+        ageText = store.person.age > 0 ? "\(store.person.age)" : ""
+        relationName = store.person.relationName
+        city = store.person.city == "Citta da completare" ? "" : store.person.city
+        summary = store.person.summary
+    }
+}
+
+private struct StarterMedicationSheet: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @State private var dosage = ""
+    @State private var frequency = "Ogni giorno"
+    @State private var doseTime = AgendaCalendar.settingTime(hour: 8, minute: 0, on: AgendaCalendar.referenceDate)
+    @State private var doctorID = FiloCuraSeed.ferriID
+    @State private var notes = ""
+
+    private let frequencies = ["Ogni giorno", "Ogni mattina", "Ogni sera", "2 volte al giorno", "A giorni alterni", "Solo al bisogno"]
+
+    var body: some View {
+        NavigationStack {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 16) {
+                    QuickFormSection {
+                        VStack(alignment: .leading, spacing: 8) {
+                            StarterFieldTitle("Farmaco")
+                            TextField("Es. Cardioaspirina", text: $name)
+                                .font(.system(size: 18, weight: .semibold))
+                                .fcInputText()
+                        }
+
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            StarterFieldTitle("Dosaggio")
+                            TextField("Es. 1 compressa", text: $dosage)
+                                .font(.system(size: 18, weight: .semibold))
+                                .fcInputText()
+                        }
+                    }
+
+                    QuickFormSection {
+                        Picker("Frequenza", selection: $frequency) {
+                            ForEach(frequencies, id: \.self) { value in
+                                Text(value).tag(value)
+                            }
+                        }
+                        .pickerStyle(.menu)
+                        .tint(FCTheme.teal)
+
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+
+                        HStack {
+                            Label("Orario", systemImage: "clock")
+                                .font(.system(size: 16, weight: .bold, design: .rounded))
+                                .foregroundStyle(FCTheme.text)
+                            Spacer()
+                            DatePicker("Orario", selection: $doseTime, displayedComponents: .hourAndMinute)
+                                .labelsHidden()
+                                .environment(\.locale, Locale(identifier: "it_IT"))
+                                .tint(FCTheme.teal)
+                        }
+                    }
+
+                    if !store.doctors.isEmpty {
+                        QuickFormSection {
+                            Picker("Prescritta da", selection: $doctorID) {
+                                ForEach(store.doctors) { doctor in
+                                    Text(doctor.name).tag(doctor.id)
+                                }
+                            }
+                            .tint(FCTheme.teal)
+                        }
+                    }
+
+                    QuickFormSection {
+                        VStack(alignment: .leading, spacing: 8) {
+                            StarterFieldTitle("Note")
+                            TextField("Es. Dopo colazione.", text: $notes, axis: .vertical)
+                                .font(.system(size: 16, weight: .medium))
+                                .fcInputText()
+                                .lineLimit(2...4)
+                        }
+                    }
+                }
+                .padding(20)
+            }
+            .fcKeyboardDismissal()
+            .background(FCTheme.background.ignoresSafeArea())
+            .navigationTitle("Primo farmaco")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Annulla") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Salva") {
+                        store.addMedication(
+                            name: name,
+                            dosage: dosage,
+                            frequency: frequency,
+                            timeText: AgendaCalendar.timeText(for: doseTime),
+                            prescribingDoctorID: doctorID,
+                            notes: notes
+                        )
+                        dismiss()
+                    }
+                    .fontWeight(.bold)
+                }
+            }
+        }
+        .presentationDetents([.large])
+        .presentationBackground(FCTheme.background)
+        .onAppear {
+            doctorID = store.doctors.first?.id ?? FiloCuraSeed.ferriID
+        }
+    }
+}
+
+private struct StarterDocumentSheet: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @State private var detail = ""
+    @State private var kind: PersonDocumentKind = .identity
+
+    var body: some View {
+        NavigationStack {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 16) {
+                    QuickFormSection {
+                        Picker("Tipo", selection: $kind) {
+                            ForEach(PersonDocumentKind.allCases) { documentKind in
+                                Label(documentKind.rawValue, systemImage: documentKind.symbol).tag(documentKind)
+                            }
+                        }
+                        .tint(FCTheme.teal)
+
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            StarterFieldTitle("Nome documento")
+                            TextField("Es. Carta identita", text: $name)
+                                .font(.system(size: 18, weight: .semibold))
+                                .fcInputText()
+                        }
+
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            StarterFieldTitle("Info")
+                            TextField("Es. Scade nel 2028, originale nel cassetto.", text: $detail, axis: .vertical)
+                                .font(.system(size: 16, weight: .medium))
+                                .fcInputText()
+                                .lineLimit(2...4)
+                        }
+                    }
+                }
+                .padding(20)
+            }
+            .fcKeyboardDismissal()
+            .background(FCTheme.background.ignoresSafeArea())
+            .navigationTitle("Primo documento")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Annulla") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Salva") {
+                        let resolvedName = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? kind.rawValue : name
+                        store.addPersonDocument(
+                            name: resolvedName,
+                            detail: detail,
+                            kind: kind,
+                            sourceKind: .pdf,
+                            tags: DocumentTag.suggested(for: "\(resolvedName) \(detail)", kind: .pdf)
+                        )
+                        dismiss()
+                    }
+                    .fontWeight(.bold)
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationBackground(FCTheme.background)
+    }
+}
+
+private struct StarterMemberSheet: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @State private var relation = ""
+    @State private var role: MemberRole = .familiare
+    @State private var phone = ""
+    @State private var email = ""
+
+    var body: some View {
+        NavigationStack {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 16) {
+                    QuickFormSection {
+                        VStack(alignment: .leading, spacing: 8) {
+                            StarterFieldTitle("Nome")
+                            TextField("Es. Luca Rossi", text: $name)
+                                .font(.system(size: 18, weight: .semibold))
+                                .fcInputText()
+                        }
+
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            StarterFieldTitle("Relazione")
+                            TextField("Es. Figlio", text: $relation)
+                                .font(.system(size: 18, weight: .semibold))
+                                .fcInputText()
+                        }
+
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+
+                        Picker("Ruolo", selection: $role) {
+                            ForEach(MemberRole.allCases, id: \.self) { role in
+                                Text(role.rawValue).tag(role)
+                            }
+                        }
+                        .tint(FCTheme.teal)
+                    }
+
+                    QuickFormSection {
+                        VStack(alignment: .leading, spacing: 8) {
+                            StarterFieldTitle("Telefono")
+                            TextField("+39", text: $phone)
+                                .keyboardType(.phonePad)
+                                .font(.system(size: 17, weight: .semibold))
+                                .fcInputText()
+                        }
+
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            StarterFieldTitle("Email")
+                            TextField("nome@email.it", text: $email)
+                                .keyboardType(.emailAddress)
+                                .textInputAutocapitalization(.never)
+                                .font(.system(size: 17, weight: .semibold))
+                                .fcInputText()
+                        }
+                    }
+                }
+                .padding(20)
+            }
+            .fcKeyboardDismissal()
+            .background(FCTheme.background.ignoresSafeArea())
+            .navigationTitle("Aggiungi persona")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Annulla") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Salva") {
+                        store.addMember(name: name, relation: relation, role: role, phone: phone, email: email)
+                        dismiss()
+                    }
+                    .fontWeight(.bold)
+                }
+            }
+        }
+        .presentationDetents([.large])
+        .presentationBackground(FCTheme.background)
+    }
+}
+
+private struct StarterFieldTitle: View {
+    let title: String
+
+    init(_ title: String) {
+        self.title = title
+    }
+
+    var body: some View {
+        Text(title)
+            .font(.system(size: 13, weight: .bold))
+            .foregroundStyle(FCTheme.mutedText)
     }
 }
 
@@ -344,6 +876,43 @@ private struct DashboardEventCard: View {
             .fcCard()
         }
         .buttonStyle(.plain)
+    }
+}
+
+private struct DashboardEmptyTodayCard: View {
+    let symbol: String
+    let title: String
+    let detail: String
+    let actionTitle: String
+    let tint: Color
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 16) {
+                FCIconBubble(symbol: symbol, tint: tint, softTint: tint.opacity(0.13), size: 56)
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(title)
+                        .font(.system(size: 19, weight: .bold, design: .rounded))
+                        .foregroundStyle(FCTheme.text)
+                    Text(detail)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(FCTheme.mutedText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .layoutPriority(1)
+                Spacer(minLength: 12)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(tint)
+                    .frame(width: 38, height: 38)
+                    .background(Circle().fill(tint.opacity(0.12)))
+            }
+            .padding(18)
+            .fcCard()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(title). \(detail). \(actionTitle)")
     }
 }
 
@@ -496,6 +1065,7 @@ private struct DashboardMedicationDoseTile: View {
     let medication: Medication
     let index: Int
     let count: Int
+    @State private var pendingEarlyDoseMedication: Medication?
 
     private var tint: Color {
         switch medication.todayStatus {
@@ -571,9 +1141,7 @@ private struct DashboardMedicationDoseTile: View {
             Spacer(minLength: 0)
 
             Button {
-                withAnimation(.spring(response: 0.34, dampingFraction: 0.86)) {
-                    store.toggleMedication(medication)
-                }
+                toggleMedication()
             } label: {
                 if medication.todayStatus == .pending {
                     Image(systemName: statusIcon)
@@ -592,6 +1160,11 @@ private struct DashboardMedicationDoseTile: View {
             .buttonStyle(.plain)
             .accessibilityLabel("\(medication.name), \(medication.todayStatus.rawValue)")
         }
+        .medicationEarlyDoseConfirmation(pendingMedication: $pendingEarlyDoseMedication) { medication in
+            withAnimation(.spring(response: 0.34, dampingFraction: 0.86)) {
+                store.setMedicationStatus(medicationID: medication.id, status: .taken)
+            }
+        }
         .padding(12)
         .frame(width: 136, height: 168, alignment: .leading)
         .background(
@@ -602,6 +1175,17 @@ private struct DashboardMedicationDoseTile: View {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .stroke(isHighlighted ? tint.opacity(0.16) : Color.clear, lineWidth: 1)
         )
+    }
+
+    private func toggleMedication() {
+        if let _ = store.earlyDoseWarning(for: medication) {
+            pendingEarlyDoseMedication = medication
+            return
+        }
+
+        withAnimation(.spring(response: 0.34, dampingFraction: 0.86)) {
+            store.toggleMedication(medication)
+        }
     }
 }
 
@@ -721,7 +1305,7 @@ private struct DashboardTodayTaskRow: View {
                         }
 
                         HStack(spacing: 8) {
-                            Label(task.dueText, systemImage: "clock")
+                            Label(TaskDueDateText.string(for: task), systemImage: "clock")
                             Label(store.memberName(for: task.assignedTo), systemImage: "person.fill")
                         }
                         .font(.system(size: 13, weight: .semibold))
@@ -781,7 +1365,7 @@ private struct DashboardNoteCard: View {
                     }
                     Spacer()
                     HStack(spacing: 5) {
-                        Text("Diario")
+                        Text("Bacheca")
                             .font(.system(size: 14, weight: .bold))
                         Image(systemName: "chevron.right")
                             .font(.system(size: 12, weight: .bold))
@@ -1035,7 +1619,8 @@ struct QuickActionSheet: View {
     @State private var title = ""
     @State private var detail = ""
     @State private var amount = "38,90"
-    @State private var expenseDate = AgendaCalendar.referenceDate
+    @State private var appointmentDate = FiloDateText.date(Date(), settingHour: 11, minute: 30)
+    @State private var expenseDate = Date()
     @State private var taskDueDate = TaskDueDateText.defaultDate()
     @State private var receiptOption: ExpenseReceiptOption = .scan
     @State private var receiptName = ""
@@ -1046,6 +1631,7 @@ struct QuickActionSheet: View {
     @State private var showReceiptPDFImporter = false
     @State private var selectedMember = FiloCuraSeed.annaID
     @State private var selectedCategory: CareCategory = .salute
+    @State private var selectedPriority: TaskPriority = .medium
 
     init(action: QuickAction) {
         self.action = action
@@ -1100,11 +1686,31 @@ struct QuickActionSheet: View {
                         }
                     }
 
+                    if action == .appointment {
+                        QuickFormSection {
+                            FiloCalendarPicker(
+                                title: "Data visita",
+                                selection: $appointmentDate,
+                                displayedComponents: [.date, .hourAndMinute],
+                                summary: FiloDateText.dateTimeString(from: appointmentDate)
+                            )
+                        }
+                    }
+
+                    if action == .task || action == .appointment {
+                        QuickFormSection {
+                            QuickPrioritySelector(selection: $selectedPriority)
+                        }
+                    }
+
                     if action == .expense {
                         QuickFormSection {
-                            DatePicker("Data spesa", selection: $expenseDate, displayedComponents: [.date])
-                                .environment(\.locale, Locale(identifier: "it_IT"))
-                                .tint(FCTheme.teal)
+                            FiloCalendarPicker(
+                                title: "Data spesa",
+                                selection: $expenseDate,
+                                displayedComponents: [.date],
+                                summary: FiloDateText.dateString(from: expenseDate)
+                            )
                         }
 
                         ReceiptPickerSection(
@@ -1238,7 +1844,7 @@ struct QuickActionSheet: View {
         case .task:
             [.large]
         case .appointment:
-            [.height(430), .large]
+            [.large]
         }
     }
 
@@ -1257,7 +1863,7 @@ struct QuickActionSheet: View {
 
     private var detailTitle: String {
         switch action {
-        case .appointment: "Ora e luogo"
+        case .appointment: "Luogo"
         case .expense: "Note"
         case .note: "Dettaglio"
         case .task: "Scadenza"
@@ -1275,7 +1881,7 @@ struct QuickActionSheet: View {
 
     private var placeholderDetail: String {
         switch action {
-        case .appointment: "Ora e luogo"
+        case .appointment: "Studio, ospedale, indirizzo"
         case .expense: "Note"
         case .note: "Scrivi una nota per la famiglia"
         case .task: "Scadenza o commento"
@@ -1284,7 +1890,7 @@ struct QuickActionSheet: View {
 
     private var defaultTitle: String {
         switch action {
-        case .appointment: "Controllo cardiologico"
+        case .appointment: ""
         case .expense: "Farmacia Centrale"
         case .note: "Visitata oggi, pressione ok."
         case .task: "Ritirare farmaci"
@@ -1293,7 +1899,7 @@ struct QuickActionSheet: View {
 
     private var defaultDetail: String {
         switch action {
-        case .appointment: "11:30"
+        case .appointment: ""
         case .expense: ""
         case .note: "Aggiornamento condiviso con Anna, Luca e Marco."
         case .task: "Domani, 09:00"
@@ -1303,7 +1909,7 @@ struct QuickActionSheet: View {
     private func save() {
         switch action {
         case .appointment:
-            store.addQuickAppointment(title: title, timeText: detail.isEmpty ? "11:30" : detail, assignedTo: selectedMember)
+            store.addQuickAppointment(title: title, date: appointmentDate, location: detail, assignedTo: selectedMember, priority: selectedPriority)
         case .expense:
             let normalized = amount.replacingOccurrences(of: ",", with: ".")
             store.addQuickExpense(
@@ -1318,12 +1924,12 @@ struct QuickActionSheet: View {
         case .note:
             store.addQuickNote(message: title, category: selectedCategory)
         case .task:
-            store.addQuickTask(title: title, assignee: selectedMember, dueText: TaskDueDateText.string(from: taskDueDate), dueDate: taskDueDate)
+            store.addQuickTask(title: title, assignee: selectedMember, dueText: TaskDueDateText.string(from: taskDueDate), dueDate: taskDueDate, priority: selectedPriority)
         }
     }
 
     private var expenseDateText: String {
-        Self.expenseDateFormatter.string(from: expenseDate)
+        FiloDateText.dateString(from: expenseDate)
     }
 
     private var resolvedReceiptName: String {
@@ -1365,12 +1971,6 @@ struct QuickActionSheet: View {
         showReceiptScanner = false
     }
 
-    private static let expenseDateFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "it_IT")
-        formatter.dateFormat = "d MMM yyyy"
-        return formatter
-    }()
 }
 
 private struct QuickFormSection<Content: View>: View {
@@ -1386,6 +1986,36 @@ private struct QuickFormSection<Content: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(FCTheme.surface))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(FCTheme.border.opacity(0.45), lineWidth: 1))
+    }
+}
+
+private struct QuickPrioritySelector: View {
+    @Binding var selection: TaskPriority
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Priorita", systemImage: "flag.fill")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(FCTheme.text)
+
+            HStack(spacing: 8) {
+                ForEach(TaskPriority.allCases, id: \.self) { option in
+                    Button {
+                        selection = option
+                    } label: {
+                        Text(option.rawValue)
+                            .font(.system(size: 13, weight: .bold, design: .rounded))
+                            .foregroundStyle(option == selection ? .white : FCTheme.taskTint(option))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 9)
+                            .background(Capsule().fill(option == selection ? FCTheme.taskTint(option) : FCTheme.taskTint(option).opacity(0.12)))
+                            .overlay(Capsule().stroke(FCTheme.taskTint(option).opacity(option == selection ? 0 : 0.26), lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Priorita \(option.rawValue)")
+                }
+            }
+        }
     }
 }
 
@@ -1507,55 +2137,202 @@ private struct NotificationsSheet: View {
     @EnvironmentObject private var store: FiloCuraStore
     @Environment(\.dismiss) private var dismiss
     @Binding var selectedTab: AppTab
+    @State private var selectedFilter: NotificationFilter = .all
+    @State private var actionMessage: String?
+    @State private var undoReadNotification: NotificationItem?
+    @State private var pendingActionID: String?
+    @State private var readArchiveExpanded = false
+
+    private var actionItems: [NotificationActionItem] {
+        let pendingMedications = store.todayMedications
+            .filter { $0.todayStatus == .pending || $0.todayStatus == .missed }
+            .map(NotificationActionItem.medication)
+
+        let todayEvents = AgendaCalendar
+            .events(AgendaCalendar.visibleEvents(store.events), on: AgendaCalendar.referenceDate)
+            .filter { $0.status != .completed }
+            .sorted { eventSortValue($0) < eventSortValue($1) }
+            .map(NotificationActionItem.event)
+
+        let dueTasks = store.openTasks
+            .filter(shouldShowTask)
+            .sorted(by: sortTasks)
+            .map { NotificationActionItem.task($0, isOverdue: isOverdue($0)) }
+
+        let pendingReimbursements = store.reimbursements
+            .filter { !$0.isPaid }
+            .map(NotificationActionItem.reimbursement)
+
+        let pendingExpenseIDs = Set(store.reimbursements.compactMap(\.sourceExpenseID))
+        let supplementalNotifications = store.notifications
+            .filter { notification in
+                guard !notification.isRead else { return false }
+                if notification.kind == .doctorNote { return true }
+                if notification.kind == .expense {
+                    guard let relatedItemID = notification.relatedItemID else { return true }
+                    return !pendingExpenseIDs.contains(relatedItemID)
+                }
+                return false
+            }
+            .map(NotificationActionItem.notification)
+
+        return pendingMedications + todayEvents + dueTasks + pendingReimbursements + supplementalNotifications
+    }
+
+    private var filteredActionItems: [NotificationActionItem] {
+        actionItems.filter { selectedFilter == .all || $0.filter == selectedFilter }
+    }
+
+    private var filteredNotifications: [NotificationItem] {
+        store.notifications.filter { selectedFilter.includes($0.kind) }
+    }
 
     private var unreadNotifications: [NotificationItem] {
-        store.notifications.filter { !$0.isRead }
+        filteredNotifications.filter { !$0.isRead }
+    }
+
+    private var recentUnreadNotifications: [NotificationItem] {
+        let relatedActionIDs = Set(actionItems.compactMap(\.relatedItemID))
+        let actionNotificationIDs = Set(actionItems.compactMap(\.notificationID))
+        return unreadNotifications.filter { notification in
+            if actionNotificationIDs.contains(notification.id) { return false }
+            if let relatedItemID = notification.relatedItemID, relatedActionIDs.contains(relatedItemID) {
+                return false
+            }
+            return true
+        }
     }
 
     private var readNotifications: [NotificationItem] {
-        store.notifications.filter(\.isRead)
+        filteredNotifications.filter(\.isRead)
+    }
+
+    private var todayMedicationAlertCount: Int {
+        store.todayMedications.filter { $0.todayStatus == .pending || $0.todayStatus == .missed }.count
+    }
+
+    private var todayEventCount: Int {
+        AgendaCalendar
+            .events(AgendaCalendar.visibleEvents(store.events), on: AgendaCalendar.referenceDate)
+            .filter { $0.status != .completed }
+            .count
+    }
+
+    private var todayTaskCount: Int {
+        store.openTasks.filter(isDueToday).count
+    }
+
+    private var nextTodayItemTitle: String? {
+        if let medication = store.todayMedications.first(where: { $0.todayStatus == .pending || $0.todayStatus == .missed }) {
+            return "\(medication.timeText) · \(medication.name)"
+        }
+
+        if let event = AgendaCalendar
+            .events(AgendaCalendar.visibleEvents(store.events), on: AgendaCalendar.referenceDate)
+            .filter({ $0.status != .completed })
+            .sorted(by: { $0.timeText < $1.timeText })
+            .first {
+            return "\(event.timeText) · \(event.title)"
+        }
+
+        if let task = store.openTasks.first(where: isDueToday) {
+            return task.title
+        }
+
+        return nil
     }
 
     var body: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 18) {
-                    NotificationsSummaryCard(
+                    ActionCenterSummaryCard(
+                        actionCount: actionItems.count,
+                        filteredCount: filteredActionItems.count,
                         unreadCount: store.unreadNotificationCount,
-                        totalCount: store.notifications.count
+                        filterTitle: selectedFilter.title
                     )
 
-                    if !unreadNotifications.isEmpty {
-                        HStack(alignment: .firstTextBaseline) {
-                            Text("Da leggere")
-                                .font(.system(size: 22, weight: .bold, design: .rounded))
-                                .foregroundStyle(FCTheme.tealDark)
-                            Spacer()
-                            Button("Segna tutte") {
-                                store.markAllNotificationsRead()
-                            }
-                            .font(.system(size: 15, weight: .bold))
-                            .foregroundStyle(FCTheme.teal)
-                        }
+                    NotificationFilterBar(
+                        selection: $selectedFilter,
+                        count: actionCount(for:)
+                    )
 
-                        VStack(spacing: 12) {
-                            ForEach(unreadNotifications) { notification in
-                                NotificationCard(notification: notification) {
-                                    open(notification)
-                                }
+                    NotificationsTodayCard(
+                        medicationCount: todayMedicationAlertCount,
+                        eventCount: todayEventCount,
+                        taskCount: todayTaskCount,
+                        nextTitle: nextTodayItemTitle,
+                        selectedFilter: $selectedFilter
+                    )
+
+                    if let actionMessage {
+                        NotificationInlineFeedback(
+                            message: actionMessage,
+                            actionTitle: undoReadNotification == nil ? nil : "Annulla"
+                        ) {
+                            if let undoReadNotification {
+                                store.markNotificationUnread(undoReadNotification)
+                                self.undoReadNotification = nil
+                                self.actionMessage = "Ripristinata tra le notifiche da leggere."
                             }
                         }
                     }
 
-                    if !readNotifications.isEmpty {
-                        SectionTitle(title: unreadNotifications.isEmpty ? "Aggiornamenti" : "Gia lette")
+                    if filteredActionItems.isEmpty {
+                        ActionCenterEmptyCard(filter: selectedFilter)
+                    } else {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text("Richiede attenzione")
+                                .font(.system(size: 22, weight: .bold, design: .rounded))
+                                .foregroundStyle(FCTheme.tealDark)
+                            Spacer()
+                            Text("\(filteredActionItems.count)")
+                                .font(.system(size: 13, weight: .bold, design: .rounded))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(Capsule().fill(FCTheme.coral))
+                        }
+
                         VStack(spacing: 12) {
-                            ForEach(readNotifications) { notification in
-                                NotificationCard(notification: notification) {
-                                    open(notification)
-                                }
+                            ForEach(filteredActionItems) { item in
+                                ActionCenterCard(
+                                    item: item,
+                                    detail: item.detail(store: store),
+                                    metaText: item.metaText(store: store),
+                                    primaryTitle: item.primaryTitle,
+                                    confirmationText: confirmationText(for: item),
+                                    isConfirming: pendingActionID == item.id,
+                                    cancelConfirmation: {
+                                        withAnimation(.spring(response: 0.24, dampingFraction: 0.88)) {
+                                            pendingActionID = nil
+                                        }
+                                    },
+                                    primaryAction: {
+                                        performPrimaryAction(item)
+                                    },
+                                    openAction: {
+                                        open(item)
+                                    }
+                                )
                             }
                         }
+                    }
+
+                    if !recentUnreadNotifications.isEmpty {
+                        NotificationsRecentSection(
+                            notifications: recentUnreadNotifications,
+                            markRead: markRead,
+                            markAllRead: markAllVisibleRead
+                        )
+                    }
+
+                    if !readNotifications.isEmpty {
+                        NotificationsReadArchiveSection(
+                            notifications: readNotifications,
+                            expanded: $readArchiveExpanded
+                        )
                     }
 
                     NotificationsQuietRulesCard()
@@ -1564,7 +2341,7 @@ private struct NotificationsSheet: View {
                 .padding(.bottom, 24)
             }
             .background(FCTheme.background.ignoresSafeArea())
-            .navigationTitle("Notifiche")
+            .navigationTitle("Centro avvisi")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -1576,22 +2353,677 @@ private struct NotificationsSheet: View {
         .presentationBackground(FCTheme.background)
     }
 
-    private func open(_ notification: NotificationItem) {
+    private func actionCount(for filter: NotificationFilter) -> Int {
+        actionItems.filter { filter == .all || $0.filter == filter }.count
+    }
+
+    private func markRead(_ notification: NotificationItem) {
         store.markNotificationRead(notification)
-        selectedTab = notification.kind.destinationTab
+        undoReadNotification = notification
+        actionMessage = "Spostata tra le lette."
+        pendingActionID = nil
+    }
+
+    private func markAllVisibleRead() {
+        for notification in recentUnreadNotifications {
+            store.markNotificationRead(notification)
+        }
+        undoReadNotification = nil
+        let subject = selectedFilter == .all ? "Gli aggiornamenti" : "Gli aggiornamenti \(selectedFilter.title.lowercased())"
+        actionMessage = "\(subject) sono stati segnati come letti."
+        pendingActionID = nil
+    }
+
+    private func performPrimaryAction(_ item: NotificationActionItem) {
+        if item.requiresConfirmation, pendingActionID != item.id {
+            withAnimation(.spring(response: 0.24, dampingFraction: 0.88)) {
+                pendingActionID = item.id
+                actionMessage = nil
+                undoReadNotification = nil
+            }
+            return
+        }
+
+        switch item {
+        case .medication(let medication):
+            store.setMedicationStatus(medicationID: medication.id, status: .taken)
+            actionMessage = "\(medication.name) segnata come presa."
+        case .event(let event):
+            store.markCalendarEventCompleted(event)
+            actionMessage = "\(event.title) segnato come completato."
+        case .task(let task, _):
+            store.markTaskDone(task)
+            actionMessage = "\(task.title) completato."
+        case .reimbursement(let reimbursement):
+            store.toggleReimbursementPaid(reimbursement)
+            actionMessage = "Rimborso di \(reimbursement.amount.euro) segnato come pagato."
+        case .notification(let notification):
+            store.markNotificationRead(notification)
+            undoReadNotification = notification
+            actionMessage = "Aggiornamento spostato nello storico."
+            pendingActionID = nil
+            return
+        }
+
+        undoReadNotification = nil
+        pendingActionID = nil
+    }
+
+    private func confirmationText(for item: NotificationActionItem) -> String {
+        if case .medication(let medication) = item,
+           let warning = store.earlyDoseWarning(for: medication) {
+            return warning.message
+        }
+
+        return item.confirmationText
+    }
+
+    private func open(_ item: NotificationActionItem) {
+        selectedTab = item.targetTab
         dismiss()
+    }
+
+    private func isDueToday(_ task: CareTask) -> Bool {
+        TaskDueDateText.isDueToday(task)
+    }
+
+    private func shouldShowTask(_ task: CareTask) -> Bool {
+        isDueToday(task) || isOverdue(task)
+    }
+
+    private func isOverdue(_ task: CareTask) -> Bool {
+        if let dueDate = task.dueDate {
+            return dueDate < AgendaCalendar.calendar.startOfDay(for: AgendaCalendar.referenceDate)
+        }
+
+        let dueText = task.dueText.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+        return dueText.localizedCaseInsensitiveContains("ieri") || dueText.localizedCaseInsensitiveContains("scad")
+    }
+
+    private func sortTasks(_ lhs: CareTask, _ rhs: CareTask) -> Bool {
+        if isOverdue(lhs) != isOverdue(rhs) {
+            return isOverdue(lhs)
+        }
+        if lhs.priority != rhs.priority {
+            return lhs.priority.sortRank > rhs.priority.sortRank
+        }
+        return (lhs.dueDate ?? .distantFuture) < (rhs.dueDate ?? .distantFuture)
+    }
+
+    private func eventSortValue(_ event: CareEvent) -> Date {
+        if let scheduledDate = event.scheduledDate {
+            return scheduledDate
+        }
+        return AgendaCalendar.eventDate(for: event) ?? .distantFuture
+    }
+}
+
+private enum NotificationFilter: String, CaseIterable, Identifiable {
+    case all
+    case medications
+    case agenda
+    case tasks
+    case board
+    case expenses
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .all: "Tutte"
+        case .medications: "Farmaci"
+        case .agenda: "Agenda"
+        case .tasks: "Compiti"
+        case .board: "Bacheca"
+        case .expenses: "Spese"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .all: "bell"
+        case .medications: "pills"
+        case .agenda: "calendar"
+        case .tasks: "checklist"
+        case .board: "rectangle.stack"
+        case .expenses: "eurosign.circle"
+        }
+    }
+
+    func includes(_ kind: NotificationKind) -> Bool {
+        switch self {
+        case .all:
+            true
+        case .medications:
+            kind == .medication
+        case .agenda:
+            kind == .appointment
+        case .tasks:
+            kind == .task
+        case .board:
+            kind == .doctorNote
+        case .expenses:
+            kind == .expense
+        }
+    }
+}
+
+private extension NotificationItem {
+    var requiresConfirmation: Bool {
+        kind == .medication || kind == .task
+    }
+}
+
+private enum NotificationActionItem: Identifiable {
+    case medication(Medication)
+    case event(CareEvent)
+    case task(CareTask, isOverdue: Bool)
+    case reimbursement(Reimbursement)
+    case notification(NotificationItem)
+
+    var id: String {
+        switch self {
+        case .medication(let medication):
+            "medication-\(medication.id.uuidString)"
+        case .event(let event):
+            "event-\(event.id.uuidString)"
+        case .task(let task, _):
+            "task-\(task.id.uuidString)"
+        case .reimbursement(let reimbursement):
+            "reimbursement-\(reimbursement.id.uuidString)"
+        case .notification(let notification):
+            "notification-\(notification.id.uuidString)"
+        }
+    }
+
+    var relatedItemID: UUID? {
+        switch self {
+        case .medication(let medication):
+            medication.id
+        case .event(let event):
+            event.id
+        case .task(let task, _):
+            task.id
+        case .reimbursement(let reimbursement):
+            reimbursement.sourceExpenseID
+        case .notification(let notification):
+            notification.relatedItemID
+        }
+    }
+
+    var notificationID: UUID? {
+        if case .notification(let notification) = self {
+            return notification.id
+        }
+        return nil
+    }
+
+    var filter: NotificationFilter {
+        switch self {
+        case .medication:
+            .medications
+        case .event:
+            .agenda
+        case .task:
+            .tasks
+        case .reimbursement:
+            .expenses
+        case .notification(let notification):
+            notification.kind == .expense ? .expenses : .board
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .medication(let medication):
+            medication.name
+        case .event(let event):
+            event.title
+        case .task(let task, _):
+            task.title
+        case .reimbursement(let reimbursement):
+            reimbursement.note
+        case .notification(let notification):
+            notification.title
+        }
+    }
+
+    var kindLabel: String {
+        switch self {
+        case .medication:
+            "Farmaco"
+        case .event:
+            "Agenda"
+        case .task:
+            "Compito"
+        case .reimbursement:
+            "Spese"
+        case .notification(let notification):
+            notification.kind.notificationLabel.capitalized
+        }
+    }
+
+    var badgeText: String {
+        switch self {
+        case .medication(let medication):
+            medication.todayStatus == .missed ? "Saltato" : "Da prendere"
+        case .event(let event):
+            "\(event.priority.rawValue) priorita"
+        case .task(let task, let isOverdue):
+            isOverdue ? "In ritardo" : "\(task.priority.rawValue) priorita"
+        case .reimbursement:
+            "Da saldare"
+        case .notification:
+            "Nuovo"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .medication:
+            "pills.fill"
+        case .event(let event):
+            event.category.symbol
+        case .task:
+            "checklist"
+        case .reimbursement:
+            "arrow.clockwise.circle.fill"
+        case .notification(let notification):
+            notification.kind.symbol
+        }
+    }
+
+    var tint: Color {
+        switch self {
+        case .medication(let medication):
+            medication.todayStatus == .missed ? FCTheme.coral : FCTheme.teal
+        case .event(let event):
+            FCTheme.taskTint(event.priority)
+        case .task(let task, let isOverdue):
+            isOverdue ? FCTheme.coral : FCTheme.taskTint(task.priority)
+        case .reimbursement:
+            FCTheme.amber
+        case .notification(let notification):
+            notification.kind.tint
+        }
+    }
+
+    var softTint: Color {
+        switch self {
+        case .medication(let medication):
+            medication.todayStatus == .missed ? FCTheme.coralSoft : FCTheme.tealSoft
+        case .event(let event):
+            FCTheme.taskTint(event.priority).opacity(0.14)
+        case .task(let task, let isOverdue):
+            (isOverdue ? FCTheme.coral : FCTheme.taskTint(task.priority)).opacity(0.14)
+        case .reimbursement:
+            FCTheme.amberSoft
+        case .notification(let notification):
+            notification.kind.softTint
+        }
+    }
+
+    var primaryTitle: String? {
+        switch self {
+        case .medication:
+            "Segna presa"
+        case .event:
+            "Completa"
+        case .task:
+            "Completa"
+        case .reimbursement:
+            "Segna pagato"
+        case .notification:
+            "Segna letta"
+        }
+    }
+
+    var openTitle: String {
+        switch self {
+        case .medication:
+            "Apri farmaci"
+        case .event:
+            "Apri agenda"
+        case .task:
+            "Apri compiti"
+        case .reimbursement:
+            "Apri spese"
+        case .notification:
+            "Apri"
+        }
+    }
+
+    var requiresConfirmation: Bool {
+        switch self {
+        case .medication, .event, .task, .reimbursement:
+            true
+        case .notification:
+            false
+        }
+    }
+
+    var confirmationText: String {
+        switch self {
+        case .medication:
+            "Confermi che e stata presa?"
+        case .event:
+            "Segnare l'evento come completato?"
+        case .task:
+            "Confermi il compito completato?"
+        case .reimbursement:
+            "Confermi il rimborso pagato?"
+        case .notification:
+            "Segnare come letta?"
+        }
+    }
+
+    var targetTab: AppTab {
+        switch self {
+        case .medication:
+            .medications
+        case .event:
+            .agenda
+        case .task:
+            .tasks
+        case .reimbursement:
+            .expenses
+        case .notification(let notification):
+            notification.kind == .doctorNote ? .diary : .expenses
+        }
+    }
+
+    func detail(store: FiloCuraStore) -> String {
+        switch self {
+        case .medication(let medication):
+            return "\(medication.dosage) · \(medication.frequency)"
+        case .event(let event):
+            let place = event.location.trimmingCharacters(in: .whitespacesAndNewlines)
+            return place.isEmpty ? event.category.rawValue : "\(event.category.rawValue) · \(place)"
+        case .task(let task, let isOverdue):
+            let prefix = isOverdue ? "Scaduto" : "Scadenza"
+            return "\(prefix): \(TaskDueDateText.string(for: task))"
+        case .reimbursement(let reimbursement):
+            return "\(store.memberName(for: reimbursement.debtor)) deve \(reimbursement.amount.euro) a \(store.memberName(for: reimbursement.creditor))"
+        case .notification(let notification):
+            return notification.detail
+        }
+    }
+
+    func metaText(store: FiloCuraStore) -> String {
+        switch self {
+        case .medication(let medication):
+            return "Ore \(medication.timeText)"
+        case .event(let event):
+            return "\(event.timeText) · \(store.memberName(for: event.assignedTo))"
+        case .task(let task, _):
+            return "Assegnato a \(store.memberName(for: task.assignedTo))"
+        case .reimbursement:
+            return "Rimborso familiare"
+        case .notification(let notification):
+            return notification.timeText
+        }
+    }
+}
+
+private extension TaskPriority {
+    var sortRank: Int {
+        switch self {
+        case .low: 0
+        case .medium: 1
+        case .high: 2
+        }
+    }
+}
+
+private struct ActionCenterSummaryCard: View {
+    let actionCount: Int
+    let filteredCount: Int
+    let unreadCount: Int
+    let filterTitle: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 14) {
+                ZStack(alignment: .topTrailing) {
+                    FCIconBubble(symbol: actionCount == 0 ? "checkmark.seal.fill" : "bell.badge.fill", tint: actionCount == 0 ? FCTheme.green : FCTheme.coral, softTint: actionCount == 0 ? FCTheme.greenSoft : FCTheme.coralSoft, size: 58)
+                    if actionCount > 0 {
+                        Text("\(actionCount)")
+                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                            .foregroundStyle(.white)
+                            .frame(minWidth: 24, minHeight: 24)
+                            .background(Circle().fill(FCTheme.coral))
+                            .offset(x: 4, y: -5)
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(actionCount == 0 ? "Tutto sotto controllo" : "Richiede attenzione")
+                        .font(.system(size: 24, weight: .bold, design: .rounded))
+                        .foregroundStyle(FCTheme.text)
+                        .lineLimit(2)
+                    Text(filterTitle == "Tutte" ? "Azioni vere da gestire oggi: farmaci, agenda, compiti e rimborsi." : "Filtro attivo: \(filterTitle).")
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(FCTheme.mutedText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .layoutPriority(1)
+            }
+
+            HStack(spacing: 10) {
+                NotificationMiniMetric(title: "Azioni", value: "\(actionCount)", tint: actionCount == 0 ? FCTheme.green : FCTheme.coral)
+                NotificationMiniMetric(title: "Nel filtro", value: "\(filteredCount)", tint: FCTheme.teal)
+                NotificationMiniMetric(title: "Non lette", value: "\(unreadCount)", tint: unreadCount == 0 ? FCTheme.green : FCTheme.amber)
+            }
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .fill(LinearGradient(colors: [actionCount == 0 ? FCTheme.greenSoft : FCTheme.coralSoft, FCTheme.surface], startPoint: .topLeading, endPoint: .bottomTrailing))
+        )
+        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke((actionCount == 0 ? FCTheme.green : FCTheme.coral).opacity(0.18), lineWidth: 1))
+        .shadow(color: (actionCount == 0 ? FCTheme.green : FCTheme.coral).opacity(0.10), radius: 22, x: 0, y: 10)
+    }
+}
+
+private struct ActionCenterCard: View {
+    let item: NotificationActionItem
+    let detail: String
+    let metaText: String
+    let primaryTitle: String?
+    let confirmationText: String
+    let isConfirming: Bool
+    let cancelConfirmation: () -> Void
+    let primaryAction: () -> Void
+    let openAction: () -> Void
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: item.symbol)
+                .font(.system(size: 21, weight: .semibold))
+                .foregroundStyle(item.tint)
+                .frame(width: 52, height: 52)
+                .background(RoundedRectangle(cornerRadius: 15, style: .continuous).fill(item.softTint))
+
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .center, spacing: 8) {
+                    Text(item.kindLabel)
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(item.tint)
+                    Text(item.badgeText)
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(item.tint)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(item.softTint))
+                    Spacer(minLength: 0)
+                    Text(metaText)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(FCTheme.mutedText)
+                        .lineLimit(1)
+                }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(item.title)
+                        .font(.system(size: 18, weight: .bold, design: .rounded))
+                        .foregroundStyle(FCTheme.text)
+                        .lineLimit(2)
+                    Text(detail)
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(FCTheme.mutedText)
+                        .lineLimit(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                if isConfirming {
+                    HStack(spacing: 8) {
+                        Text(confirmationText)
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(item.tint)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.78)
+                        Spacer(minLength: 0)
+                        Button("Annulla", action: cancelConfirmation)
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(FCTheme.mutedText)
+                        Button("Conferma", action: primaryAction)
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .background(Capsule().fill(item.tint))
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(item.softTint))
+                } else {
+                    HStack(spacing: 8) {
+                        if let primaryTitle {
+                            Button(action: primaryAction) {
+                                NotificationActionPill(title: primaryTitle, tint: item.tint, filled: true)
+                            }
+                            .buttonStyle(.plain)
+                        }
+
+                        Button(action: openAction) {
+                            NotificationActionPill(title: item.openTitle, tint: FCTheme.teal, filled: false)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .layoutPriority(1)
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(FCTheme.surface))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(item.tint.opacity(0.16), lineWidth: 1))
+        .shadow(color: Color.black.opacity(0.055), radius: 15, x: 0, y: 7)
+    }
+}
+
+private struct ActionCenterEmptyCard: View {
+    let filter: NotificationFilter
+
+    var body: some View {
+        HStack(spacing: 13) {
+            FCIconBubble(symbol: "checkmark.seal.fill", tint: FCTheme.green, softTint: FCTheme.greenSoft, size: 48)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(filter == .all ? "Nessuna azione aperta" : "Niente in \(filter.title.lowercased())")
+                    .font(.system(size: 18, weight: .bold, design: .rounded))
+                    .foregroundStyle(FCTheme.text)
+                Text("Quando qualcosa richiede una scelta o una conferma, apparira qui.")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(FCTheme.mutedText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(15)
+        .fcCard(radius: 20)
+    }
+}
+
+private struct NotificationsRecentSection: View {
+    let notifications: [NotificationItem]
+    let markRead: (NotificationItem) -> Void
+    let markAllRead: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Aggiornamenti")
+                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .foregroundStyle(FCTheme.tealDark)
+                    Text("Informazioni utili, senza azione urgente.")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(FCTheme.mutedText)
+                }
+                Spacer()
+                Button("Segna letti", action: markAllRead)
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(FCTheme.teal)
+            }
+
+            VStack(spacing: 8) {
+                ForEach(notifications) { notification in
+                    NotificationRecentActionRow(notification: notification) {
+                        markRead(notification)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private struct NotificationRecentActionRow: View {
+    let notification: NotificationItem
+    let markRead: () -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: notification.kind.symbol)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(notification.kind.tint)
+                .frame(width: 32, height: 32)
+                .background(Circle().fill(notification.kind.softTint))
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(notification.title)
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundStyle(FCTheme.text)
+                    .lineLimit(1)
+                Text(notification.detail)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(FCTheme.mutedText)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            Button("Letta", action: markRead)
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(FCTheme.teal)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 6)
+                .background(Capsule().fill(FCTheme.tealSoft))
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FCTheme.surface))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(FCTheme.border.opacity(0.45), lineWidth: 1))
     }
 }
 
 private struct NotificationsSummaryCard: View {
     let unreadCount: Int
     let totalCount: Int
+    let filterTitle: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 14) {
                 ZStack(alignment: .topTrailing) {
-                    FCIconBubble(symbol: "bell.badge.fill", tint: FCTheme.teal, softTint: FCTheme.tealSoft, size: 62)
+                    FCIconBubble(symbol: unreadCount == 0 ? "bell.badge" : "bell.badge.fill", tint: FCTheme.teal, softTint: FCTheme.tealSoft, size: 58)
                     if unreadCount > 0 {
                         Text("\(unreadCount)")
                             .font(.system(size: 12, weight: .bold, design: .rounded))
@@ -1604,10 +3036,10 @@ private struct NotificationsSummaryCard: View {
 
                 VStack(alignment: .leading, spacing: 5) {
                     Text(unreadCount == 0 ? "Tutto sotto controllo" : "Serve attenzione")
-                        .font(.system(size: 25, weight: .bold, design: .rounded))
+                        .font(.system(size: 24, weight: .bold, design: .rounded))
                         .foregroundStyle(FCTheme.text)
                         .lineLimit(2)
-                    Text("Avvisi essenziali per visite, farmaci, compiti e spese della famiglia.")
+                    Text(filterTitle == "Tutte" ? "Avvisi essenziali per visite, farmaci, compiti e spese." : "Filtro attivo: \(filterTitle).")
                         .font(.system(size: 15, weight: .medium))
                         .foregroundStyle(FCTheme.mutedText)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1617,16 +3049,197 @@ private struct NotificationsSummaryCard: View {
 
             HStack(spacing: 10) {
                 NotificationMiniMetric(title: "Da leggere", value: "\(unreadCount)", tint: unreadCount == 0 ? FCTheme.green : FCTheme.coral)
-                NotificationMiniMetric(title: "Totali", value: "\(totalCount)", tint: FCTheme.teal)
+                NotificationMiniMetric(title: "Nel filtro", value: "\(totalCount)", tint: FCTheme.teal)
             }
         }
-        .padding(18)
+        .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 26, style: .continuous)
                 .fill(LinearGradient(colors: [FCTheme.tealSoft, FCTheme.surface], startPoint: .topLeading, endPoint: .bottomTrailing))
         )
         .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(FCTheme.teal.opacity(0.18), lineWidth: 1))
         .shadow(color: FCTheme.teal.opacity(0.10), radius: 22, x: 0, y: 10)
+    }
+}
+
+private struct NotificationFilterBar: View {
+    @Binding var selection: NotificationFilter
+    let count: (NotificationFilter) -> Int
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(NotificationFilter.allCases) { filter in
+                    let isSelected = filter == selection
+                    Button {
+                        withAnimation(.spring(response: 0.24, dampingFraction: 0.88)) {
+                            selection = filter
+                        }
+                    } label: {
+                        HStack(spacing: 7) {
+                            Image(systemName: filter.symbol)
+                                .font(.system(size: 13, weight: .bold))
+                            Text(filter.title)
+                                .font(.system(size: 14, weight: .bold, design: .rounded))
+                            Text("\(count(filter))")
+                                .font(.system(size: 11, weight: .bold, design: .rounded))
+                                .foregroundStyle(isSelected ? FCTheme.tealDark : FCTheme.mutedText)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 3)
+                                .background(Capsule().fill(isSelected ? Color.white.opacity(0.72) : FCTheme.surface))
+                        }
+                        .foregroundStyle(isSelected ? .white : FCTheme.tealDark)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
+                        .background(Capsule().fill(isSelected ? FCTheme.teal : FCTheme.surface))
+                        .overlay(Capsule().stroke(isSelected ? FCTheme.teal : FCTheme.border.opacity(0.65), lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                }
+            }
+            .padding(.horizontal, 1)
+        }
+    }
+}
+
+private struct NotificationsTodayCard: View {
+    let medicationCount: Int
+    let eventCount: Int
+    let taskCount: Int
+    let nextTitle: String?
+    @Binding var selectedFilter: NotificationFilter
+
+    private var hasDayItems: Bool {
+        medicationCount + eventCount + taskCount > 0
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 12) {
+                FCIconBubble(symbol: "sun.max.fill", tint: FCTheme.amber, softTint: FCTheme.amberSoft, size: 48)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("La giornata")
+                        .font(.system(size: 21, weight: .bold, design: .rounded))
+                        .foregroundStyle(FCTheme.text)
+                    Text(hasDayItems ? "Cose da seguire oggi." : "Nessuna urgenza prevista oggi.")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(FCTheme.mutedText)
+                }
+                Spacer(minLength: 0)
+            }
+
+            HStack(spacing: 9) {
+                NotificationsDayMetric(
+                    title: "Farmaci",
+                    value: "\(medicationCount)",
+                    symbol: "pills.fill",
+                    tint: medicationCount == 0 ? FCTheme.green : FCTheme.coral,
+                    isSelected: selectedFilter == .medications
+                ) {
+                    selectedFilter = selectedFilter == .medications ? .all : .medications
+                }
+                NotificationsDayMetric(
+                    title: "Agenda",
+                    value: "\(eventCount)",
+                    symbol: "calendar",
+                    tint: FCTheme.blue,
+                    isSelected: selectedFilter == .agenda
+                ) {
+                    selectedFilter = selectedFilter == .agenda ? .all : .agenda
+                }
+                NotificationsDayMetric(
+                    title: "Compiti",
+                    value: "\(taskCount)",
+                    symbol: "checklist",
+                    tint: taskCount == 0 ? FCTheme.green : FCTheme.amber,
+                    isSelected: selectedFilter == .tasks
+                ) {
+                    selectedFilter = selectedFilter == .tasks ? .all : .tasks
+                }
+            }
+
+            if let nextTitle {
+                HStack(spacing: 10) {
+                    Image(systemName: "arrow.forward.circle.fill")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundStyle(FCTheme.teal)
+                    Text("Prossimo: \(nextTitle)")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(FCTheme.tealDark)
+                        .lineLimit(2)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(Capsule().fill(FCTheme.tealSoft))
+            }
+        }
+        .padding(16)
+        .fcCard(radius: 22)
+    }
+}
+
+private struct NotificationInlineFeedback: View {
+    let message: String
+    var actionTitle: String?
+    var action: (() -> Void)?
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: 18, weight: .bold))
+                .foregroundStyle(FCTheme.green)
+            Text(message)
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(FCTheme.tealDark)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if let actionTitle, let action {
+                Button(actionTitle, action: action)
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(FCTheme.teal)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FCTheme.greenSoft))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(FCTheme.green.opacity(0.18), lineWidth: 1))
+    }
+}
+
+private struct NotificationsDayMetric: View {
+    let title: String
+    let value: String
+    let symbol: String
+    let tint: Color
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 7) {
+                Image(systemName: symbol)
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(tint)
+                    .frame(width: 30, height: 30)
+                    .background(Circle().fill(tint.opacity(isSelected ? 0.22 : 0.13)))
+                Text(value)
+                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                    .foregroundStyle(FCTheme.text)
+                Text(title)
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(FCTheme.mutedText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(11)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(isSelected ? tint.opacity(0.08) : FCTheme.surface))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(isSelected ? tint.opacity(0.55) : FCTheme.border.opacity(0.45), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
@@ -1652,80 +3265,240 @@ private struct NotificationMiniMetric: View {
     }
 }
 
+private struct NotificationEmptyInboxCard: View {
+    let filter: NotificationFilter
+
+    var body: some View {
+        HStack(spacing: 13) {
+            FCIconBubble(symbol: "checkmark.seal.fill", tint: FCTheme.green, softTint: FCTheme.greenSoft, size: 48)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(filter == .all ? "Niente da leggere" : "Niente in \(filter.title.lowercased())")
+                    .font(.system(size: 18, weight: .bold, design: .rounded))
+                    .foregroundStyle(FCTheme.text)
+                Text("Le notifiche già gestite restano sotto, compatte, senza occupare spazio.")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(FCTheme.mutedText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(15)
+        .fcCard(radius: 20)
+    }
+}
+
+private struct NotificationsReadArchiveSection: View {
+    let notifications: [NotificationItem]
+    @Binding var expanded: Bool
+
+    private var visibleNotifications: [NotificationItem] {
+        expanded ? notifications : Array(notifications.prefix(3))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Lette")
+                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .foregroundStyle(FCTheme.tealDark)
+                    Text("\(notifications.count) archiviate")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(FCTheme.mutedText)
+                }
+                Spacer()
+                if notifications.count > 3 {
+                    Button(expanded ? "Comprimi" : "Mostra") {
+                        withAnimation(.spring(response: 0.24, dampingFraction: 0.88)) {
+                            expanded.toggle()
+                        }
+                    }
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(FCTheme.teal)
+                }
+            }
+
+            VStack(spacing: 7) {
+                ForEach(visibleNotifications) { notification in
+                    NotificationCompactRow(notification: notification)
+                }
+            }
+            .padding(10)
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(FCTheme.surface.opacity(0.72)))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(FCTheme.border.opacity(0.45), lineWidth: 1))
+        }
+    }
+}
+
+private struct NotificationCompactRow: View {
+    let notification: NotificationItem
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: notification.kind.symbol)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(notification.kind.tint)
+                .frame(width: 30, height: 30)
+                .background(Circle().fill(notification.kind.softTint))
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(notification.title)
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundStyle(FCTheme.text)
+                    .lineLimit(1)
+                Text(notification.detail)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(FCTheme.mutedText)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            Text(notification.timeText.lowercased() == "ora" ? "ora" : notification.timeText)
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(FCTheme.mutedText)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 7)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(FCTheme.background.opacity(0.45)))
+    }
+}
+
 private struct NotificationCard: View {
     let notification: NotificationItem
-    let open: () -> Void
+    let primaryTitle: String
+    let primaryFilled: Bool
+    let isConfirming: Bool
+    let markRead: () -> Void
+    let cancelConfirmation: () -> Void
+    let primaryAction: () -> Void
 
     private var tint: Color {
         notification.isRead ? FCTheme.mutedText : notification.kind.tint
     }
 
     var body: some View {
-        Button(action: open) {
-            HStack(alignment: .top, spacing: 13) {
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
-                    .fill(notification.isRead ? FCTheme.border : notification.kind.tint)
-                    .frame(width: 4)
+        HStack(alignment: .center, spacing: 12) {
+            VStack(spacing: 7) {
+                ZStack(alignment: .topTrailing) {
+                    Image(systemName: notification.kind.symbol)
+                        .font(.system(size: 21, weight: .semibold))
+                        .foregroundStyle(tint)
+                        .frame(width: 52, height: 52)
+                        .background(RoundedRectangle(cornerRadius: 15, style: .continuous).fill(notification.kind.softTint))
 
-                FCIconBubble(
-                    symbol: notification.kind.symbol,
-                    tint: tint,
-                    softTint: notification.isRead ? FCTheme.surface : notification.kind.softTint,
-                    size: 48
-                )
-
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(alignment: .center, spacing: 8) {
-                        Text(notification.kind.rawValue)
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(notification.kind.tint)
-                            .padding(.horizontal, 9)
-                            .padding(.vertical, 5)
-                            .background(Capsule().fill(notification.kind.softTint))
-
-                        Text(notification.timeText)
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(FCTheme.mutedText)
-
-                        Spacer(minLength: 0)
-
-                        if !notification.isRead {
-                            Circle()
-                                .fill(FCTheme.coral)
-                                .frame(width: 8, height: 8)
-                        }
-                    }
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(notification.title)
-                            .font(.system(size: 18, weight: .bold, design: .rounded))
-                            .foregroundStyle(FCTheme.text)
-                            .lineLimit(2)
-                        Text(notification.detail)
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundStyle(FCTheme.mutedText)
-                            .lineLimit(3)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-
-                    HStack(spacing: 8) {
-                        Label(notification.kind.actionTitle, systemImage: "arrow.right")
-                            .font(.system(size: 14, weight: .bold))
-                            .foregroundStyle(notification.kind.tint)
-                        Spacer()
-                        Text(notification.isRead ? "Letta" : "Da leggere")
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundStyle(notification.isRead ? FCTheme.mutedText : FCTheme.coral)
+                    if !notification.isRead {
+                        Circle()
+                            .fill(notification.kind.tint)
+                            .frame(width: 11, height: 11)
+                            .overlay(Circle().stroke(FCTheme.surface, lineWidth: 2))
+                            .offset(x: 2, y: -2)
                     }
                 }
-                .layoutPriority(1)
+
+                Text(notification.kind.notificationLabel)
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(tint)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                    .frame(width: 62)
             }
-            .padding(14)
-            .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(FCTheme.surface))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(FCTheme.border.opacity(0.52), lineWidth: 1))
+
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("FiloCura")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(FCTheme.text)
+                    Spacer(minLength: 0)
+                    Text(notification.timeText.lowercased() == "ora" ? "ora" : notification.timeText)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(FCTheme.mutedText)
+                }
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(notification.title)
+                        .font(.system(size: 18, weight: .bold, design: .rounded))
+                        .foregroundStyle(FCTheme.text)
+                        .lineLimit(2)
+                    Text(notification.detail)
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(FCTheme.mutedText)
+                        .lineLimit(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                if isConfirming {
+                    HStack(spacing: 8) {
+                        Text(notification.kind == .medication ? "Confermi presa?" : "Confermi completato?")
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(notification.kind.tint)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.78)
+                        Spacer(minLength: 0)
+                        Button("Annulla", action: cancelConfirmation)
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(FCTheme.mutedText)
+                        Button("Conferma", action: primaryAction)
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .background(Capsule().fill(notification.kind.tint))
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(notification.kind.softTint))
+                } else {
+                    HStack(spacing: 8) {
+                        Button(action: primaryAction) {
+                            NotificationActionPill(title: primaryTitle, tint: notification.kind.tint, filled: primaryFilled)
+                        }
+                        .buttonStyle(.plain)
+
+                        if !notification.isRead {
+                            Button(action: markRead) {
+                                NotificationActionPill(title: "Segna letta", tint: FCTheme.mutedText, filled: false)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+            .layoutPriority(1)
         }
-        .buttonStyle(.plain)
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(FCTheme.surface.opacity(notification.isRead ? 0.72 : 1))
+        )
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(FCTheme.border.opacity(0.58), lineWidth: 1))
+        .shadow(color: Color.black.opacity(notification.isRead ? 0.02 : 0.06), radius: 15, x: 0, y: 7)
+        .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .accessibilityLabel("\(notification.kind.rawValue), \(notification.title)")
+    }
+}
+
+private struct NotificationActionPill: View {
+    let title: String
+    let tint: Color
+    let filled: Bool
+
+    var body: some View {
+        Text(title)
+            .font(.system(size: 13, weight: .bold))
+            .foregroundStyle(filled ? .white : tint)
+            .lineLimit(1)
+            .minimumScaleFactor(0.78)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .frame(minWidth: 78)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(filled ? tint : tint.opacity(0.08))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(tint.opacity(filled ? 0 : 0.28), lineWidth: 1)
+            )
     }
 }
 
@@ -1795,23 +3568,13 @@ private extension NotificationKind {
         }
     }
 
-    var destinationTab: AppTab {
+    var notificationLabel: String {
         switch self {
-        case .appointment: .agenda
-        case .medication: .medications
-        case .task: .tasks
-        case .doctorNote: .folder
-        case .expense: .expenses
-        }
-    }
-
-    var actionTitle: String {
-        switch self {
-        case .appointment: "Apri agenda"
-        case .medication: "Apri farmaci"
-        case .task: "Apri compiti"
-        case .doctorNote: "Apri fascicolo"
-        case .expense: "Apri spese"
+        case .appointment: "APPUNTAMENTO"
+        case .medication: "FARMACO"
+        case .task: "COMPITO"
+        case .doctorNote: "NUOVO POST"
+        case .expense: "SPESA"
         }
     }
 }

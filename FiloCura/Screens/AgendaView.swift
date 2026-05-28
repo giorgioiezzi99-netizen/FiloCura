@@ -1,4 +1,10 @@
 import SwiftUI
+import PhotosUI
+import UniformTypeIdentifiers
+
+#if canImport(UIKit)
+import UIKit
+#endif
 
 struct AgendaView: View {
     @EnvironmentObject private var store: FiloCuraStore
@@ -540,10 +546,12 @@ private struct MonthDayAppointmentCard: View {
 private struct AgendaEventDetailSheet: View {
     @EnvironmentObject private var store: FiloCuraStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     let event: CareEvent
     @State private var priority: TaskPriority
     @State private var showEdit = false
     @State private var showDeleteConfirm = false
+    @State private var showDirectionsChooser = false
 
     init(event: CareEvent) {
         self.event = event
@@ -638,9 +646,12 @@ private struct AgendaEventDetailSheet: View {
                             .font(.system(size: 18, weight: .bold, design: .rounded))
                             .foregroundStyle(FCTheme.text)
 
-                        Link(destination: mapsURL) {
-                            AgendaActionRow(symbol: "map", title: "Apri in Mappe", detail: displayEvent.location)
+                        Button {
+                            showDirectionsChooser = true
+                        } label: {
+                            AgendaActionRow(symbol: "map", title: "Apri indicazioni", detail: displayEvent.location)
                         }
+                        .buttonStyle(.plain)
 
                         if let doctor = matchedDoctor, let url = phoneURL(for: doctor.phone) {
                             Link(destination: url) {
@@ -663,11 +674,15 @@ private struct AgendaEventDetailSheet: View {
                                 .font(.system(size: 18, weight: .bold, design: .rounded))
                                 .foregroundStyle(FCTheme.text)
                             ForEach(displayEvent.attachments, id: \.self) { attachment in
-                                DocumentPill(name: attachment, tint: FCTheme.tint(for: displayEvent.category))
+                                FiloDocumentPreviewCard(
+                                    name: attachment,
+                                    detail: documentDetail(for: attachment),
+                                    fileURL: FiloDocumentStorage.storedFileURL(named: attachment),
+                                    imageData: FiloDocumentStorage.storedImageData(named: attachment),
+                                    tint: FCTheme.tint(for: displayEvent.category)
+                                )
                             }
                         }
-                        .padding(18)
-                        .fcCard()
                     }
                 }
                 .padding(20)
@@ -698,6 +713,18 @@ private struct AgendaEventDetailSheet: View {
         } message: {
             Text("L'appuntamento verra rimosso dall'agenda.")
         }
+        .confirmationDialog("Apri indicazioni con", isPresented: $showDirectionsChooser, titleVisibility: .visible) {
+            ForEach(FiloDirectionsChoice.allCases) { choice in
+                Button {
+                    FiloDirections.open(choice, destination: currentEvent.location, openURL: openURL)
+                } label: {
+                    Label(choice.rawValue, systemImage: choice.symbol)
+                }
+            }
+            Button("Annulla", role: .cancel) {}
+        } message: {
+            Text(currentEvent.location)
+        }
         .presentationDetents([.large])
         .presentationBackground(FCTheme.background)
     }
@@ -721,15 +748,16 @@ private struct AgendaEventDetailSheet: View {
         }
     }
 
-    private var mapsURL: URL {
-        let query = currentEvent.location.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? currentEvent.location
-        return URL(string: "http://maps.apple.com/?q=\(query)") ?? URL(string: "http://maps.apple.com/")!
-    }
-
     private func phoneURL(for phone: String) -> URL? {
         let number = phone.filter { $0.isNumber || $0 == "+" }
         guard !number.isEmpty else { return nil }
         return URL(string: "tel:\(number)")
+    }
+
+    private func documentDetail(for attachment: String) -> String {
+        FiloDocumentStorage.storedFileURL(named: attachment) == nil
+            ? "Nome salvato nell'evento"
+            : "Documento collegato all'appuntamento"
     }
 
     private func normalized(_ value: String) -> String {
@@ -755,7 +783,8 @@ private struct AgendaEventEditorSheet: View {
     @State private var assignee: UUID
     @State private var isAllDay: Bool
     @State private var startDate: Date
-    @State private var attachmentsText: String
+    @State private var attachments: [String]
+    @State private var saveLocationAsPlace = false
 
     init(event: CareEvent) {
         self.event = event
@@ -767,7 +796,7 @@ private struct AgendaEventEditorSheet: View {
         _assignee = State(initialValue: event.assignedTo)
         _isAllDay = State(initialValue: event.timeText == "Tutto il giorno")
         _startDate = State(initialValue: event.scheduledDate ?? Self.date(from: event.timeText))
-        _attachmentsText = State(initialValue: event.attachments.joined(separator: ", "))
+        _attachments = State(initialValue: event.attachments)
     }
 
     var body: some View {
@@ -783,9 +812,11 @@ private struct AgendaEventEditorSheet: View {
                                 .font(.system(size: 25, weight: .bold, design: .rounded))
                                 .fcInputText()
                         }
-                        TextField("Luogo", text: $location)
-                            .font(.system(size: 17, weight: .medium))
-                            .fcInputText()
+                        AgendaLocationField(
+                            location: $location,
+                            saveAsPlace: $saveLocationAsPlace,
+                            category: category
+                        )
                     }
                     .padding(18)
                     .fcCard()
@@ -841,12 +872,7 @@ private struct AgendaEventEditorSheet: View {
                             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FCTheme.surface))
                             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(FCTheme.border.opacity(0.55), lineWidth: 1))
 
-                        TextField("Allegati separati da virgola", text: $attachmentsText)
-                            .font(.system(size: 16, weight: .medium))
-                            .fcInputText()
-                            .padding(14)
-                            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FCTheme.surface))
-                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(FCTheme.border.opacity(0.55), lineWidth: 1))
+                        AgendaAttachmentPicker(attachments: $attachments)
                     }
                     .padding(18)
                     .fcCard()
@@ -876,10 +902,7 @@ private struct AgendaEventEditorSheet: View {
     }
 
     private func save() {
-        let attachments = attachmentsText
-            .split(separator: ",")
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
+        saveTypedLocationIfNeeded()
 
         store.updateCalendarEvent(
             eventID: event.id,
@@ -893,6 +916,21 @@ private struct AgendaEventEditorSheet: View {
             notes: notes,
             attachments: attachments,
             priority: priority
+        )
+    }
+
+    private func saveTypedLocationIfNeeded() {
+        guard saveLocationAsPlace else { return }
+        let trimmedLocation = location.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedLocation.isEmpty else { return }
+        guard AgendaLocationMatcher.match(in: store.places, for: trimmedLocation) == nil else { return }
+        store.addSavedPlace(
+            name: trimmedLocation,
+            kind: SavedPlaceKind.suggested(for: category, text: trimmedLocation),
+            address: trimmedLocation,
+            notes: "Creato da Agenda.",
+            addedBy: assignee,
+            isFavorite: false
         )
     }
 
@@ -997,17 +1035,18 @@ struct QuickAgendaForm: View {
     @Environment(\.dismiss) private var dismiss
     let initialDate: Date
     @State private var title = ""
-    @State private var location = "Ospedale San Raffaele, Milano"
-    @State private var notes = "Portare tessera sanitaria e ultimi referti."
+    @State private var location = ""
+    @State private var notes = ""
     @State private var category: EventCategory = .visitaMedica
     @State private var priority: TaskPriority = .medium
     @State private var assignee = FiloCuraSeed.lucaID
     @State private var isAllDay = false
     @State private var startDate: Date
-    @State private var firstReminder: EventReminderOption = .thirtyMinutes
+    @State private var firstReminder: EventReminderOption = .none
     @State private var secondReminder: EventReminderOption = .none
     @State private var customReminderText = "2 giorni prima"
-    @State private var hasAttachment = true
+    @State private var attachments: [String] = []
+    @State private var saveLocationAsPlace = false
     private let onSave: (Date) -> Void
 
     init(initialDate: Date, onSave: @escaping (Date) -> Void = { _ in }) {
@@ -1030,9 +1069,11 @@ struct QuickAgendaForm: View {
                                 .font(.system(size: 26, weight: .bold, design: .rounded))
                                 .fcInputText()
                         }
-                        TextField("Luogo", text: $location)
-                            .font(.system(size: 17, weight: .medium))
-                            .fcInputText()
+                        AgendaLocationField(
+                            location: $location,
+                            saveAsPlace: $saveLocationAsPlace,
+                            category: category
+                        )
                     }
                     .padding(18)
                     .fcCard()
@@ -1115,8 +1156,7 @@ struct QuickAgendaForm: View {
 
                         Divider().overlay(FCTheme.border.opacity(0.45))
 
-                        Toggle("Allega documento", isOn: $hasAttachment)
-                            .tint(FCTheme.teal)
+                        AgendaAttachmentPicker(attachments: $attachments)
                     }
 
                     VStack(alignment: .leading, spacing: 10) {
@@ -1156,9 +1196,7 @@ struct QuickAgendaForm: View {
                 }
             }
             .onAppear {
-                if title.isEmpty {
-                    title = "Visita di controllo"
-                }
+                assignee = store.members.first?.id ?? FiloCuraSeed.annaID
             }
         }
         .presentationDetents([.large])
@@ -1166,6 +1204,8 @@ struct QuickAgendaForm: View {
     }
 
     private func save() {
+        saveTypedLocationIfNeeded()
+
         store.addCalendarEvent(
             title: title.isEmpty ? "Nuovo evento" : title,
             category: category,
@@ -1175,10 +1215,25 @@ struct QuickAgendaForm: View {
             location: location,
             assignedTo: assignee,
             notes: notesWithReminders,
-            attachments: hasAttachment ? ["Promemoria visita.pdf"] : [],
+            attachments: attachments,
             priority: priority
         )
         onSave(startDate)
+    }
+
+    private func saveTypedLocationIfNeeded() {
+        guard saveLocationAsPlace else { return }
+        let trimmedLocation = location.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedLocation.isEmpty else { return }
+        guard AgendaLocationMatcher.match(in: store.places, for: trimmedLocation) == nil else { return }
+        store.addSavedPlace(
+            name: trimmedLocation,
+            kind: SavedPlaceKind.suggested(for: category, text: trimmedLocation),
+            address: trimmedLocation,
+            notes: "Creato da Agenda.",
+            addedBy: assignee,
+            isFavorite: false
+        )
     }
 
     private var notesWithReminders: String {
@@ -1191,11 +1246,12 @@ struct QuickAgendaForm: View {
 
 private enum EventReminderOption: String, CaseIterable, Identifiable {
     case none = "Nessuno"
-    case atTime = "Al momento"
-    case tenMinutes = "10 min prima"
+    case fifteenMinutes = "15 min prima"
     case thirtyMinutes = "30 min prima"
     case oneHour = "1 ora prima"
-    case oneDay = "1 giorno prima"
+    case twoHours = "2 ore prima"
+    case threeHours = "3 ore prima"
+    case fourHours = "4 ore prima"
     case other = "Altro"
 
     var id: String { rawValue }
@@ -1205,6 +1261,449 @@ private enum EventReminderOption: String, CaseIterable, Identifiable {
         case .none: nil
         case .other: custom.isEmpty ? rawValue : custom
         default: rawValue
+        }
+    }
+}
+
+private struct AgendaLocationField: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    @Binding var location: String
+    @Binding var saveAsPlace: Bool
+    let category: EventCategory
+    @State private var showPlaces = false
+
+    private var trimmedLocation: String {
+        location.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var matchedPlace: SavedPlace? {
+        AgendaLocationMatcher.match(in: store.places, for: location)
+    }
+
+    private var shouldShowSaveOption: Bool {
+        !trimmedLocation.isEmpty && matchedPlace == nil
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                TextField("Luogo", text: $location)
+                    .font(.system(size: 17, weight: .medium))
+                    .fcInputText()
+                    .onChange(of: location) { _, _ in
+                        if matchedPlace != nil {
+                            saveAsPlace = false
+                        }
+                    }
+
+                if !store.places.isEmpty {
+                    Button {
+                        showPlaces = true
+                    } label: {
+                        Label("Posti", systemImage: "mappin.and.ellipse")
+                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                            .foregroundStyle(FCTheme.teal)
+                            .labelStyle(.iconOnly)
+                            .frame(width: 34, height: 34)
+                            .background(Circle().fill(FCTheme.tealSoft.opacity(0.85)))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Scegli dai posti salvati")
+                }
+            }
+
+            if let matchedPlace {
+                AgendaLinkedPlaceChip(place: matchedPlace) {
+                    showPlaces = true
+                }
+            } else if shouldShowSaveOption {
+                Button {
+                    saveAsPlace.toggle()
+                } label: {
+                    Label(saveAsPlace ? "Lo salvo in Posti" : "Salva in Posti", systemImage: saveAsPlace ? "checkmark.circle.fill" : "plus.circle")
+                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .foregroundStyle(saveAsPlace ? .white : FCTheme.teal)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(Capsule().fill(saveAsPlace ? FCTheme.teal : FCTheme.tealSoft.opacity(0.72)))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .sheet(isPresented: $showPlaces) {
+            AgendaSavedPlacePickerSheet(
+                location: $location,
+                saveAsPlace: $saveAsPlace,
+                category: category
+            )
+            .environmentObject(store)
+        }
+    }
+}
+
+private struct AgendaLinkedPlaceChip: View {
+    let place: SavedPlace
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 12, weight: .bold))
+                Text("Collegato: \(place.name)")
+                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .lineLimit(1)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 9, weight: .bold))
+            }
+            .foregroundStyle(FCTheme.teal)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 6)
+            .background(Capsule().fill(FCTheme.tealSoft.opacity(0.72)))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct AgendaSavedPlacePickerSheet: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    @Environment(\.dismiss) private var dismiss
+    @Binding var location: String
+    @Binding var saveAsPlace: Bool
+    let category: EventCategory
+    @State private var searchText = ""
+
+    private var places: [SavedPlace] {
+        AgendaLocationMatcher.suggestions(in: store.places, for: searchText, category: category)
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 10) {
+                    HStack(spacing: 10) {
+                        Image(systemName: "magnifyingglass")
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(FCTheme.mutedText)
+                        TextField("Cerca un posto salvato", text: $searchText)
+                            .font(.system(size: 16, weight: .medium))
+                            .fcInputText()
+                    }
+                    .padding(14)
+                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FCTheme.surface))
+                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(FCTheme.border.opacity(0.55), lineWidth: 1))
+
+                    if places.isEmpty {
+                        AgendaNoPlacesView()
+                    } else {
+                        ForEach(places) { place in
+                            Button {
+                                location = AgendaLocationMatcher.displayLocation(for: place)
+                                saveAsPlace = false
+                                dismiss()
+                            } label: {
+                                AgendaSavedPlaceRow(place: place)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                .padding(20)
+                .padding(.bottom, 24)
+            }
+            .background(FCTheme.background.ignoresSafeArea())
+            .navigationTitle("Posti salvati")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Fine") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationBackground(FCTheme.background)
+    }
+}
+
+private struct AgendaNoPlacesView: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            FCIconBubble(symbol: "mappin.slash", tint: FCTheme.mutedText, softTint: FCTheme.surface, size: 46)
+            Text("Nessun posto trovato")
+                .font(.system(size: 18, weight: .bold, design: .rounded))
+                .foregroundStyle(FCTheme.text)
+            Text("Scrivi il luogo manualmente e puoi salvarlo in Posti.")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(FCTheme.mutedText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FCTheme.surface))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(FCTheme.border.opacity(0.5), lineWidth: 1))
+    }
+}
+
+private struct AgendaSavedPlaceRow: View {
+    let place: SavedPlace
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: place.kind.symbol)
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(place.kind.tint)
+                .frame(width: 38, height: 38)
+                .background(Circle().fill(place.kind.tint.opacity(0.13)))
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 5) {
+                    Text(place.name)
+                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                        .foregroundStyle(FCTheme.text)
+                        .lineLimit(1)
+                    if place.isFavorite {
+                        Image(systemName: "star.fill")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(FCTheme.amber)
+                    }
+                }
+                Text(place.address.isEmpty ? place.kind.rawValue : place.address)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(FCTheme.mutedText)
+                    .lineLimit(1)
+            }
+            Spacer()
+            Image(systemName: "chevron.right")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(FCTheme.mutedText)
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FCTheme.surface))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(FCTheme.border.opacity(0.5), lineWidth: 1))
+    }
+}
+
+private struct AgendaLocationMatcher {
+    static func match(in places: [SavedPlace], for text: String) -> SavedPlace? {
+        let query = normalized(text)
+        guard !query.isEmpty else { return nil }
+        return places.first { place in
+            query == normalized(displayLocation(for: place)) ||
+            query == normalized(place.name) ||
+            query == normalized(place.address) ||
+            query.contains(normalized(place.name)) ||
+            normalized(place.name).contains(query)
+        }
+    }
+
+    static func suggestions(in places: [SavedPlace], for text: String, category: EventCategory) -> [SavedPlace] {
+        let query = normalized(text)
+        let preferredKind = SavedPlaceKind.suggested(for: category, text: text)
+        let ranked = places.map { place -> (place: SavedPlace, score: Int) in
+            var score = place.kind == preferredKind ? 2 : 0
+            let haystack = normalized("\(place.name) \(place.address) \(place.notes) \(place.kind.rawValue)")
+            if query.isEmpty {
+                score += place.isFavorite ? 4 : 1
+            } else if haystack.contains(query) {
+                score += 8
+            }
+            return (place, score)
+        }
+
+        return ranked
+            .filter { $0.score > 0 }
+            .sorted { lhs, rhs in
+                if lhs.score != rhs.score {
+                    return lhs.score > rhs.score
+                }
+                if lhs.place.isFavorite != rhs.place.isFavorite {
+                    return lhs.place.isFavorite
+                }
+                return lhs.place.name < rhs.place.name
+            }
+            .map(\.place)
+    }
+
+    static func displayLocation(for place: SavedPlace) -> String {
+        place.address.isEmpty ? place.name : "\(place.name), \(place.address)"
+    }
+
+    private static func normalized(_ value: String) -> String {
+        value
+            .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+            .lowercased()
+            .replacingOccurrences(of: ",", with: " ")
+            .replacingOccurrences(of: ".", with: " ")
+            .replacingOccurrences(of: "  ", with: " ")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
+private struct AgendaAttachmentPicker: View {
+    @Binding var attachments: [String]
+    @State private var isEnabled = false
+    @State private var showCamera = false
+    @State private var showPDFImporter = false
+    @State private var selectedPhotoItem: PhotosPickerItem?
+
+    init(attachments: Binding<[String]>) {
+        _attachments = attachments
+        _isEnabled = State(initialValue: !attachments.wrappedValue.isEmpty)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Toggle("Allega documento", isOn: $isEnabled)
+                .tint(FCTheme.teal)
+                .onChange(of: isEnabled) { _, enabled in
+                    if !enabled {
+                        attachments = []
+                    }
+                }
+
+            if isEnabled {
+                HStack(spacing: 10) {
+                    Button {
+                        showCamera = true
+                    } label: {
+                        AgendaAttachmentAction(symbol: "camera.fill", title: "Camera")
+                    }
+                    .buttonStyle(.plain)
+
+                    PhotosPicker(selection: $selectedPhotoItem, matching: .images, photoLibrary: .shared()) {
+                        AgendaAttachmentAction(symbol: "photo", title: "Foto")
+                    }
+                    .buttonStyle(.plain)
+
+                    Button {
+                        showPDFImporter = true
+                    } label: {
+                        AgendaAttachmentAction(symbol: "doc.badge.plus", title: "PDF")
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                if attachments.isEmpty {
+                    Text("Scatta una foto, carica una foto o collega un PDF all'evento.")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(FCTheme.mutedText)
+                } else {
+                    VStack(spacing: 8) {
+                        ForEach(attachments, id: \.self) { attachment in
+                            HStack {
+                                DocumentPill(name: attachment, tint: FCTheme.teal)
+                                Spacer()
+                                Button {
+                                    attachments.removeAll { $0 == attachment }
+                                } label: {
+                                    Image(systemName: "xmark.circle.fill")
+                                        .font(.system(size: 17, weight: .bold))
+                                        .foregroundStyle(FCTheme.mutedText)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .onChange(of: selectedPhotoItem) { _, item in
+            guard let item else { return }
+            Task {
+                await importPhoto(item)
+            }
+        }
+        .fileImporter(isPresented: $showPDFImporter, allowedContentTypes: [.pdf], allowsMultipleSelection: false) { result in
+            guard case .success(let urls) = result, let url = urls.first else { return }
+            appendStoredFile(FiloDocumentStorage.copyImportedFile(url))
+        }
+        .fullScreenCover(isPresented: $showCamera) {
+            #if canImport(UIKit)
+            FiloCameraCaptureView { image in
+                attachCapturedImage(image)
+            } onCancel: {
+                showCamera = false
+            }
+            .ignoresSafeArea()
+            #else
+            EmptyView()
+            #endif
+        }
+    }
+
+    private func appendAttachment(_ name: String) {
+        let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanName.isEmpty else { return }
+        if !attachments.contains(cleanName) {
+            attachments.append(cleanName)
+        }
+        isEnabled = true
+    }
+
+    @MainActor
+    private func importPhoto(_ item: PhotosPickerItem) async {
+        defer { selectedPhotoItem = nil }
+        guard let data = try? await item.loadTransferable(type: Data.self) else { return }
+        let fileName = "Foto evento \(Int(Date().timeIntervalSince1970)).jpg"
+        appendStoredFile(FiloDocumentStorage.saveImageData(data, preferredName: fileName))
+    }
+
+    private func appendStoredFile(_ url: URL?) {
+        guard let url else { return }
+        appendAttachment(url.lastPathComponent)
+    }
+
+    #if canImport(UIKit)
+    private func attachCapturedImage(_ image: UIImage) {
+        let fileName = "Foto evento \(Int(Date().timeIntervalSince1970)).jpg"
+        let saved = FiloDocumentStorage.saveImage(image, preferredName: fileName)
+        appendStoredFile(saved.fileURL)
+        showCamera = false
+    }
+    #endif
+}
+
+private struct AgendaAttachmentAction: View {
+    let symbol: String
+    let title: String
+
+    var body: some View {
+        Label(title, systemImage: symbol)
+            .font(.system(size: 14, weight: .bold, design: .rounded))
+            .foregroundStyle(FCTheme.teal)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 11)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(FCTheme.tealSoft))
+    }
+}
+
+private extension SavedPlaceKind {
+    var tint: Color {
+        switch self {
+        case .pharmacy: FCTheme.green
+        case .hospital: FCTheme.teal
+        case .grocery: FCTheme.amber
+        case .wellness: FCTheme.coral
+        case .other: FCTheme.tealDark
+        }
+    }
+
+    static func suggested(for category: EventCategory, text: String) -> SavedPlaceKind {
+        let normalized = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+        if normalized.localizedCaseInsensitiveContains("farmacia") {
+            return .pharmacy
+        }
+        if normalized.localizedCaseInsensitiveContains("ospedale") ||
+            normalized.localizedCaseInsensitiveContains("clinica") ||
+            normalized.localizedCaseInsensitiveContains("cup") {
+            return .hospital
+        }
+        switch category {
+        case .visitaMedica, .esame:
+            return .hospital
+        case .farmaco:
+            return .pharmacy
+        case .trasporto, .turnoAssistenza, .scadenza, .altro:
+            return .other
         }
     }
 }
@@ -1225,13 +1724,9 @@ private struct CalendarEditorSection<Content: View>: View {
 }
 
 enum AgendaCalendar {
-    static let referenceDate: Date = {
-        var components = DateComponents()
-        components.year = 2026
-        components.month = 5
-        components.day = 14
-        return calendar.date(from: components) ?? Date()
-    }()
+    static var referenceDate: Date {
+        calendar.startOfDay(for: Date())
+    }
 
     static var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
@@ -1407,7 +1902,7 @@ enum AgendaCalendar {
 
         let referenceComponents = calendar.dateComponents([.year, .month], from: referenceDate)
         let month = tokens.compactMap { monthNumbers[String($0)] }.first ?? referenceComponents.month ?? 1
-        let year = numbers.first(where: { $0 > 31 }) ?? referenceComponents.year ?? 2026
+        let year = numbers.first(where: { $0 > 31 }) ?? referenceComponents.year ?? Calendar.current.component(.year, from: Date())
 
         var components = DateComponents()
         components.year = year

@@ -37,6 +37,29 @@ struct FiloScannedDocument {
 }
 
 enum FiloDocumentStorage {
+    static func storedFileURL(named fileName: String) -> URL? {
+        let trimmed = fileName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+
+        if let url = URL(string: trimmed), url.isFileURL, FileManager.default.fileExists(atPath: url.path) {
+            return url
+        }
+
+        guard let directory = uploadsDirectory() else { return nil }
+        let directURL = directory.appendingPathComponent(trimmed)
+        if FileManager.default.fileExists(atPath: directURL.path) {
+            return directURL
+        }
+
+        let sanitizedURL = directory.appendingPathComponent(sanitizedFileName(trimmed, fallback: "documento.pdf"))
+        return FileManager.default.fileExists(atPath: sanitizedURL.path) ? sanitizedURL : nil
+    }
+
+    static func storedImageData(named fileName: String) -> Data? {
+        guard let fileURL = storedFileURL(named: fileName), isImageFile(fileURL) else { return nil }
+        return try? Data(contentsOf: fileURL)
+    }
+
     static func copyImportedFile(_ sourceURL: URL, preferredName: String? = nil) -> URL? {
         let didAccess = sourceURL.startAccessingSecurityScopedResource()
         defer {
@@ -151,6 +174,10 @@ enum FiloDocumentStorage {
             .joined(separator: "-")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         return cleaned.isEmpty ? fallback : cleaned
+    }
+
+    private static func isImageFile(_ url: URL) -> Bool {
+        ["jpg", "jpeg", "png", "heic", "heif"].contains(url.pathExtension.lowercased())
     }
 }
 

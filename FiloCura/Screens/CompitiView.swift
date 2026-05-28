@@ -2,12 +2,14 @@ import SwiftUI
 
 struct CompitiView: View {
     @EnvironmentObject private var store: FiloCuraStore
-    @State private var filter: TaskFilter = .open
+    @State private var filter: TaskFilter = .today
     @State private var showNewTask = false
     @State private var selectedTask: CareTask?
 
     private var filteredTasks: [CareTask] {
         switch filter {
+        case .today:
+            store.openTasks.filter { TaskDueDateText.isDueToday($0) }
         case .open:
             store.tasks.filter { $0.status != .done }
         case .mine:
@@ -24,6 +26,7 @@ struct CompitiView: View {
             trailing: AnyView(HeaderIconButton(symbol: "plus") { showNewTask = true })
         ) {
             HStack(spacing: 12) {
+                MetricCard(title: "Oggi", value: "\(store.openTasks.filter { TaskDueDateText.isDueToday($0) }.count)", symbol: "calendar.badge.clock", tint: FCTheme.teal)
                 MetricCard(title: "Aperti", value: "\(store.openTasks.count)", symbol: "checklist", tint: FCTheme.coral)
                 MetricCard(title: "Alta priorita", value: "\(store.openTasks.filter { $0.priority == .high }.count)", symbol: "flag.fill", tint: FCTheme.amber)
             }
@@ -45,7 +48,7 @@ struct CompitiView: View {
 
             VStack(spacing: 14) {
                 if filteredTasks.isEmpty {
-                    EmptyTaskList()
+                    EmptyTaskList(filter: filter)
                 } else {
                     ForEach(filteredTasks) { task in
                         TaskDetailCard(task: task) {
@@ -75,6 +78,7 @@ struct CompitiView: View {
 }
 
 private enum TaskFilter: String, CaseIterable, Identifiable {
+    case today = "Oggi"
     case open = "Aperti"
     case mine = "Assegnati a me"
     case done = "Completati"
@@ -82,13 +86,33 @@ private enum TaskFilter: String, CaseIterable, Identifiable {
 }
 
 private struct EmptyTaskList: View {
+    let filter: TaskFilter
+
+    private var title: String {
+        switch filter {
+        case .today: "Nessun compito oggi"
+        case .open: "Nessun compito aperto"
+        case .mine: "Nessun compito assegnato a te"
+        case .done: "Nessun compito completato"
+        }
+    }
+
+    private var detail: String {
+        switch filter {
+        case .today:
+            "I compiti di domani o dei prossimi giorni restano nella lista Aperti."
+        default:
+            "Quando aggiungi un compito, puoi seguirlo per priorita, responsabile e scadenza."
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             FCIconBubble(symbol: "checklist", tint: FCTheme.mutedText, softTint: FCTheme.surface, size: 48)
-            Text("Nessun compito qui")
+            Text(title)
                 .font(.system(size: 19, weight: .bold, design: .rounded))
                 .foregroundStyle(FCTheme.text)
-            Text("Quando aggiungi un compito, puoi seguirlo per priorita, responsabile e scadenza.")
+            Text(detail)
                 .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(FCTheme.mutedText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -131,7 +155,7 @@ private struct TaskDetailCard: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    DetailLine(symbol: "calendar", text: task.dueText)
+                    DetailLine(symbol: "calendar", text: TaskDueDateText.string(for: task))
                     DetailLine(symbol: "person", text: "Assegnato a \(store.memberName(for: task.assignedTo))")
                     HStack(spacing: 8) {
                         StatusChip(title: "\(task.priority.rawValue) priorita", tint: FCTheme.taskTint(task.priority), symbol: "flag")
@@ -224,7 +248,7 @@ private struct CompitiTaskDetailSheet: View {
                                 Spacer()
                             }
 
-                            DetailLine(symbol: "calendar", text: currentTask.dueText)
+                            DetailLine(symbol: "calendar", text: TaskDueDateText.string(for: currentTask))
                             DetailLine(symbol: "person", text: "Assegnato a \(store.memberName(for: currentTask.assignedTo))")
                             DetailLine(symbol: "tag", text: currentTask.relatedCategory.rawValue)
 
@@ -370,7 +394,7 @@ private struct MiniTaskActivity: View {
 private struct NewTaskSheet: View {
     @EnvironmentObject private var store: FiloCuraStore
     @Environment(\.dismiss) private var dismiss
-    @State private var title = "Prenotare visita cardiologica"
+    @State private var title = ""
     @State private var dueDate = TaskDueDateText.defaultDate()
     @State private var assignee = FiloCuraSeed.marcoID
     @State private var priority: TaskPriority = .medium
@@ -379,8 +403,7 @@ private struct NewTaskSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Titolo", text: $title)
-                    .fcInputText()
+                TaskTitleEditor(text: $title, placeholder: "Es. Prenotare visita cardiologica")
                 TaskSchedulePicker(selection: $dueDate)
                 Picker("Assegnato a", selection: $assignee) {
                     ForEach(store.members) { member in
@@ -406,7 +429,8 @@ private struct NewTaskSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Salva") {
-                        store.addQuickTask(title: title, assignee: assignee, dueText: TaskDueDateText.string(from: dueDate), dueDate: dueDate, relatedCategory: category, priority: priority)
+                        let cleanedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+                        store.addQuickTask(title: cleanedTitle.isEmpty ? "Nuovo compito" : cleanedTitle, assignee: assignee, dueText: TaskDueDateText.string(from: dueDate), dueDate: dueDate, relatedCategory: category, priority: priority)
                         dismiss()
                     }
                 }
@@ -440,8 +464,7 @@ private struct CompitiTaskEditorSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Titolo", text: $title)
-                    .fcInputText()
+                TaskTitleEditor(text: $title, placeholder: "Titolo compito")
                 TaskSchedulePicker(selection: $dueDate)
                 Picker("Assegnato a", selection: $assignee) {
                     ForEach(store.members) { member in
@@ -489,5 +512,30 @@ private struct CompitiTaskEditorSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+}
+
+private struct TaskTitleEditor: View {
+    @Binding var text: String
+    let placeholder: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Compito", systemImage: "checklist")
+                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .foregroundStyle(FCTheme.text)
+
+            TextField(placeholder, text: $text, axis: .vertical)
+                .font(.system(size: 21, weight: .semibold, design: .rounded))
+                .foregroundStyle(FCTheme.text)
+                .lineLimit(1...3)
+                .textInputAutocapitalization(.sentences)
+                .submitLabel(.done)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 13)
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FCTheme.surface))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(FCTheme.border.opacity(0.65), lineWidth: 1))
+        }
+        .padding(.vertical, 4)
     }
 }

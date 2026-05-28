@@ -41,9 +41,21 @@ struct FascicoloView: View {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(FCTheme.mutedText)
-                TextField("Cerca medico, referto, posto", text: $searchText)
+                TextField("Cerca nome, tipo, data, note", text: $searchText)
                     .font(.system(size: 17, weight: .medium))
                     .fcInputText()
+
+                if !searchText.isEmpty {
+                    Button {
+                        searchText = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundStyle(FCTheme.mutedText.opacity(0.78))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Cancella ricerca")
+                }
             }
             .padding(15)
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FCTheme.surface))
@@ -124,6 +136,97 @@ private struct FolderAddSheet: Identifiable {
     var id: String { mode.id }
 }
 
+private struct FascicoloSearch {
+    let rawValue: String
+
+    var tokens: [String] {
+        Self.normalize(rawValue)
+            .split { !$0.isLetter && !$0.isNumber }
+            .map(String.init)
+            .filter { token in
+                token.count > 1 && !Self.stopWords.contains(token)
+            }
+    }
+
+    var isEmpty: Bool {
+        tokens.isEmpty
+    }
+
+    func matches(_ fields: [String]) -> Bool {
+        score(fields) > 0
+    }
+
+    func score(_ fields: [String]) -> Int {
+        guard !isEmpty else { return 1 }
+
+        let index = Self.normalize(fields.joined(separator: " "))
+        guard !index.isEmpty else { return 0 }
+
+        var total = 0
+        for token in tokens {
+            let candidates = Self.aliases(for: token)
+            guard candidates.contains(where: { index.contains($0) }) else {
+                return 0
+            }
+
+            if index.contains(token) {
+                total += 4
+            } else {
+                total += 2
+            }
+        }
+
+        let phrase = Self.normalize(rawValue)
+        if phrase.count > 2 && index.contains(phrase) {
+            total += 8
+        }
+
+        return total
+    }
+
+    static func normalize(_ value: String) -> String {
+        value
+            .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+            .lowercased()
+    }
+
+    private static let stopWords: Set<String> = [
+        "di", "da", "del", "della", "delle", "dei", "il", "la", "lo", "le", "gli", "un", "una",
+        "per", "con", "nel", "nella", "al", "alla", "e", "o", "a"
+    ]
+
+    private static func aliases(for token: String) -> [String] {
+        let map: [String: [String]] = [
+            "documento": ["documento", "doc", "file", "pdf", "scan", "scansione", "foto", "immagine", "allegato"],
+            "documenti": ["documento", "doc", "file", "pdf", "scan", "scansione", "foto", "immagine", "allegato"],
+            "foto": ["foto", "photo", "immagine", "image", "jpg", "jpeg", "png"],
+            "immagine": ["foto", "photo", "immagine", "image", "jpg", "jpeg", "png"],
+            "scan": ["scan", "scansione", "scanner", "documento"],
+            "scansione": ["scan", "scansione", "scanner", "documento"],
+            "referto": ["referto", "esame", "esami", "analisi", "laboratorio"],
+            "referti": ["referto", "esame", "esami", "analisi", "laboratorio"],
+            "esame": ["esame", "esami", "analisi", "referto", "laboratorio"],
+            "esami": ["esame", "esami", "analisi", "referto", "laboratorio"],
+            "analisi": ["analisi", "esame", "esami", "referto", "sangue", "laboratorio"],
+            "ricetta": ["ricetta", "prescrizione", "farmaco", "farmaci", "medicina", "medicine"],
+            "ricette": ["ricetta", "prescrizione", "farmaco", "farmaci", "medicina", "medicine"],
+            "farmaco": ["farmaco", "farmaci", "medicina", "medicine", "terapia", "ricetta"],
+            "farmaci": ["farmaco", "farmaci", "medicina", "medicine", "terapia", "ricetta"],
+            "dottore": ["dottore", "dottoressa", "dott", "dr", "medico"],
+            "dottoressa": ["dottore", "dottoressa", "dott", "dr", "medico"],
+            "medico": ["medico", "dottore", "dottoressa", "dott", "dr", "specialista"],
+            "ospedale": ["ospedale", "clinica", "cup", "ambulatorio"],
+            "carta": ["carta", "documento", "identita", "tessera"],
+            "identita": ["identita", "carta", "documento", "id"],
+            "tessera": ["tessera", "codice", "fiscale", "sanitaria"],
+            "codice": ["codice", "fiscale", "tessera"],
+            "fiscale": ["codice", "fiscale", "tessera"]
+        ]
+
+        return [token] + (map[token] ?? [])
+    }
+}
+
 private struct FolderModePicker: View {
     @Binding var selection: FolderMode
 
@@ -182,11 +285,31 @@ private struct DoctorsList: View {
     let searchText: String
 
     var filtered: [DoctorContact] {
-        guard !searchText.isEmpty else { return store.doctors }
-        return store.doctors.filter {
-            $0.name.localizedCaseInsensitiveContains(searchText) ||
-            $0.specialty.localizedCaseInsensitiveContains(searchText)
+        let query = FascicoloSearch(rawValue: searchText)
+        guard !query.isEmpty else { return store.doctors }
+
+        var ranked: [(doctor: DoctorContact, score: Int)] = []
+        for doctor in store.doctors {
+            let fields = [
+                doctor.name,
+                doctor.specialty,
+                doctor.location,
+                doctor.phone,
+                doctor.email,
+                doctor.lastNotes,
+                doctor.isFavorite ? "preferito star" : "",
+                "medico dottore dottoressa specialista contatto"
+            ]
+            let score = query.score(fields)
+            if score > 0 {
+                ranked.append((doctor, score))
+            }
         }
+
+        ranked.sort { lhs, rhs in
+            lhs.score == rhs.score ? lhs.doctor.name < rhs.doctor.name : lhs.score > rhs.score
+        }
+        return ranked.map { $0.doctor }
     }
 
     var body: some View {
@@ -581,7 +704,7 @@ private struct AddVisitSheet: View {
     @EnvironmentObject private var store: FiloCuraStore
     let visit: ClinicalVisit?
     @State private var doctorID: UUID?
-    @State private var dateText = "Oggi"
+    @State private var visitDate: Date
     @State private var reason = ""
     @State private var notes = ""
     @State private var diagnosis = ""
@@ -592,7 +715,7 @@ private struct AddVisitSheet: View {
     init(visit: ClinicalVisit? = nil) {
         self.visit = visit
         _doctorID = State(initialValue: visit?.doctorID)
-        _dateText = State(initialValue: visit?.dateText ?? "Oggi")
+        _visitDate = State(initialValue: FiloDateText.date(from: visit?.dateText ?? "Oggi", defaultHour: 10, defaultMinute: 0))
         _reason = State(initialValue: visit?.reason ?? "")
         _notes = State(initialValue: visit?.notes ?? "")
         _diagnosis = State(initialValue: visit?.diagnosis ?? "")
@@ -634,7 +757,18 @@ private struct AddVisitSheet: View {
                         EmptyFolderState(symbol: "person.text.rectangle", title: "Prima aggiungi un medico", detail: "Serve almeno un medico per collegare la visita.")
                     }
 
-                    PlaceTextField(title: "Data", placeholder: "Oggi, 16 maggio 2026...", symbol: "calendar", text: $dateText)
+                    VStack(alignment: .leading, spacing: 12) {
+                        FiloCalendarPicker(
+                            title: "Data visita",
+                            selection: $visitDate,
+                            displayedComponents: [.date, .hourAndMinute],
+                            summary: FiloDateText.dateTimeString(from: visitDate)
+                        )
+                    }
+                    .padding(16)
+                    .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(FCTheme.surface))
+                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(FCTheme.border.opacity(0.55), lineWidth: 1))
+
                     PlaceTextField(title: "Motivo", placeholder: "Controllo, visita, esame...", symbol: "list.bullet.clipboard", text: $reason)
                     PlaceTextField(title: "Diagnosi", placeholder: "Risultato della visita", symbol: "stethoscope", text: $diagnosis, lineLimit: 2...5)
                     PlaceTextField(title: "Prossimi passi", placeholder: "Cosa fare dopo", symbol: "arrow.triangle.2.circlepath", text: $nextSteps, lineLimit: 2...5)
@@ -679,7 +813,7 @@ private struct AddVisitSheet: View {
             store.updateClinicalVisit(
                 visitID: visit.id,
                 doctorID: selected,
-                dateText: dateText,
+                dateText: FiloDateText.dateTimeString(from: visitDate),
                 reason: reason,
                 notes: notes,
                 diagnosis: diagnosis,
@@ -690,7 +824,7 @@ private struct AddVisitSheet: View {
         } else {
             store.addClinicalVisit(
                 doctorID: selected,
-                dateText: dateText,
+                dateText: FiloDateText.dateTimeString(from: visitDate),
                 reason: reason,
                 notes: notes,
                 diagnosis: diagnosis,
@@ -715,6 +849,10 @@ private struct AddFolderDocumentSheet: View {
     @State private var showCamera = false
     @State private var showPDFImporter = false
     @State private var selectedPhotoItem: PhotosPickerItem?
+    @State private var draftAttachmentKind: DoctorDocumentKind?
+    @State private var draftFileURL: URL?
+    @State private var draftImageData: Data?
+    @State private var showAdvancedOptions = false
 
     var body: some View {
         NavigationStack {
@@ -750,7 +888,7 @@ private struct AddFolderDocumentSheet: View {
                     }
 
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Carica subito")
+                        Text("Allega file")
                             .font(.system(size: 13, weight: .bold))
                             .foregroundStyle(FCTheme.mutedText)
                         ForEach(UploadOption.allCases) { option in
@@ -764,28 +902,39 @@ private struct AddFolderDocumentSheet: View {
                         }
                     }
 
-                    PlaceTextField(title: "Nome documento", placeholder: "Es. Referto sangue.pdf", symbol: "doc.text", text: $name)
-                    PlaceTextField(title: "Dettaglio", placeholder: "Da dove arriva o cosa contiene", symbol: "note.text", text: $detail, lineLimit: 2...5)
-
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("Tipo")
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundStyle(FCTheme.mutedText)
-                        HStack(spacing: 8) {
-                            ForEach(DoctorDocumentKind.allCases, id: \.self) { option in
-                                CategoryChip(
-                                    title: option.title,
-                                    symbol: option.symbol,
-                                    isSelected: kind == option,
-                                    tint: option.tint
-                                ) {
-                                    kind = option
+                    if hasDraftAttachment {
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack {
+                                StatusChip(title: "Pronto da salvare", tint: FCTheme.green, symbol: "checkmark.circle")
+                                Spacer()
+                                Button {
+                                    removeDraftAttachment()
+                                } label: {
+                                    Label("Rimuovi", systemImage: "xmark")
+                                        .font(.system(size: 12, weight: .bold, design: .rounded))
                                 }
+                                .buttonStyle(.plain)
+                                .foregroundStyle(FCTheme.coral)
                             }
+
+                            FiloDocumentPreviewCard(
+                                name: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Documento" : name,
+                                detail: detail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Nome, tipo e tag sono compilati automaticamente." : detail,
+                                fileURL: draftFileURL,
+                                imageData: draftImageData,
+                                tint: kind.tint
+                            )
+
+                            PlaceTextField(title: "Nome", placeholder: "Es. Referto sangue.pdf", symbol: "doc.text", text: $name)
+                            PlaceTextField(title: "Nota opzionale", placeholder: "Aggiungi solo se serve", symbol: "note.text", text: $detail, lineLimit: 2...4)
+
+                            DocumentAdvancedOptions(
+                                kind: $kind,
+                                selectedTags: $selectedTags,
+                                isExpanded: $showAdvancedOptions
+                            )
                         }
                     }
-
-                    DocumentTagEditor(selectedTags: $selectedTags)
                 }
                 .padding(20)
                 .padding(.bottom, 24)
@@ -804,7 +953,7 @@ private struct AddFolderDocumentSheet: View {
                         save()
                         dismiss()
                     }
-                    .disabled(store.doctors.isEmpty)
+                    .disabled(store.doctors.isEmpty || !hasDraftAttachment)
                 }
             }
         }
@@ -828,7 +977,7 @@ private struct AddFolderDocumentSheet: View {
                 let fallbackName = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Foto fascicolo.jpg" : name
                 let fallbackDetail = detail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "\(Int(image.size.width)) x \(Int(image.size.height)) px" : detail
                 let saved = FiloDocumentStorage.saveImage(image, preferredName: fallbackName)
-                attachAndDismiss(name: fallbackName, detail: fallbackDetail, kind: .photo, fileURL: saved.fileURL, imageData: saved.imageData)
+                prepareDraftAttachment(name: fallbackName, detail: fallbackDetail, kind: .photo, fileURL: saved.fileURL, imageData: saved.imageData)
                 showCamera = false
             } onCancel: {
                 showCamera = false
@@ -853,9 +1002,13 @@ private struct AddFolderDocumentSheet: View {
         )
     }
 
+    private var hasDraftAttachment: Bool {
+        draftAttachmentKind != nil || draftFileURL != nil || draftImageData != nil
+    }
+
     private func save() {
         guard let selected = doctorID ?? store.doctors.first?.id else { return }
-        store.addDoctorDocument(doctorID: selected, name: name, detail: detail, kind: kind, tags: resolvedTags(name: name, detail: detail, kind: kind))
+        store.addDoctorDocument(doctorID: selected, name: name, detail: detail, kind: kind, fileURL: draftFileURL, imageData: draftImageData, tags: resolvedTags(name: name, detail: detail, kind: kind))
     }
 
     @ViewBuilder
@@ -865,7 +1018,7 @@ private struct AddFolderDocumentSheet: View {
             FiloDocumentScannerView { scan in
                 let fileName = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Scansione fascicolo.pdf" : name
                 let fileDetail = detail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? (scan.pageCount == 1 ? "1 pagina scansionata" : "\(scan.pageCount) pagine scansionate") : detail
-                attachAndDismiss(name: fileName, detail: fileDetail, kind: .scan, fileURL: scan.fileURL)
+                prepareDraftAttachment(name: fileName, detail: fileDetail, kind: .scan, fileURL: scan.fileURL)
                 showScanner = false
             } onCancel: {
                 showScanner = false
@@ -874,7 +1027,7 @@ private struct AddFolderDocumentSheet: View {
         } else {
             FiloScannerUnavailableSheet {
                 let fileName = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Scansione demo fascicolo.pdf" : name
-                attachAndDismiss(name: fileName, detail: "Scanner non disponibile nel simulatore", kind: .scan)
+                prepareDraftAttachment(name: fileName, detail: "Scanner non disponibile nel simulatore", kind: .scan)
                 showScanner = false
             } onCancel: {
                 showScanner = false
@@ -883,7 +1036,7 @@ private struct AddFolderDocumentSheet: View {
         #else
         FiloScannerUnavailableSheet {
             let fileName = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Scansione demo fascicolo.pdf" : name
-            attachAndDismiss(name: fileName, detail: "Scanner non disponibile", kind: .scan)
+            prepareDraftAttachment(name: fileName, detail: "Scanner non disponibile", kind: .scan)
             showScanner = false
         } onCancel: {
             showScanner = false
@@ -908,7 +1061,7 @@ private struct AddFolderDocumentSheet: View {
         let fallbackName = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Foto fascicolo.jpg" : name
         let fallbackDetail = detail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? (data.map { ByteCountFormatter.string(fromByteCount: Int64($0.count), countStyle: .file) } ?? "Immagine selezionata") : detail
         let fileURL = data.flatMap { FiloDocumentStorage.saveImageData($0, preferredName: fallbackName) }
-        attachAndDismiss(name: fallbackName, detail: fallbackDetail, kind: .photo, fileURL: fileURL, imageData: data)
+        prepareDraftAttachment(name: fallbackName, detail: fallbackDetail, kind: .photo, fileURL: fileURL, imageData: data)
         selectedPhotoItem = nil
         showPhotoSource = false
     }
@@ -918,13 +1071,32 @@ private struct AddFolderDocumentSheet: View {
         let fallbackDetail = detail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "PDF importato da File" : detail
         let fileName = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? url.lastPathComponent : name
         let fileURL = FiloDocumentStorage.copyImportedFile(url, preferredName: fileName)
-        attachAndDismiss(name: fileName, detail: fallbackDetail, kind: .pdf, fileURL: fileURL)
+        prepareDraftAttachment(name: fileName, detail: fallbackDetail, kind: .pdf, fileURL: fileURL)
     }
 
-    private func attachAndDismiss(name: String, detail: String, kind: DoctorDocumentKind, fileURL: URL? = nil, imageData: Data? = nil) {
-        guard let selected = doctorID ?? store.doctors.first?.id else { return }
-        store.addDoctorDocument(doctorID: selected, name: name, detail: detail, kind: kind, fileURL: fileURL, imageData: imageData, tags: resolvedTags(name: name, detail: detail, kind: kind))
-        dismiss()
+    private func prepareDraftAttachment(name: String, detail: String, kind: DoctorDocumentKind, fileURL: URL? = nil, imageData: Data? = nil) {
+        if self.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            self.name = name
+        }
+        if self.detail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            self.detail = detail
+        }
+        self.kind = kind
+        draftAttachmentKind = kind
+        draftFileURL = fileURL
+        draftImageData = imageData
+        showAdvancedOptions = false
+    }
+
+    private func removeDraftAttachment() {
+        name = ""
+        detail = ""
+        kind = .pdf
+        selectedTags = []
+        draftAttachmentKind = nil
+        draftFileURL = nil
+        draftImageData = nil
+        showAdvancedOptions = false
     }
 
     private func resolvedTags(name: String, detail: String, kind: DoctorDocumentKind) -> [DocumentTag] {
@@ -1294,6 +1466,14 @@ private struct DoctorDocumentsDestination: View {
     @State private var selectedPhotoItem: PhotosPickerItem?
     @State private var selectedDocument: DoctorDocument?
     @State private var feedbackMessage: String?
+    @State private var draftName = ""
+    @State private var draftDetail = ""
+    @State private var draftKind: DoctorDocumentKind = .pdf
+    @State private var draftFileURL: URL?
+    @State private var draftImageData: Data?
+    @State private var draftTags: Set<DocumentTag> = []
+    @State private var hasDraftAttachment = false
+    @State private var showDraftAdvancedOptions = false
 
     private var uploadedDocuments: [DoctorDocument] {
         store.doctorDocuments.filter { $0.doctorID == doctor.id }
@@ -1322,6 +1502,55 @@ private struct DoctorDocumentsDestination: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(option.title)
                 }
+            }
+
+            if hasDraftAttachment {
+                VStack(alignment: .leading, spacing: 13) {
+                    HStack {
+                        StatusChip(title: "Documento da salvare", tint: FCTheme.green, symbol: "checkmark.circle")
+                        Spacer()
+                        Button {
+                            clearDraft()
+                        } label: {
+                            Label("Annulla", systemImage: "xmark")
+                                .font(.system(size: 12, weight: .bold, design: .rounded))
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(FCTheme.coral)
+                    }
+
+                    PlaceTextField(title: "Nome", placeholder: "Es. Referto sangue.pdf", symbol: "doc.text", text: $draftName)
+                    PlaceTextField(title: "Nota opzionale", placeholder: "Aggiungi solo se serve", symbol: "note.text", text: $draftDetail, lineLimit: 2...4)
+
+                    DocumentAdvancedOptions(
+                        kind: $draftKind,
+                        selectedTags: $draftTags,
+                        isExpanded: $showDraftAdvancedOptions
+                    )
+
+                    FiloDocumentPreviewCard(
+                        name: draftName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Documento" : draftName,
+                        detail: draftDetail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Modifica nome e dettaglio prima di salvare." : draftDetail,
+                        fileURL: draftFileURL,
+                        imageData: draftImageData,
+                        tint: draftKind.tint
+                    )
+
+                    Button {
+                        saveDraftDocument()
+                    } label: {
+                        Label("Salva documento", systemImage: "checkmark")
+                            .font(.system(size: 16, weight: .bold, design: .rounded))
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(Capsule().fill(FCTheme.teal))
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(14)
+                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(FCTheme.surface))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(FCTheme.border.opacity(0.55), lineWidth: 1))
             }
 
             if let feedbackMessage {
@@ -1371,7 +1600,7 @@ private struct DoctorDocumentsDestination: View {
                 let detail = "\(Int(image.size.width)) x \(Int(image.size.height)) px"
                 let fileName = "Foto visita - \(doctor.name).jpg"
                 let saved = FiloDocumentStorage.saveImage(image, preferredName: fileName)
-                attachDocument(name: fileName, detail: detail, option: .photo, fileURL: saved.fileURL, imageData: saved.imageData)
+                prepareDraftDocument(name: fileName, detail: detail, option: .photo, fileURL: saved.fileURL, imageData: saved.imageData)
                 showCamera = false
             } onCancel: {
                 showCamera = false
@@ -1393,7 +1622,7 @@ private struct DoctorDocumentsDestination: View {
     private var scannerSheet: some View {
         #if targetEnvironment(simulator)
         FiloScannerUnavailableSheet {
-            attachDocument(name: "Scansione demo - \(doctor.name).pdf", detail: "Scanner non disponibile nel simulatore", option: .scan)
+            prepareDraftDocument(name: "Scansione demo - \(doctor.name).pdf", detail: "Scanner non disponibile nel simulatore", option: .scan)
             showScanner = false
         } onCancel: {
             showScanner = false
@@ -1402,7 +1631,7 @@ private struct DoctorDocumentsDestination: View {
         #if canImport(VisionKit)
         if FiloCameraTools.isDocumentScannerAvailable {
             FiloDocumentScannerView { scan in
-                attachDocument(
+                prepareDraftDocument(
                     name: "Scansione visita - \(doctor.name).pdf",
                     detail: scan.pageCount == 1 ? "1 pagina scansionata" : "\(scan.pageCount) pagine scansionate",
                     option: .scan,
@@ -1415,7 +1644,7 @@ private struct DoctorDocumentsDestination: View {
             .ignoresSafeArea()
         } else {
             FiloScannerUnavailableSheet {
-                attachDocument(name: "Scansione demo - \(doctor.name).pdf", detail: "Scanner non disponibile nel simulatore", option: .scan)
+                prepareDraftDocument(name: "Scansione demo - \(doctor.name).pdf", detail: "Scanner non disponibile nel simulatore", option: .scan)
                 showScanner = false
             } onCancel: {
                 showScanner = false
@@ -1423,7 +1652,7 @@ private struct DoctorDocumentsDestination: View {
         }
         #else
         FiloScannerUnavailableSheet {
-            attachDocument(name: "Scansione demo - \(doctor.name).pdf", detail: "Scanner non disponibile", option: .scan)
+            prepareDraftDocument(name: "Scansione demo - \(doctor.name).pdf", detail: "Scanner non disponibile", option: .scan)
             showScanner = false
         } onCancel: {
             showScanner = false
@@ -1450,7 +1679,7 @@ private struct DoctorDocumentsDestination: View {
         let detail = data.map { ByteCountFormatter.string(fromByteCount: Int64($0.count), countStyle: .file) } ?? "Immagine selezionata"
         let fileName = "Foto visita - \(doctor.name).jpg"
         let fileURL = data.flatMap { FiloDocumentStorage.saveImageData($0, preferredName: fileName) }
-        attachDocument(name: fileName, detail: detail, option: .photo, fileURL: fileURL, imageData: data)
+        prepareDraftDocument(name: fileName, detail: detail, option: .photo, fileURL: fileURL, imageData: data)
         selectedPhotoItem = nil
         showPhotoSource = false
     }
@@ -1462,14 +1691,39 @@ private struct DoctorDocumentsDestination: View {
         }
 
         let fileURL = FiloDocumentStorage.copyImportedFile(url, preferredName: url.lastPathComponent)
-        attachDocument(name: url.lastPathComponent, detail: "PDF importato da File", option: .pdf, fileURL: fileURL)
+        prepareDraftDocument(name: url.lastPathComponent, detail: "PDF importato da File", option: .pdf, fileURL: fileURL)
     }
 
-    private func attachDocument(name: String, detail: String, option: UploadOption, fileURL: URL? = nil, imageData: Data? = nil) {
-        let tags = DocumentTag.suggested(for: "\(name) \(detail) \(doctor.specialty)", kind: option.documentKind)
-        store.addDoctorDocument(doctorID: doctor.id, name: name, detail: detail, kind: option.documentKind, fileURL: fileURL, imageData: imageData, tags: tags)
+    private func prepareDraftDocument(name: String, detail: String, option: UploadOption, fileURL: URL? = nil, imageData: Data? = nil) {
+        draftName = name
+        draftDetail = detail
+        draftKind = option.documentKind
+        draftFileURL = fileURL
+        draftImageData = imageData
+        draftTags = Set(DocumentTag.suggested(for: "\(name) \(detail) \(doctor.specialty)", kind: option.documentKind))
+        hasDraftAttachment = true
         activeOption = option
-        feedbackMessage = "\(option.completedTitle) collegato"
+        feedbackMessage = nil
+        showDraftAdvancedOptions = false
+    }
+
+    private func saveDraftDocument() {
+        let tags = draftTags.isEmpty ? DocumentTag.suggested(for: "\(draftName) \(draftDetail) \(doctor.specialty)", kind: draftKind) : DocumentTag.ordered(from: draftTags)
+        store.addDoctorDocument(doctorID: doctor.id, name: draftName, detail: draftDetail, kind: draftKind, fileURL: draftFileURL, imageData: draftImageData, tags: tags)
+        feedbackMessage = "\(activeOption?.completedTitle ?? "Documento") collegato"
+        clearDraft()
+    }
+
+    private func clearDraft() {
+        draftName = ""
+        draftDetail = ""
+        draftKind = .pdf
+        draftFileURL = nil
+        draftImageData = nil
+        draftTags = []
+        hasDraftAttachment = false
+        activeOption = nil
+        showDraftAdvancedOptions = false
     }
 }
 
@@ -1665,6 +1919,7 @@ private struct DoctorDocumentEditorSheet: View {
     @State private var detail: String
     @State private var kind: DoctorDocumentKind
     @State private var selectedTags: Set<DocumentTag>
+    @State private var showAdvancedOptions = false
 
     init(document: DoctorDocument) {
         self.document = document
@@ -1706,28 +1961,14 @@ private struct DoctorDocumentEditorSheet: View {
                         }
                     }
 
-                    PlaceTextField(title: "Nome documento", placeholder: "Es. Referto sangue.pdf", symbol: "doc.text", text: $name)
-                    PlaceTextField(title: "Dettaglio", placeholder: "Da dove arriva o cosa contiene", symbol: "note.text", text: $detail, lineLimit: 2...5)
+                    PlaceTextField(title: "Nome", placeholder: "Es. Referto sangue.pdf", symbol: "doc.text", text: $name)
+                    PlaceTextField(title: "Nota opzionale", placeholder: "Aggiungi solo se serve", symbol: "note.text", text: $detail, lineLimit: 2...5)
 
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("Tipo")
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundStyle(FCTheme.mutedText)
-                        HStack(spacing: 8) {
-                            ForEach(DoctorDocumentKind.allCases, id: \.self) { option in
-                                CategoryChip(
-                                    title: option.title,
-                                    symbol: option.symbol,
-                                    isSelected: kind == option,
-                                    tint: option.tint
-                                ) {
-                                    kind = option
-                                }
-                            }
-                        }
-                    }
-
-                    DocumentTagEditor(selectedTags: $selectedTags)
+                    DocumentAdvancedOptions(
+                        kind: $kind,
+                        selectedTags: $selectedTags,
+                        isExpanded: $showAdvancedOptions
+                    )
                 }
                 .padding(20)
                 .padding(.bottom, 24)
@@ -1834,6 +2075,14 @@ private extension DoctorDocumentKind {
         case .pdf: FCTheme.coral
         }
     }
+
+    var searchTerms: String {
+        switch self {
+        case .scan: "scan scansione scanner documento file"
+        case .photo: "foto photo immagine image jpg jpeg png documento"
+        case .pdf: "pdf documento file allegato"
+        }
+    }
 }
 
 private struct PhotoSourceSheet: View {
@@ -1936,12 +2185,33 @@ private struct VisitsList: View {
     let searchText: String
 
     var filtered: [ClinicalVisit] {
-        guard !searchText.isEmpty else { return store.visits }
-        return store.visits.filter {
-            $0.reason.localizedCaseInsensitiveContains(searchText) ||
-            $0.notes.localizedCaseInsensitiveContains(searchText) ||
-            store.doctorName(for: $0.doctorID).localizedCaseInsensitiveContains(searchText)
+        let query = FascicoloSearch(rawValue: searchText)
+        guard !query.isEmpty else { return store.visits }
+
+        var ranked: [(visit: ClinicalVisit, score: Int)] = []
+        for visit in store.visits {
+            let fields = [
+                visit.reason,
+                visit.dateText,
+                visit.notes,
+                visit.diagnosis,
+                visit.nextSteps,
+                store.doctorName(for: visit.doctorID),
+                visit.prescribedMedicines.joined(separator: " "),
+                visit.attachments.joined(separator: " "),
+                visit.isFavorite ? "preferito star" : "",
+                "visita appuntamento medico controllo referto esame diagnosi terapia"
+            ]
+            let score = query.score(fields)
+            if score > 0 {
+                ranked.append((visit, score))
+            }
         }
+
+        ranked.sort { lhs, rhs in
+            lhs.score == rhs.score ? lhs.visit.dateText > rhs.visit.dateText : lhs.score > rhs.score
+        }
+        return ranked.map { $0.visit }
     }
 
     var body: some View {
@@ -2225,13 +2495,29 @@ private struct PlacesList: View {
             return $0.name < $1.name
         }
 
-        guard !searchText.isEmpty else { return sorted }
-        return sorted.filter {
-            $0.name.localizedCaseInsensitiveContains(searchText) ||
-            $0.kind.rawValue.localizedCaseInsensitiveContains(searchText) ||
-            $0.address.localizedCaseInsensitiveContains(searchText) ||
-            $0.notes.localizedCaseInsensitiveContains(searchText)
+        let query = FascicoloSearch(rawValue: searchText)
+        guard !query.isEmpty else { return sorted }
+
+        var ranked: [(place: SavedPlace, score: Int)] = []
+        for place in sorted {
+            let fields = [
+                place.name,
+                place.kind.rawValue,
+                place.address,
+                place.notes,
+                place.isFavorite ? "preferito star" : "",
+                "posto luogo indirizzo mappa indicazioni farmacia ospedale spesa negozio"
+            ]
+            let score = query.score(fields)
+            if score > 0 {
+                ranked.append((place, score))
+            }
         }
+
+        ranked.sort { lhs, rhs in
+            lhs.score == rhs.score ? lhs.place.name < rhs.place.name : lhs.score > rhs.score
+        }
+        return ranked.map { $0.place }
     }
 
     var body: some View {
@@ -2271,10 +2557,21 @@ private struct FavoritesList: View {
             store.places.filter(\.isFavorite).map(FavoriteFolderItem.place)
 
         let sorted = items.sorted { $0.title < $1.title }
-        guard !searchText.isEmpty else { return sorted }
-        return sorted.filter {
-            $0.searchText.localizedCaseInsensitiveContains(searchText)
+        let query = FascicoloSearch(rawValue: searchText)
+        guard !query.isEmpty else { return sorted }
+
+        var ranked: [(item: FavoriteFolderItem, score: Int)] = []
+        for item in sorted {
+            let score = query.score([item.searchText, "preferito star"])
+            if score > 0 {
+                ranked.append((item, score))
+            }
         }
+
+        ranked.sort { lhs, rhs in
+            lhs.score == rhs.score ? lhs.item.title < rhs.item.title : lhs.score > rhs.score
+        }
+        return ranked.map { $0.item }
     }
 
     var body: some View {
@@ -2363,9 +2660,13 @@ private enum FavoriteFolderItem: Identifiable {
     var searchText: String {
         switch self {
         case .document(let document):
-            ([title, subtitle, detail] + document.tags.map(\.rawValue)).joined(separator: " ")
-        default:
-            [title, subtitle, detail].joined(separator: " ")
+            ([title, subtitle, detail, document.kind.title, document.kind.rawValue, document.kind.searchTerms] + document.tags.map(\.rawValue)).joined(separator: " ")
+        case .visit(let visit):
+            ([title, subtitle, detail, visit.notes, visit.nextSteps] + visit.prescribedMedicines + visit.attachments).joined(separator: " ")
+        case .doctor(let doctor):
+            [title, subtitle, detail, doctor.phone, doctor.email, doctor.lastNotes, "medico dottore dottoressa"].joined(separator: " ")
+        case .place(let place):
+            [title, subtitle, detail, place.notes, "posto luogo mappa indicazioni"].joined(separator: " ")
         }
     }
 
@@ -2550,6 +2851,7 @@ private struct PlaceDetailSheet: View {
     let placeID: UUID
     @State private var showEdit = false
     @State private var showDeleteConfirm = false
+    @State private var showDirectionsChooser = false
 
     private var place: SavedPlace? {
         store.places.first { $0.id == placeID }
@@ -2576,7 +2878,7 @@ private struct PlaceDetailSheet: View {
                     DetailLine(symbol: "person.fill", text: "Salvato da \(store.memberName(for: place.addedBy))")
 
                     Button {
-                        openDirections(for: place)
+                        showDirectionsChooser = true
                     } label: {
                         Label("Apri indicazioni", systemImage: "arrow.up.right")
                             .font(.system(size: 17, weight: .bold, design: .rounded))
@@ -2649,6 +2951,18 @@ private struct PlaceDetailSheet: View {
                 } message: {
                     Text("Il posto verra rimosso dal fascicolo e dai preferiti.")
                 }
+                .confirmationDialog("Apri indicazioni con", isPresented: $showDirectionsChooser, titleVisibility: .visible) {
+                    ForEach(FiloDirectionsChoice.allCases) { choice in
+                        Button {
+                            FiloDirections.open(choice, destination: place.address, openURL: openURL)
+                        } label: {
+                            Label(choice.rawValue, systemImage: choice.symbol)
+                        }
+                    }
+                    Button("Annulla", role: .cancel) {}
+                } message: {
+                    Text(place.address)
+                }
             } else {
                 EmptyFolderState(symbol: "mappin.slash", title: "Posto non trovato", detail: "Questo posto non e piu disponibile nel fascicolo.")
                     .padding(20)
@@ -2658,13 +2972,6 @@ private struct PlaceDetailSheet: View {
         .presentationDetents([.medium, .large])
     }
 
-    private func openDirections(for place: SavedPlace) {
-        var components = URLComponents(string: "https://maps.apple.com/")
-        components?.queryItems = [URLQueryItem(name: "q", value: place.address)]
-        if let url = components?.url {
-            openURL(url)
-        }
-    }
 }
 
 private struct PlaceTextField: View {
@@ -2721,6 +3028,65 @@ private extension SavedPlaceKind {
         case .wellness: FCTheme.coral
         case .other: FCTheme.tealDark
         }
+    }
+}
+
+private struct DocumentAdvancedOptions: View {
+    @Binding var kind: DoctorDocumentKind
+    @Binding var selectedTags: Set<DocumentTag>
+    @Binding var isExpanded: Bool
+
+    var body: some View {
+        DisclosureGroup(isExpanded: $isExpanded) {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Tipo")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(FCTheme.mutedText)
+
+                    HStack(spacing: 8) {
+                        ForEach(DoctorDocumentKind.allCases, id: \.self) { option in
+                            CategoryChip(
+                                title: option.title,
+                                symbol: option.symbol,
+                                isSelected: kind == option,
+                                tint: option.tint
+                            ) {
+                                kind = option
+                                if selectedTags.isEmpty {
+                                    selectedTags = Set(DocumentTag.suggested(for: option.title, kind: option))
+                                }
+                            }
+                        }
+                    }
+                }
+
+                DocumentTagEditor(selectedTags: $selectedTags)
+            }
+            .padding(.top, 12)
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "slider.horizontal.3")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(FCTheme.teal)
+                    .frame(width: 28, height: 28)
+                    .background(Circle().fill(FCTheme.tealSoft))
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Opzioni avanzate")
+                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .foregroundStyle(FCTheme.text)
+                    Text("Tipo e tag sono gia gestiti in automatico.")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(FCTheme.mutedText)
+                }
+
+                Spacer()
+            }
+        }
+        .padding(13)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FCTheme.surface))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(FCTheme.border.opacity(0.55), lineWidth: 1))
     }
 }
 
@@ -2830,11 +3196,11 @@ private struct DocumentsList: View {
 
     private var documents: [FolderDocument] {
         let base = [
-            FolderDocument(id: "seed-referto-ginocchio", uploadedID: nil, name: "Referto ginocchio.pdf", owner: "Dott. Paolo Bianchi", dateText: "14 maggio 2026", detail: "Documento medico gia presente nel fascicolo.", kind: .pdf, isFavorite: false, tags: [.esame, .documento]),
-            FolderDocument(id: "seed-ricetta-dermatologo", uploadedID: nil, name: "Ricetta dermatologo.pdf", owner: "Anna Rossi", dateText: "13 maggio 2026", detail: "Ricetta caricata dal diario.", kind: .pdf, isFavorite: false, tags: [.ricetta, .documento]),
-            FolderDocument(id: "seed-esami-sangue", uploadedID: nil, name: "Esami sangue.pdf", owner: "Ospedale San Raffaele", dateText: "12 maggio 2026", detail: "Referto laboratorio.", kind: .pdf, isFavorite: false, tags: [.esame, .documento]),
+            FolderDocument(id: "seed-referto-ginocchio", uploadedID: nil, name: "Referto ginocchio.pdf", owner: "Dott. Paolo Bianchi", dateText: sampleDateText(daysFromToday: 0), detail: "Documento medico gia presente nel fascicolo.", kind: .pdf, isFavorite: false, tags: [.esame, .documento]),
+            FolderDocument(id: "seed-ricetta-dermatologo", uploadedID: nil, name: "Ricetta dermatologo.pdf", owner: "Anna Rossi", dateText: sampleDateText(daysFromToday: -1), detail: "Ricetta caricata dalla bacheca.", kind: .pdf, isFavorite: false, tags: [.ricetta, .documento]),
+            FolderDocument(id: "seed-esami-sangue", uploadedID: nil, name: "Esami sangue.pdf", owner: "Ospedale San Raffaele", dateText: sampleDateText(daysFromToday: -2), detail: "Referto laboratorio.", kind: .pdf, isFavorite: false, tags: [.esame, .documento]),
             FolderDocument(id: "seed-tessera-sanitaria", uploadedID: nil, name: "Tessera sanitaria.jpg", owner: "Documento personale", dateText: "Aggiornata", detail: "Foto documento personale.", kind: .photo, isFavorite: false, tags: [.documento, .daRinnovare]),
-            FolderDocument(id: "seed-piano-terapia", uploadedID: nil, name: "Piano terapia.pdf", owner: "Dott.ssa Elena Ferri", dateText: "2 maggio 2026", detail: "Piano terapia cardiologica.", kind: .pdf, isFavorite: false, tags: [.documento, .importante])
+            FolderDocument(id: "seed-piano-terapia", uploadedID: nil, name: "Piano terapia.pdf", owner: "Dott.ssa Elena Ferri", dateText: sampleDateText(daysFromToday: -12), detail: "Piano terapia cardiologica.", kind: .pdf, isFavorite: false, tags: [.documento, .importante])
         ]
 
         let uploaded = store.doctorDocuments.map { document in
@@ -2871,10 +3237,26 @@ private struct DocumentsList: View {
     }
 
     var filtered: [FolderDocument] {
-        guard !searchText.isEmpty else { return documents }
-        return documents.filter {
-            $0.searchText.localizedCaseInsensitiveContains(searchText)
+        let query = FascicoloSearch(rawValue: searchText)
+        guard !query.isEmpty else { return documents }
+
+        var ranked: [(document: FolderDocument, score: Int)] = []
+        for document in documents {
+            let score = query.score(document.searchFields)
+            if score > 0 {
+                ranked.append((document, score))
+            }
         }
+
+        ranked.sort { lhs, rhs in
+            lhs.score == rhs.score ? lhs.document.name < rhs.document.name : lhs.score > rhs.score
+        }
+        return ranked.map { $0.document }
+    }
+
+    private func sampleDateText(daysFromToday offset: Int) -> String {
+        let date = Calendar.current.date(byAdding: .day, value: offset, to: Date()) ?? Date()
+        return FiloDateText.dateString(from: date)
     }
 
     var body: some View {
@@ -3122,8 +3504,8 @@ private struct FolderDocumentDetailSheet: View {
 }
 
 private extension FolderDocument {
-    var searchText: String {
-        ([name, owner, dateText, detail] + tags.map(\.rawValue)).joined(separator: " ")
+    var searchFields: [String] {
+        [name, owner, dateText, detail, kind.title, kind.rawValue, kind.searchTerms, "fascicolo documento allegato"] + tags.map(\.rawValue)
     }
 
     var tint: Color {

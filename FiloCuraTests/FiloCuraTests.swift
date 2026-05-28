@@ -109,6 +109,24 @@ struct FiloCuraTests {
         #expect(store.events.contains { $0.id == event.id } == false)
     }
 
+    @Test func quickAppointmentsKeepPickedCalendarDateAndLocation() async throws {
+        let store = FiloCuraStore()
+        let pickedDate = AgendaCalendar.settingTime(hour: 14, minute: 45, on: AgendaCalendar.addingDays(5, to: AgendaCalendar.referenceDate))
+
+        store.addQuickAppointment(
+            title: "Controllo diabetologo",
+            date: pickedDate,
+            location: "Ospedale San Raffaele",
+            assignedTo: FiloCuraSeed.annaID,
+            priority: .medium
+        )
+
+        let event = try #require(store.events.first { $0.title == "Controllo diabetologo" })
+        #expect(event.scheduledDate == pickedDate)
+        #expect(event.timeText == "14:45")
+        #expect(event.location == "Ospedale San Raffaele")
+    }
+
     @Test func medicationCanCreateMultipleDailyDoses() async throws {
         let store = FiloCuraStore()
 
@@ -127,6 +145,64 @@ struct FiloCuraTests {
         #expect(created.count == 2)
         #expect(Set(created.map(\.timeText)) == Set(["08:00", "20:00"]))
         #expect(created.allSatisfy { $0.frequency == "Ogni giorno" })
+    }
+
+    @Test func earlyMedicationConfirmationTriggersOnlyWhenDoseIsFarAhead() async throws {
+        let store = FiloCuraStore()
+        let now = DateComponents(
+            calendar: Calendar(identifier: .gregorian),
+            year: 2026,
+            month: 5,
+            day: 25,
+            hour: 11,
+            minute: 0
+        ).date!
+
+        let earlyMedication = Medication(
+            id: UUID(),
+            name: "Metformina",
+            dosage: "850 mg",
+            frequency: "Ogni giorno",
+            timeText: "13:00",
+            startDate: "Oggi",
+            endDate: "Continuativa",
+            prescribingDoctorID: FiloCuraSeed.ferriID,
+            notes: "",
+            notifyMembers: [],
+            todayStatus: .pending
+        )
+        let closeMedication = Medication(
+            id: UUID(),
+            name: "Vitamina D",
+            dosage: "10 gocce",
+            frequency: "Ogni giorno",
+            timeText: "11:45",
+            startDate: "Oggi",
+            endDate: "Continuativa",
+            prescribingDoctorID: FiloCuraSeed.ferriID,
+            notes: "",
+            notifyMembers: [],
+            todayStatus: .pending
+        )
+        let alreadyTaken = Medication(
+            id: UUID(),
+            name: "Cardioaspirina",
+            dosage: "1 compressa",
+            frequency: "Ogni giorno",
+            timeText: "13:00",
+            startDate: "Oggi",
+            endDate: "Continuativa",
+            prescribingDoctorID: FiloCuraSeed.ferriID,
+            notes: "",
+            notifyMembers: [],
+            todayStatus: .taken
+        )
+
+        let warning = try #require(store.earlyDoseWarning(for: earlyMedication, now: now))
+        #expect(warning.minutesEarly == 120)
+        #expect(warning.scheduledTimeText == "13:00")
+        #expect(store.earlyDoseWarning(for: closeMedication, now: now) == nil)
+        #expect(store.earlyDoseWarning(for: alreadyTaken, now: now) == nil)
     }
 
     @Test func medicationsCanBeEditedFromTherapyList() async throws {
@@ -152,6 +228,301 @@ struct FiloCuraTests {
         store.deleteMedication(updated)
 
         #expect(store.medications.contains { $0.id == medication.id } == false)
+    }
+
+    @Test func membersCanBeEditedAndRemovedFromCircle() async throws {
+        let store = FiloCuraStore()
+        store.addMember(name: "Giulia Rossi", relation: "Nipote", role: .familiare, phone: "+39 333 000 1111", email: "giulia@example.it")
+
+        let member = try #require(store.members.first { $0.name == "Giulia Rossi" })
+        store.updateMember(
+            memberID: member.id,
+            name: "Giulia Verdi",
+            relation: "Caregiver",
+            role: .badante,
+            phone: "+39 333 222 3333",
+            email: "giulia.verdi@example.it"
+        )
+
+        let updated = try #require(store.members.first { $0.id == member.id })
+        #expect(updated.name == "Giulia Verdi")
+        #expect(updated.role == .badante)
+        #expect(updated.phone == "+39 333 222 3333")
+
+        store.deleteMember(updated)
+
+        #expect(store.members.contains { $0.id == member.id } == false)
+    }
+
+    @Test func medicationNotificationsUseUpcomingConcreteDoseTimes() async throws {
+        let calendar = Calendar(identifier: .gregorian)
+        let now = calendar.date(from: DateComponents(year: 2026, month: 5, day: 18, hour: 13, minute: 0))!
+        let medication = Medication(
+            id: UUID(),
+            name: "Metformina",
+            dosage: "850 mg",
+            frequency: "Ogni giorno",
+            timeText: "13:15",
+            startDate: "Oggi",
+            endDate: "Continuativa",
+            prescribingDoctorID: FiloCuraSeed.ferriID,
+            notes: "Dopo pranzo.",
+            notifyMembers: [FiloCuraSeed.annaID],
+            todayStatus: .pending
+        )
+
+        let schedule = FiloLocalNotificationScheduler.makeSchedule(
+            medications: [medication],
+            events: [],
+            tasks: [],
+            members: [],
+            now: now,
+            calendar: calendar
+        )
+
+        let notification = try #require(schedule.first)
+        #expect(notification.kind == .medication)
+        #expect(notification.repeats == false)
+        #expect(notification.triggerComponents.year == 2026)
+        #expect(notification.triggerComponents.month == 5)
+        #expect(notification.triggerComponents.day == 18)
+        #expect(notification.triggerComponents.hour == 13)
+        #expect(notification.triggerComponents.minute == 15)
+        #expect(notification.priority == .medium)
+    }
+
+    @Test func medicationNotificationsDoNotSkipSameMinuteDoseDuringManualTest() async throws {
+        let calendar = Calendar(identifier: .gregorian)
+        let now = calendar.date(from: DateComponents(year: 2026, month: 5, day: 18, hour: 13, minute: 15, second: 40))!
+        let medication = Medication(
+            id: UUID(),
+            name: "Test farmaco",
+            dosage: "1 compressa",
+            frequency: "Ogni giorno",
+            timeText: "13:15",
+            startDate: "Oggi",
+            endDate: "Continuativa",
+            prescribingDoctorID: FiloCuraSeed.ferriID,
+            notes: "Test.",
+            notifyMembers: [FiloCuraSeed.annaID],
+            todayStatus: .pending
+        )
+
+        let schedule = FiloLocalNotificationScheduler.makeSchedule(
+            medications: [medication],
+            events: [],
+            tasks: [],
+            members: [],
+            now: now,
+            calendar: calendar
+        )
+
+        let notification = try #require(schedule.first)
+        #expect(notification.triggerComponents.year == 2026)
+        #expect(notification.triggerComponents.month == 5)
+        #expect(notification.triggerComponents.day == 18)
+        #expect(notification.triggerComponents.hour == 13)
+        #expect(notification.triggerComponents.minute == 15)
+        #expect((notification.triggerComponents.second ?? 0) > 40)
+    }
+
+    @Test func medicationNotificationsRespectShortItalianEndDates() async throws {
+        let calendar = Calendar(identifier: .gregorian)
+        let now = calendar.date(from: DateComponents(year: 2026, month: 5, day: 18, hour: 8, minute: 0))!
+        let medication = Medication(
+            id: UUID(),
+            name: "Terapia finita",
+            dosage: "1 compressa",
+            frequency: "Ogni giorno",
+            timeText: "09:00",
+            startDate: "1 mag",
+            endDate: "17 mag",
+            prescribingDoctorID: FiloCuraSeed.ferriID,
+            notes: "",
+            notifyMembers: [],
+            todayStatus: .pending
+        )
+
+        let schedule = FiloLocalNotificationScheduler.makeSchedule(
+            medications: [medication],
+            events: [],
+            tasks: [],
+            members: [],
+            now: now,
+            calendar: calendar
+        )
+
+        #expect(schedule.isEmpty)
+    }
+
+    @Test func notificationMedicationActionStaysInSheetAndMarksDoseTaken() async throws {
+        let store = FiloCuraStore()
+        let notification = try #require(store.notifications.first { $0.kind == .medication })
+        let medicationID = try #require(notification.relatedItemID)
+
+        store.handleNotificationPrimaryAction(notification)
+
+        let medication = try #require(store.medications.first { $0.id == medicationID })
+        let updatedNotification = try #require(store.notifications.first { $0.id == notification.id })
+        #expect(medication.todayStatus == .taken)
+        #expect(updatedNotification.isRead)
+    }
+
+    @Test func dailyRefreshResetsMedicationStatusesOnlyOnNewDay() async throws {
+        let suiteName = "FiloCuraTests.dailyRefresh.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let calendar = Calendar(identifier: .gregorian)
+        let firstDay = calendar.date(from: DateComponents(year: 2026, month: 5, day: 18, hour: 8, minute: 0))!
+        let secondDay = calendar.date(from: DateComponents(year: 2026, month: 5, day: 19, hour: 8, minute: 0))!
+        let store = FiloCuraStore()
+
+        #expect(store.medications.contains { $0.todayStatus == .taken })
+
+        store.refreshForCurrentDay(now: firstDay, defaults: defaults)
+        #expect(store.medications.contains { $0.todayStatus == .taken })
+
+        store.refreshForCurrentDay(now: secondDay, defaults: defaults)
+        #expect(store.medications.allSatisfy { $0.todayStatus == .pending })
+    }
+
+    @Test func taskDueTextUsesStoredDateInsteadOfStaleRelativeLabel() async throws {
+        let today = Calendar.current.date(bySettingHour: 14, minute: 30, second: 0, of: Date())!
+        let task = CareTask(
+            id: UUID(),
+            title: "Vai alla palestra",
+            dueText: "Domani, 14:30",
+            dueDate: today,
+            assignedTo: FiloCuraSeed.annaID,
+            priority: .medium,
+            status: .open,
+            comments: [],
+            relatedCategory: .casa
+        )
+
+        #expect(TaskDueDateText.isDueToday(task))
+        #expect(TaskDueDateText.string(for: task).localizedCaseInsensitiveContains("Oggi"))
+    }
+
+    @Test func taskDueTodayFilterTrustsDateOverStaleText() async throws {
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date())!
+        let task = CareTask(
+            id: UUID(),
+            title: "Chiamare CUP",
+            dueText: "Oggi, 09:00",
+            dueDate: tomorrow,
+            assignedTo: FiloCuraSeed.annaID,
+            priority: .medium,
+            status: .open,
+            comments: [],
+            relatedCategory: .visita
+        )
+
+        #expect(TaskDueDateText.isDueToday(task) == false)
+        #expect(TaskDueDateText.string(for: task).localizedCaseInsensitiveContains("Domani"))
+    }
+
+    @Test func eventAndTaskNotificationsUseUpcomingCalendarDates() async throws {
+        let calendar = Calendar(identifier: .gregorian)
+        let now = calendar.date(from: DateComponents(year: 2026, month: 5, day: 18, hour: 9, minute: 0))!
+        let eventDate = calendar.date(from: DateComponents(year: 2026, month: 5, day: 18, hour: 15, minute: 30))!
+        let taskDate = calendar.date(from: DateComponents(year: 2026, month: 5, day: 18, hour: 12, minute: 0))!
+        let event = CareEvent(
+            id: UUID(),
+            title: "Visita cardiologica",
+            category: .visitaMedica,
+            dateText: "Oggi",
+            scheduledDate: eventDate,
+            timeText: "15:30",
+            location: "Ospedale",
+            assignedTo: FiloCuraSeed.annaID,
+            notes: "",
+            attachments: [],
+            status: .pending,
+            priority: .high
+        )
+        let task = CareTask(
+            id: UUID(),
+            title: "Portare documenti",
+            dueText: "Oggi, 12:00",
+            dueDate: taskDate,
+            assignedTo: FiloCuraSeed.annaID,
+            priority: .medium,
+            status: .open,
+            comments: [],
+            relatedCategory: .visita
+        )
+
+        let schedule = FiloLocalNotificationScheduler.makeSchedule(
+            medications: [],
+            events: [event],
+            tasks: [task],
+            members: [FamilyMember(id: FiloCuraSeed.annaID, name: "Anna Rossi", relation: "Figlia", role: .referente, phone: "", email: "", avatarSeed: "anna", notificationsEnabled: true)],
+            now: now,
+            calendar: calendar
+        )
+
+        #expect(schedule.contains { $0.id.contains("before30") && $0.triggerComponents.hour == 15 && $0.triggerComponents.minute == 0 })
+        #expect(schedule.contains { $0.id.contains("atTime") && $0.triggerComponents.hour == 15 && $0.triggerComponents.minute == 30 })
+        #expect(schedule.contains { $0.kind == .task && $0.triggerComponents.hour == 12 && $0.triggerComponents.minute == 0 })
+    }
+
+    @Test func eventNotificationsUseStoredScheduledDateInsteadOfRelativeLabel() async throws {
+        let calendar = Calendar(identifier: .gregorian)
+        let now = calendar.date(from: DateComponents(year: 2026, month: 5, day: 18, hour: 9, minute: 0))!
+        let scheduledDate = calendar.date(from: DateComponents(year: 2026, month: 5, day: 19, hour: 15, minute: 30))!
+        let event = CareEvent(
+            id: UUID(),
+            title: "Visita ortopedica",
+            category: .visitaMedica,
+            dateText: "Oggi",
+            scheduledDate: scheduledDate,
+            timeText: "15:30",
+            location: "Studio medico",
+            assignedTo: FiloCuraSeed.lucaID,
+            notes: "",
+            attachments: [],
+            status: .pending,
+            priority: .high
+        )
+
+        let schedule = FiloLocalNotificationScheduler.makeSchedule(
+            medications: [],
+            events: [event],
+            tasks: [],
+            members: [FamilyMember(id: FiloCuraSeed.lucaID, name: "Luca Rossi", relation: "Figlio", role: .familiare, phone: "", email: "", avatarSeed: "luca", notificationsEnabled: true)],
+            now: now,
+            calendar: calendar
+        )
+
+        let atTime = try #require(schedule.first { $0.id.contains("atTime") })
+        #expect(atTime.triggerComponents.year == 2026)
+        #expect(atTime.triggerComponents.month == 5)
+        #expect(atTime.triggerComponents.day == 19)
+        #expect(atTime.triggerComponents.hour == 15)
+        #expect(atTime.triggerComponents.minute == 30)
+    }
+
+    @Test func sampleDataSchedulesMedicationAndCalendarNotificationsForToday() async throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = Locale(identifier: "it_IT")
+        let today = calendar.startOfDay(for: Date())
+        let now = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: today)!
+        let store = FiloCuraStore()
+        let todayDay = calendar.component(.day, from: today)
+
+        let schedule = FiloLocalNotificationScheduler.makeSchedule(
+            medications: store.medications,
+            events: store.events,
+            tasks: store.tasks,
+            members: store.members,
+            now: now,
+            calendar: calendar
+        )
+
+        #expect(schedule.contains { $0.kind == .medication && $0.repeats == false })
+        #expect(schedule.contains { $0.kind == .appointment && $0.triggerComponents.day == todayDay })
     }
 
     @Test func reimbursementPaidStateUpdatesPendingTotal() async throws {
@@ -180,6 +551,40 @@ struct FiloCuraTests {
 
         #expect(store.expenses.first?.category == .other)
         #expect(store.expenses.first?.title == "Chiavi duplicate")
+    }
+
+    @Test func expensesDefaultToPayerOnlyUnlessShared() async throws {
+        let store = FiloCuraStore()
+
+        store.addQuickExpense(
+            title: "Spesa personale",
+            amount: 18,
+            paidBy: FiloCuraSeed.annaID,
+            category: .other
+        )
+
+        let expense = try #require(store.expenses.first { $0.title == "Spesa personale" })
+        #expect(expense.splitBetween == [FiloCuraSeed.annaID])
+        #expect(store.reimbursements.contains { $0.sourceExpenseID == expense.id } == false)
+    }
+
+    @Test func sharedExpensesCreateReimbursementsToPayer() async throws {
+        let store = FiloCuraStore()
+
+        store.addQuickExpense(
+            title: "Farmaci condivisi",
+            amount: 30,
+            paidBy: FiloCuraSeed.annaID,
+            category: .pharmacy,
+            splitBetween: [FiloCuraSeed.annaID, FiloCuraSeed.lucaID, FiloCuraSeed.marcoID]
+        )
+
+        let expense = try #require(store.expenses.first { $0.title == "Farmaci condivisi" })
+        let generated = store.reimbursements.filter { $0.sourceExpenseID == expense.id }
+        #expect(generated.count == 2)
+        #expect(generated.allSatisfy { $0.creditor == FiloCuraSeed.annaID })
+        #expect(Set(generated.map(\.debtor)) == Set([FiloCuraSeed.lucaID, FiloCuraSeed.marcoID]))
+        #expect(generated.allSatisfy { $0.amount == 10 })
     }
 
     @Test func expensesCanBeEditedAndDeleted() async throws {
@@ -398,10 +803,11 @@ struct FiloCuraTests {
     @Test func fascicoloCanAddVisitsAndDocumentsFromTopAction() async throws {
         let store = FiloCuraStore()
         let doctor = try #require(store.doctors.first)
+        let visitDate = FiloDateText.date(from: "16 maggio 2026, 14:30", defaultHour: 10, defaultMinute: 0)
 
         store.addClinicalVisit(
             doctorID: doctor.id,
-            dateText: "16 maggio 2026",
+            dateText: FiloDateText.dateTimeString(from: visitDate),
             reason: "Controllo prova",
             notes: "Portare esami.",
             diagnosis: "Quadro stabile.",
@@ -412,6 +818,7 @@ struct FiloCuraTests {
         store.addDoctorDocument(doctorID: doctor.id, name: "Documento prova.pdf", detail: "Caricato dal test", kind: .pdf, tags: [.ricetta, .importante])
 
         #expect(store.visits.first?.reason == "Controllo prova")
+        #expect(store.visits.first?.dateText.contains("14:30") == true)
         #expect(store.visits.first?.prescribedMedicines == ["Vitamina D", "Bisoprololo"])
         #expect(store.doctorDocuments.first?.name == "Documento prova.pdf")
         #expect(store.doctorDocuments.first?.tags == [.ricetta, .importante])
@@ -520,8 +927,32 @@ struct FiloCuraTests {
         #expect(store.personDocuments.first?.tags == [.documento, .daRinnovare])
 
         let document = try #require(store.personDocuments.first { $0.name == "Carta identita.pdf" })
-        store.deletePersonDocument(document)
+        store.updatePersonDocument(documentID: document.id, name: "Carta identita aggiornata.pdf", detail: "Fronte e retro verificati", kind: .fiscalCode, tags: [.documento, .importante])
+        let updatedDocument = try #require(store.personDocuments.first { $0.id == document.id })
+        #expect(updatedDocument.name == "Carta identita aggiornata.pdf")
+        #expect(updatedDocument.detail == "Fronte e retro verificati")
+        #expect(updatedDocument.kind == .fiscalCode)
+        #expect(updatedDocument.tags == [.documento, .importante])
+
+        store.deletePersonDocument(updatedDocument)
 
         #expect(store.personDocuments.contains { $0.id == document.id } == false)
+    }
+
+    @Test func storeSnapshotPreservesFreshUserData() async throws {
+        let store = FiloCuraStore(seed: .starter(personName: "Maria", relationName: "Mamma", city: "Milano", userName: "Giorgio", userRole: .referente))
+        let dueDate = TaskDueDateText.date(AgendaCalendar.referenceDate, settingHour: 12, minute: 0)
+
+        store.addMedication(name: "Terapia prova", dosage: "1 compressa", frequency: "Ogni giorno", timeText: "08:00", prescribingDoctorID: FiloCuraSeed.ferriID, notes: "Dopo colazione.")
+        store.addQuickTask(title: "Chiamare medico", assignee: FiloCuraSeed.annaID, dueText: "Oggi, 12:00", dueDate: dueDate, priority: .medium)
+        store.addPersonDocument(name: "Tessera sanitaria", detail: "Da verificare", kind: .fiscalCode, sourceKind: .pdf, tags: [.documento])
+
+        let encoded = try JSONEncoder().encode(FiloCuraStoreSnapshot(store: store))
+        let decoded = try JSONDecoder().decode(FiloCuraStoreSnapshot.self, from: encoded)
+
+        #expect(decoded.person.name == "Maria")
+        #expect(decoded.medications.contains { $0.name == "Terapia prova" })
+        #expect(decoded.tasks.contains { $0.title == "Chiamare medico" })
+        #expect(decoded.personDocuments.first?.name == "Tessera sanitaria")
     }
 }

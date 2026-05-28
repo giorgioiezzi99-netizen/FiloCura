@@ -222,6 +222,7 @@ private struct TherapySummaryRow: View {
     let edit: () -> Void
     let delete: () -> Void
     @State private var showDeleteConfirm = false
+    @State private var pendingEarlyDoseMedication: Medication?
 
     private var tint: Color {
         switch medication.todayStatus {
@@ -257,7 +258,7 @@ private struct TherapySummaryRow: View {
             .layoutPriority(1)
 
             VStack(alignment: .trailing, spacing: 8) {
-                Button(action: toggle) {
+                Button(action: requestToggle) {
                     StatusChip(title: medication.todayStatus.rawValue, tint: tint, symbol: medication.todayStatus == .taken ? "checkmark.circle" : nil)
                 }
                 .buttonStyle(.plain)
@@ -281,10 +282,22 @@ private struct TherapySummaryRow: View {
         } message: {
             Text("Questa dose verra rimossa dalla terapia.")
         }
+        .medicationEarlyDoseConfirmation(pendingMedication: $pendingEarlyDoseMedication) { medication in
+            store.setMedicationStatus(medicationID: medication.id, status: .taken)
+        }
     }
 
     private var medicationDoctor: String {
         store.doctorName(for: medication.prescribingDoctorID)
+    }
+
+    private func requestToggle() {
+        if let _ = store.earlyDoseWarning(for: medication) {
+            pendingEarlyDoseMedication = medication
+            return
+        }
+
+        toggle()
     }
 }
 
@@ -478,8 +491,9 @@ private struct AddMedicationSheet: View {
     @State private var frequencyOption: MedicationFrequencyOption = .everyDay
     @State private var customFrequency = ""
     @State private var doseTimes = ["08:00"]
-    @State private var startDate = "Oggi"
-    @State private var endDate = "Continuativa"
+    @State private var startDate = Date()
+    @State private var hasEndDate = false
+    @State private var endDate = Calendar.current.date(byAdding: .month, value: 1, to: Date()) ?? Date()
     @State private var notes = ""
     @State private var doctorID = FiloCuraSeed.ferriID
 
@@ -550,11 +564,17 @@ private struct AddMedicationSheet: View {
 
                         Divider().overlay(FCTheme.border.opacity(0.45))
 
-                        MedicationTextField(title: "Inizio", placeholder: "Oggi", symbol: "calendar.badge.plus", text: $startDate)
+                        MedicationTherapyDatePicker(
+                            title: "Inizio",
+                            selection: $startDate
+                        )
 
                         Divider().overlay(FCTheme.border.opacity(0.45))
 
-                        MedicationTextField(title: "Fine", placeholder: "Continuativa", symbol: "calendar.badge.minus", text: $endDate)
+                        MedicationTherapyEndDatePicker(
+                            hasEndDate: $hasEndDate,
+                            endDate: $endDate
+                        )
                     }
 
                     MedicationFormSection(title: "Medico e note") {
@@ -591,8 +611,8 @@ private struct AddMedicationSheet: View {
                             dosage: dosage,
                             frequency: resolvedFrequency,
                             timeTexts: normalizedDoseTimes,
-                            startDate: startDate,
-                            endDate: endDate,
+                            startDate: MedicationDateCodec.text(from: startDate),
+                            endDate: hasEndDate ? MedicationDateCodec.text(from: endDate) : "Continuativa",
                             prescribingDoctorID: doctorID,
                             notes: notes
                         )
@@ -636,8 +656,9 @@ private struct EditMedicationSheet: View {
     @State private var dosage: String
     @State private var frequency: String
     @State private var timeText: String
-    @State private var startDate: String
-    @State private var endDate: String
+    @State private var startDate: Date
+    @State private var hasEndDate: Bool
+    @State private var endDate: Date
     @State private var notes: String
     @State private var doctorID: UUID
 
@@ -647,8 +668,9 @@ private struct EditMedicationSheet: View {
         _dosage = State(initialValue: medication.dosage)
         _frequency = State(initialValue: medication.frequency)
         _timeText = State(initialValue: medication.timeText)
-        _startDate = State(initialValue: medication.startDate)
-        _endDate = State(initialValue: medication.endDate)
+        _startDate = State(initialValue: MedicationDateCodec.date(from: medication.startDate))
+        _hasEndDate = State(initialValue: !MedicationDateCodec.isOpenEnded(medication.endDate))
+        _endDate = State(initialValue: MedicationDateCodec.date(from: medication.endDate, fallbackMonthsFromNow: 1))
         _notes = State(initialValue: medication.notes)
         _doctorID = State(initialValue: medication.prescribingDoctorID)
     }
@@ -668,9 +690,15 @@ private struct EditMedicationSheet: View {
                         Divider().overlay(FCTheme.border.opacity(0.45))
                         MedicationTimePickerRow(index: 0, timeText: $timeText, canDelete: false) {}
                         Divider().overlay(FCTheme.border.opacity(0.45))
-                        MedicationTextField(title: "Inizio", placeholder: "Oggi", symbol: "calendar.badge.plus", text: $startDate)
+                        MedicationTherapyDatePicker(
+                            title: "Inizio",
+                            selection: $startDate
+                        )
                         Divider().overlay(FCTheme.border.opacity(0.45))
-                        MedicationTextField(title: "Fine", placeholder: "Continuativa", symbol: "calendar.badge.minus", text: $endDate)
+                        MedicationTherapyEndDatePicker(
+                            hasEndDate: $hasEndDate,
+                            endDate: $endDate
+                        )
                     }
 
                     MedicationFormSection(title: "Medico e note") {
@@ -721,8 +749,8 @@ private struct EditMedicationSheet: View {
                             dosage: dosage,
                             frequency: frequency,
                             timeText: timeText,
-                            startDate: startDate,
-                            endDate: endDate,
+                            startDate: MedicationDateCodec.text(from: startDate),
+                            endDate: hasEndDate ? MedicationDateCodec.text(from: endDate) : "Continuativa",
                             prescribingDoctorID: doctorID,
                             notes: notes
                         )
@@ -810,13 +838,7 @@ private enum MedicationTimeCodec {
         let parts = text.split(separator: ":").compactMap { Int($0) }
         let hour = parts.indices.contains(0) ? parts[0] : 8
         let minute = parts.indices.contains(1) ? parts[1] : 0
-        var components = DateComponents()
-        components.year = 2026
-        components.month = 5
-        components.day = 14
-        components.hour = min(max(hour, 0), 23)
-        components.minute = min(max(minute, 0), 59)
-        return Calendar(identifier: .gregorian).date(from: components) ?? Date()
+        return FiloDateText.date(Date(), settingHour: min(max(hour, 0), 23), minute: min(max(minute, 0), 59))
     }
 
     static func text(from date: Date) -> String {
@@ -824,6 +846,101 @@ private enum MedicationTimeCodec {
         formatter.locale = Locale(identifier: "it_IT")
         formatter.dateFormat = "HH:mm"
         return formatter.string(from: date)
+    }
+}
+
+private struct MedicationTherapyDatePicker: View {
+    let title: String
+    @Binding var selection: Date
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                Label(title, systemImage: "calendar")
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(FCTheme.text)
+                Spacer()
+                Text(MedicationDateCodec.text(from: selection))
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(FCTheme.teal)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(FCTheme.tealSoft))
+            }
+
+            DatePicker(
+                title,
+                selection: $selection,
+                displayedComponents: .date
+            )
+            .datePickerStyle(.graphical)
+            .labelsHidden()
+            .environment(\.locale, Locale(identifier: "it_IT"))
+            .tint(FCTheme.teal)
+        }
+    }
+}
+
+private struct MedicationTherapyEndDatePicker: View {
+    @Binding var hasEndDate: Bool
+    @Binding var endDate: Date
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                Label("Fine", systemImage: "calendar.badge.minus")
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(FCTheme.text)
+                Spacer()
+                Text(hasEndDate ? MedicationDateCodec.text(from: endDate) : "Continuativa")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(FCTheme.teal)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(FCTheme.tealSoft))
+            }
+
+            Picker("Fine terapia", selection: $hasEndDate) {
+                Text("Continuativa").tag(false)
+                Text("Data fine").tag(true)
+            }
+            .pickerStyle(.segmented)
+            .tint(FCTheme.teal)
+
+            if hasEndDate {
+                DatePicker(
+                    "Fine",
+                    selection: $endDate,
+                    displayedComponents: .date
+                )
+                .datePickerStyle(.graphical)
+                .labelsHidden()
+                .environment(\.locale, Locale(identifier: "it_IT"))
+                .tint(FCTheme.teal)
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        .animation(.spring(response: 0.24, dampingFraction: 0.88), value: hasEndDate)
+    }
+}
+
+private enum MedicationDateCodec {
+    static func date(from text: String, fallbackMonthsFromNow: Int = 0) -> Date {
+        if isOpenEnded(text) {
+            return Calendar.current.date(byAdding: .month, value: fallbackMonthsFromNow, to: Date()) ?? Date()
+        }
+        return FiloDateText.date(from: text)
+    }
+
+    static func text(from date: Date) -> String {
+        FiloDateText.absoluteDateString(from: date)
+    }
+
+    static func isOpenEnded(_ text: String) -> Bool {
+        let normalized = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalized.isEmpty else { return true }
+        let folded = normalized.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+        return folded.contains("continuativa") || folded.contains("confermare")
     }
 }
 
@@ -876,6 +993,9 @@ private struct MedicationTextField: View {
 private struct MedicationCard: View {
     @EnvironmentObject private var store: FiloCuraStore
     let medication: Medication
+    @State private var showEdit = false
+    @State private var showDeleteConfirm = false
+    @State private var pendingEarlyDoseMedication: Medication?
 
     private var tint: Color {
         switch medication.todayStatus {
@@ -900,19 +1020,26 @@ private struct MedicationCard: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .top, spacing: 10) {
                         Text(medication.name)
-                            .font(.system(size: 22, weight: .bold, design: .rounded))
+                            .font(.system(size: 21, weight: .bold, design: .rounded))
                             .foregroundStyle(FCTheme.text)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.86)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.76)
+                            .layoutPriority(1)
+                        Spacer(minLength: 0)
+                        medicationActionsMenu
+                            .fixedSize()
+                    }
+                    HStack(alignment: .center, spacing: 10) {
+                        Text("\(medication.dosage) · ore \(medication.timeText)")
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundStyle(FCTheme.tealDark)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.78)
                             .layoutPriority(1)
                         Spacer(minLength: 0)
                         medicationStatusButton
+                            .fixedSize(horizontal: true, vertical: false)
                     }
-                    Text("\(medication.dosage) · ore \(medication.timeText)")
-                        .font(.system(size: 16, weight: .bold))
-                        .foregroundStyle(FCTheme.tealDark)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.84)
                     DetailLine(symbol: "repeat", text: medication.frequency)
                     DetailLine(symbol: "person.text.rectangle", text: "Prescritta da \(store.doctorName(for: medication.prescribingDoctorID))")
                     DetailLine(symbol: "calendar", text: "\(medication.startDate) - \(medication.endDate)")
@@ -936,13 +1063,28 @@ private struct MedicationCard: View {
         }
         .padding(16)
         .fcCard()
+        .sheet(isPresented: $showEdit) {
+            EditMedicationSheet(medication: medication)
+                .environmentObject(store)
+        }
+        .confirmationDialog("Eliminare \(medication.name)?", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
+            Button("Elimina terapia", role: .destructive) {
+                store.deleteMedication(medication)
+            }
+            Button("Annulla", role: .cancel) {}
+        } message: {
+            Text("Questa terapia verra rimossa dai farmaci e dalle notifiche.")
+        }
+        .medicationEarlyDoseConfirmation(pendingMedication: $pendingEarlyDoseMedication) { medication in
+            store.setMedicationStatus(medicationID: medication.id, status: .taken)
+        }
     }
 
     private var medicationStatusButton: some View {
         let isTaken = medication.todayStatus == .taken
 
         return Button {
-            store.toggleMedication(medication)
+            requestToggleMedication()
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: isTaken ? "checkmark.circle.fill" : "circle")
@@ -950,6 +1092,7 @@ private struct MedicationCard: View {
                 Text(medication.todayStatus.rawValue)
                     .font(.system(size: 13, weight: .bold))
                     .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
             }
             .foregroundStyle(tint)
             .padding(.horizontal, 10)
@@ -958,7 +1101,40 @@ private struct MedicationCard: View {
             .overlay(Capsule().stroke(tint.opacity(0.26), lineWidth: 1))
         }
         .buttonStyle(.plain)
+        .fixedSize(horizontal: true, vertical: false)
         .accessibilityLabel(isTaken ? "Dose data a Maria, tocca per annullare" : "Segna dose presa")
+    }
+
+    private func requestToggleMedication() {
+        if let _ = store.earlyDoseWarning(for: medication) {
+            pendingEarlyDoseMedication = medication
+            return
+        }
+
+        store.toggleMedication(medication)
+    }
+
+    private var medicationActionsMenu: some View {
+        Menu {
+            Button {
+                showEdit = true
+            } label: {
+                Label("Modifica terapia", systemImage: "pencil")
+            }
+
+            Button(role: .destructive) {
+                showDeleteConfirm = true
+            } label: {
+                Label("Elimina terapia", systemImage: "trash")
+            }
+        } label: {
+            Image(systemName: "ellipsis.circle")
+                .font(.system(size: 22, weight: .bold))
+                .foregroundStyle(FCTheme.mutedText)
+                .frame(width: 36, height: 36)
+                .background(Circle().fill(FCTheme.surface))
+        }
+        .accessibilityLabel("Azioni terapia")
     }
 }
 

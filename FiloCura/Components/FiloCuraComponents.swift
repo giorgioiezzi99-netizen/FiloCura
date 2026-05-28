@@ -102,6 +102,58 @@ struct HeaderIconButton: View {
     }
 }
 
+extension View {
+    func medicationEarlyDoseConfirmation(
+        pendingMedication: Binding<Medication?>,
+        confirm: @escaping (Medication) -> Void
+    ) -> some View {
+        modifier(
+            MedicationEarlyDoseConfirmationModifier(
+                pendingMedication: pendingMedication,
+                confirm: confirm
+            )
+        )
+    }
+}
+
+private struct MedicationEarlyDoseConfirmationModifier: ViewModifier {
+    @EnvironmentObject private var store: FiloCuraStore
+    @Binding var pendingMedication: Medication?
+    let confirm: (Medication) -> Void
+
+    private var isPresented: Binding<Bool> {
+        Binding(
+            get: { pendingMedication != nil },
+            set: { isPresented in
+                if !isPresented {
+                    pendingMedication = nil
+                }
+            }
+        )
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .alert("Confermi presa anticipata?", isPresented: isPresented) {
+                Button("Annulla", role: .cancel) {
+                    pendingMedication = nil
+                }
+                Button("Conferma presa") {
+                    guard let medication = pendingMedication else { return }
+                    pendingMedication = nil
+                    confirm(medication)
+                }
+            } message: {
+                if let medication = pendingMedication,
+                   let warning = store.earlyDoseWarning(for: medication) {
+                    Text(warning.message)
+                } else {
+                    Text("La dose e programmata piu tardi. Confermi che e gia stata data?")
+                }
+            }
+    }
+}
+
 struct FiloSegmentedControl<Option: Identifiable & Equatable>: View {
     let options: [Option]
     @Binding var selection: Option
@@ -594,39 +646,37 @@ struct FlowWrap: Layout {
 struct FiloTabBar: View {
     @Binding var selectedTab: AppTab
 
-    var body: some View {
-        ScrollViewReader { proxy in
-            VStack(spacing: 0) {
-                Divider()
-                    .overlay(FCTheme.border.opacity(0.65))
+    private let visibleTabs: [AppTab] = [.today, .agenda, .folder, .medications, .more]
 
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .center, spacing: 8) {
-                        ForEach(AppTab.allCases) { tab in
-                            tabButton(tab, scrollProxy: proxy)
-                        }
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
-                    .padding(.bottom, 10)
-                }
-                .onChange(of: selectedTab) { _, newValue in
-                    withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
-                        proxy.scrollTo(newValue.id, anchor: .center)
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .background(FCTheme.surface.ignoresSafeArea(edges: .bottom))
-            .shadow(color: Color.black.opacity(0.08), radius: 18, x: 0, y: -5)
-        }
+    private var activeVisibleTab: AppTab {
+        visibleTabs.contains(selectedTab) ? selectedTab : .more
     }
 
-    private func tabButton(_ tab: AppTab, scrollProxy: ScrollViewProxy) -> some View {
-        Button {
+    var body: some View {
+        VStack(spacing: 0) {
+            Divider()
+                .overlay(FCTheme.border.opacity(0.65))
+
+            HStack(alignment: .center, spacing: 6) {
+                ForEach(visibleTabs) { tab in
+                    tabButton(tab)
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.top, 8)
+            .padding(.bottom, 10)
+        }
+        .frame(maxWidth: .infinity)
+        .background(FCTheme.surface.ignoresSafeArea(edges: .bottom))
+        .shadow(color: Color.black.opacity(0.08), radius: 18, x: 0, y: -5)
+    }
+
+    private func tabButton(_ tab: AppTab) -> some View {
+        let isSelected = activeVisibleTab == tab
+
+        return Button {
             withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
                 selectedTab = tab
-                scrollProxy.scrollTo(tab.id, anchor: .center)
             }
         } label: {
             VStack(spacing: 4) {
@@ -638,11 +688,12 @@ struct FiloTabBar: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.72)
             }
-            .foregroundStyle(selectedTab == tab ? FCTheme.teal : FCTheme.mutedText)
-            .frame(width: 64, height: 46)
+            .foregroundStyle(isSelected ? FCTheme.teal : FCTheme.mutedText)
+            .frame(maxWidth: .infinity)
+            .frame(height: 46)
             .background(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(selectedTab == tab ? FCTheme.tealSoft : Color.clear)
+                    .fill(isSelected ? FCTheme.tealSoft : Color.clear)
             )
         }
         .buttonStyle(.plain)

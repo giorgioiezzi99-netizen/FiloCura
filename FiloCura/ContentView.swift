@@ -5,6 +5,7 @@
 //  Created by Giorgio Iezzi on 2026-05-13.
 //
 
+import Combine
 import SwiftUI
 
 struct ContentView: View {
@@ -18,14 +19,34 @@ struct ContentView: View {
     @AppStorage(FiloFirstRunKeys.focusAreas) private var savedFocusAreas = ""
     @AppStorage(FiloFirstRunKeys.homeGuideDismissed) private var homeGuideDismissed = false
     @StateObject private var store: FiloCuraStore
+    @State private var didDismissOnboardingPreview = false
+    private let bypassOnboardingForUITests: Bool
+    private let previewOnboardingForLaunch: Bool
 
     init() {
-        _store = StateObject(wrappedValue: FiloCuraStore(seed: Self.initialSeed()))
+        let arguments = ProcessInfo.processInfo.arguments
+        let bypassOnboardingForUITests = arguments.contains("-uiTestingSkipOnboarding")
+        let previewOnboardingForLaunch = arguments.contains("-debugShowOnboarding")
+        let didFinishOnboarding = bypassOnboardingForUITests || UserDefaults.standard.bool(forKey: FiloFirstRunKeys.didCompleteOnboarding)
+        self.bypassOnboardingForUITests = bypassOnboardingForUITests
+        self.previewOnboardingForLaunch = previewOnboardingForLaunch
+        _store = StateObject(
+            wrappedValue: FiloCuraStore(
+                seed: bypassOnboardingForUITests ? .sample : Self.initialSeed(),
+                shouldLoadPersisted: didFinishOnboarding && !bypassOnboardingForUITests,
+                autosaves: didFinishOnboarding && !bypassOnboardingForUITests
+            )
+        )
     }
 
     var body: some View {
         Group {
-            if didCompleteOnboarding {
+            if previewOnboardingForLaunch && !didDismissOnboardingPreview {
+                FirstRunOnboardingView { _ in
+                    didDismissOnboardingPreview = true
+                }
+                .environmentObject(store)
+            } else if bypassOnboardingForUITests || didCompleteOnboarding {
                 FiloCuraRootView()
                     .environmentObject(store)
             } else {
@@ -55,6 +76,7 @@ struct ContentView: View {
 
         homeGuideDismissed = false
         didCompleteOnboarding = true
+        store.enablePersistence()
     }
 
     private static func initialSeed() -> FiloCuraSeed {
@@ -89,8 +111,44 @@ enum FiloFirstRunKeys {
     static let homeGuideDismissed = "filocura.homeGuideDismissed"
 }
 
+private enum FiloCuraDeepLink {
+    static func tab(for url: URL) -> AppTab? {
+        guard url.scheme?.lowercased() == "filocura" else { return nil }
+
+        let routeParts = ([url.host] + url.pathComponents.filter { $0 != "/" }.map(Optional.some))
+            .compactMap { $0?.lowercased() }
+            .filter { !$0.isEmpty && $0 != "app" }
+
+        for route in routeParts {
+            switch route {
+            case "oggi", "today", "giornata":
+                return .today
+            case "agenda", "visita", "visite":
+                return .agenda
+            case "farmaci", "farmaco", "medicazioni":
+                return .medications
+            case "famiglia", "membri":
+                return .members
+            case "compiti", "task", "tasks":
+                return .tasks
+            case "spese", "spesa":
+                return .expenses
+            case "diario", "bacheca", "note":
+                return .diary
+            case "fascicolo", "documenti":
+                return .folder
+            default:
+                continue
+            }
+        }
+
+        return nil
+    }
+}
+
 struct FiloCuraRootView: View {
     @EnvironmentObject private var store: FiloCuraStore
+    @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab: AppTab
     @State private var showAddHub = false
     @State private var quickAction: QuickAction?
@@ -125,6 +183,10 @@ struct FiloCuraRootView: View {
                     DiarioView()
                 case .members:
                     MembriView()
+                case .more:
+                    MoreSectionsView { tab in
+                        selectedTab = tab
+                    }
                 }
             }
         }
@@ -151,7 +213,134 @@ struct FiloCuraRootView: View {
             }
                 .environmentObject(store)
         }
+        .onAppear {
+            store.refreshForCurrentDay()
+            store.applyPendingWidgetActions()
+            store.syncWidgetSnapshot()
+            FiloLocalNotificationScheduler.shared.syncNow(store: store)
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            guard newPhase == .active else { return }
+            store.refreshForCurrentDay()
+            store.applyPendingWidgetActions()
+            store.syncWidgetSnapshot()
+            FiloLocalNotificationScheduler.shared.syncSoon(store: store)
+        }
+        .onReceive(store.objectWillChange) { _ in
+            FiloLocalNotificationScheduler.shared.syncSoon(store: store)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .filoMedicationStatusChanged).receive(on: DispatchQueue.main)) { notification in
+            guard let medicationID = notification.userInfo?[FiloNotificationPayload.itemID] as? UUID,
+                  let statusText = notification.userInfo?[FiloNotificationPayload.status] as? String,
+                  let status = MedicationDoseStatus(rawValue: statusText) else { return }
+            store.setMedicationStatus(medicationID: medicationID, status: status)
+            FiloLocalNotificationScheduler.shared.syncSoon(store: store)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .filoTaskCompleted).receive(on: DispatchQueue.main)) { notification in
+            guard let taskID = notification.userInfo?[FiloNotificationPayload.itemID] as? UUID else { return }
+            store.markTaskDone(taskID: taskID)
+            FiloLocalNotificationScheduler.shared.syncSoon(store: store)
+        }
+        .onOpenURL { url in
+            openDeepLink(url)
+        }
     }
+
+    private func openDeepLink(_ url: URL) {
+        guard let tab = FiloCuraDeepLink.tab(for: url) else { return }
+
+        if tab == .agenda {
+            agendaFocusDate = AgendaCalendar.referenceDate
+        }
+
+        withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+            selectedTab = tab
+        }
+    }
+}
+
+private struct MoreSectionsView: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    let navigate: (AppTab) -> Void
+
+    private var items: [MoreSectionItem] {
+        [
+            MoreSectionItem(
+                tab: .expenses,
+                title: "Spese",
+                subtitle: "Costi, rimborsi e ricevute",
+                symbol: AppTab.expenses.symbol,
+                tint: FCTheme.green
+            ),
+            MoreSectionItem(
+                tab: .tasks,
+                title: "Compiti",
+                subtitle: "Cose da fare e responsabilita",
+                symbol: AppTab.tasks.symbol,
+                tint: FCTheme.amber
+            ),
+            MoreSectionItem(
+                tab: .diary,
+                title: "Bacheca",
+                subtitle: "Aggiornamenti, note e foto",
+                symbol: AppTab.diary.symbol,
+                tint: FCTheme.coral
+            ),
+            MoreSectionItem(
+                tab: .members,
+                title: "Membri",
+                subtitle: "Famiglia e cerchia di cura",
+                symbol: AppTab.members.symbol,
+                tint: FCTheme.blue
+            )
+        ]
+    }
+
+    var body: some View {
+        FiloScreen(title: "Altro", subtitle: "Spese, compiti, bacheca e famiglia") {
+            VStack(spacing: 12) {
+                ForEach(items) { item in
+                    Button {
+                        navigate(item.tab)
+                    } label: {
+                        HStack(spacing: 14) {
+                            FCIconBubble(symbol: item.symbol, tint: item.tint, softTint: item.tint.opacity(0.14), size: 54)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(item.title)
+                                    .font(.system(size: 21, weight: .bold, design: .rounded))
+                                    .foregroundStyle(FCTheme.text)
+                                Text(item.subtitle)
+                                    .font(.system(size: 14, weight: .medium))
+                                    .foregroundStyle(FCTheme.mutedText)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.82)
+                            }
+                            .layoutPriority(1)
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 17, weight: .bold))
+                                .foregroundStyle(FCTheme.mutedText)
+                        }
+                        .padding(16)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(item.title)
+                    .fcCard(radius: 20)
+                }
+            }
+        }
+    }
+}
+
+private struct MoreSectionItem: Identifiable {
+    let tab: AppTab
+    let title: String
+    let subtitle: String
+    let symbol: String
+    let tint: Color
+
+    var id: String { tab.id }
 }
 
 private struct AddActionHubSheet: View {

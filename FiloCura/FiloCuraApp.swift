@@ -9,6 +9,8 @@ import SwiftUI
 
 @main
 struct FiloCuraApp: App {
+    @UIApplicationDelegateAdaptor(FiloNotificationAppDelegate.self) private var notificationDelegate
+
     var body: some Scene {
         WindowGroup {
             ContentView()

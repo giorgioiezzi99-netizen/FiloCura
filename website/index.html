@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FiloCura - La cura di famiglia, finalmente coordinata</title>
-  <meta name="description" content="FiloCura aiuta la famiglia a coordinare agenda, farmaci, compiti, spese, documenti e diario di cura in un unico posto." />
+  <meta name="description" content="FiloCura aiuta la famiglia a coordinare agenda, farmaci, compiti, spese, documenti, diario e spazi di cura condivisi in un unico posto." />
   <link rel="icon" href="assets/filocura-app-icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="assets/filocura-app-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1054,6 +1054,177 @@
       background: #77ded2;
     }
 
+    .spaces-onboarding {
+      background:
+        radial-gradient(circle at 12% 20%, rgba(255, 107, 107, 0.13), transparent 28%),
+        linear-gradient(180deg, #ffffff 0%, #eff9f6 100%);
+      overflow: hidden;
+    }
+
+    .spaces-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 32px;
+      align-items: end;
+    }
+
+    .space-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+      max-width: 420px;
+    }
+
+    .space-chip {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      border-radius: 999px;
+      color: var(--teal-deep);
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(13, 27, 42, 0.09);
+      box-shadow: 0 12px 28px rgba(13, 27, 42, 0.06);
+      font-size: 0.82rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .space-chip::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 0 5px rgba(20, 184, 166, 0.12);
+    }
+
+    .space-chip:nth-child(2)::before {
+      background: var(--coral);
+      box-shadow: 0 0 0 5px rgba(255, 107, 107, 0.12);
+    }
+
+    .space-chip:nth-child(3)::before {
+      background: var(--amber);
+      box-shadow: 0 0 0 5px rgba(233, 149, 47, 0.14);
+    }
+
+    .space-layout {
+      display: grid;
+      grid-template-columns: minmax(310px, 0.82fr) minmax(0, 1.18fr);
+      gap: 44px;
+      align-items: center;
+      margin-top: 46px;
+    }
+
+    .space-points {
+      display: grid;
+      gap: 14px;
+    }
+
+    .space-point {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 16px;
+      padding: 20px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(13, 27, 42, 0.09);
+      box-shadow: 0 16px 38px rgba(13, 27, 42, 0.07);
+    }
+
+    .space-point-icon {
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--teal-deep);
+      background: rgba(20, 184, 166, 0.12);
+    }
+
+    .space-point:nth-child(2) .space-point-icon {
+      color: #a84c3f;
+      background: rgba(255, 107, 107, 0.13);
+    }
+
+    .space-point:nth-child(3) .space-point-icon {
+      color: #7b5d15;
+      background: rgba(233, 149, 47, 0.15);
+    }
+
+    .space-point-icon svg {
+      width: 25px;
+      height: 25px;
+    }
+
+    .space-point strong {
+      display: block;
+      color: var(--navy);
+      font-size: 1.08rem;
+      line-height: 1.2;
+      font-weight: 900;
+    }
+
+    .space-point span {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-weight: 700;
+    }
+
+    .space-gallery {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      align-items: end;
+      padding: 4px 0 20px;
+    }
+
+    .space-shot {
+      margin: 0;
+      padding: 8px;
+      border-radius: 32px;
+      background: linear-gradient(145deg, #f6fbff 0%, #263242 8%, #101826 55%, #050b12 100%);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow:
+        0 24px 54px rgba(13, 27, 42, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      transition: transform 240ms ease, box-shadow 240ms ease;
+    }
+
+    .space-shot:nth-child(even) {
+      margin-top: 38px;
+    }
+
+    .space-shot:hover {
+      transform: translateY(-6px);
+      box-shadow:
+        0 30px 64px rgba(13, 27, 42, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .space-shot img {
+      width: 100%;
+      aspect-ratio: 853 / 1844;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 24px;
+      background: #fffefa;
+    }
+
+    .space-shot figcaption {
+      padding: 11px 4px 2px;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.82rem;
+      line-height: 1.25;
+      font-weight: 900;
+      text-align: center;
+    }
+
     .steps {
       background: linear-gradient(180deg, #eaf7f4 0%, #f7fafc 100%);
     }
@@ -1703,6 +1874,15 @@
         grid-template-columns: 1fr;
       }
 
+      .spaces-header,
+      .space-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .space-chip-row {
+        justify-content: flex-start;
+      }
+
       .screen-feature {
         order: -1;
       }
@@ -1799,6 +1979,40 @@
       .steps-grid,
       .screen-list {
         grid-template-columns: 1fr;
+      }
+
+      .space-layout {
+        gap: 32px;
+      }
+
+      .space-point {
+        grid-template-columns: 48px 1fr;
+        padding: 18px;
+        border-radius: 24px;
+      }
+
+      .space-point-icon {
+        width: 48px;
+        height: 48px;
+      }
+
+      .space-gallery {
+        display: flex;
+        gap: 14px;
+        margin-inline: -17px;
+        padding: 4px 17px 16px;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .space-shot {
+        min-width: 188px;
+        scroll-snap-align: start;
+      }
+
+      .space-shot:nth-child(even) {
+        margin-top: 0;
       }
 
       .screen-grid {
@@ -1900,6 +2114,15 @@
         padding: 22px;
       }
 
+      .space-shot {
+        min-width: 168px;
+        border-radius: 28px;
+      }
+
+      .space-shot img {
+        border-radius: 21px;
+      }
+
       .section h2 {
         font-size: 2.25rem;
       }
@@ -1916,6 +2139,7 @@
         <div class="nav-links" aria-label="Sezioni">
           <a href="#problema">Perche</a>
           <a href="#funzioni">Funzioni</a>
+          <a href="#spazi">Spazi</a>
           <a href="#app-screens">Come funziona</a>
           <a href="#storie">Storie</a>
           <a href="#prezzi">Prezzi</a>
@@ -1935,10 +2159,11 @@
     <div class="mobile-menu" id="mobileMenu">
       <a href="#problema">Perche <span>01</span></a>
       <a href="#funzioni">Funzioni <span>02</span></a>
-      <a href="#app-screens">Come funziona <span>03</span></a>
-      <a href="#storie">Storie <span>04</span></a>
-      <a href="#prezzi">Prezzi <span>05</span></a>
-      <a href="#faq">FAQ <span>06</span></a>
+      <a href="#spazi">Spazi <span>03</span></a>
+      <a href="#app-screens">Come funziona <span>04</span></a>
+      <a href="#storie">Storie <span>05</span></a>
+      <a href="#prezzi">Prezzi <span>06</span></a>
+      <a href="#faq">FAQ <span>07</span></a>
       <button type="button" data-open-modal>Prova FiloCura <span>+</span></button>
     </div>
 
@@ -2078,6 +2303,65 @@
         </div>
       </section>
 
+      <section class="section spaces-onboarding" id="spazi">
+        <div class="section-inner">
+          <div class="spaces-header">
+            <div class="rv">
+              <div class="section-label">Nuovo onboarding</div>
+              <h2>Ogni famiglia puo avere piu spazi, <em>senza mescolare le informazioni.</em></h2>
+              <p class="section-lede">Il nuovo flusso guida la famiglia a separare cura, casa e gruppi condivisi: ogni spazio resta privato, ordinato e aperto solo alle persone invitate.</p>
+            </div>
+            <div class="space-chip-row rv d2" aria-label="Vantaggi degli spazi">
+              <span class="space-chip">Accesso su invito</span>
+              <span class="space-chip">Ruoli chiari</span>
+              <span class="space-chip">Cambio rapido</span>
+            </div>
+          </div>
+
+          <div class="space-layout">
+            <div class="space-points">
+              <article class="space-point rv d1">
+                <div class="space-point-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+                </div>
+                <div><strong>Spazi separati per ogni gestione</strong><span>Maria, la casa o un altro gruppo familiare possono avere documenti, visite, compiti e promemoria dedicati.</span></div>
+              </article>
+              <article class="space-point rv d2">
+                <div class="space-point-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM19 8v6M22 11h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </div>
+                <div><strong>Inviti e permessi subito comprensibili</strong><span>Familiari, assistenti e referenti entrano nello spazio giusto con accessi adatti a cio che devono vedere o gestire.</span></div>
+              </article>
+              <article class="space-point rv d3">
+                <div class="space-point-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7H7v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M20 4v6h-6M4 20v-6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </div>
+                <div><strong>Passaggio fluido tra una cura e l'altra</strong><span>La persona che organizza puo cambiare spazio con un tocco e continuare a lavorare senza confondere dati e responsabilita.</span></div>
+              </article>
+            </div>
+
+            <div class="space-gallery rv d2" aria-label="Schermate del nuovo onboarding degli spazi">
+              <figure class="space-shot">
+                <img src="assets/space-onboarding/1-space.jpg" alt="Onboarding FiloCura con spazi separati per Maria, casa e famiglia" loading="lazy" />
+                <figcaption>Ogni cura ha il suo spazio</figcaption>
+              </figure>
+              <figure class="space-shot">
+                <img src="assets/space-onboarding/2-space.jpg" alt="Onboarding FiloCura per invitare familiari con ruoli e permessi" loading="lazy" />
+                <figcaption>Invita la famiglia</figcaption>
+              </figure>
+              <figure class="space-shot">
+                <img src="assets/space-onboarding/3-space.jpg" alt="Onboarding FiloCura per passare tra Maria, casa e altri spazi" loading="lazy" />
+                <figcaption>Cambia gestione al volo</figcaption>
+              </figure>
+              <figure class="space-shot">
+                <img src="assets/space-onboarding/4-space.jpg" alt="Onboarding FiloCura con riepilogo spazi, persone e accesso su invito" loading="lazy" />
+                <figcaption>Famiglia e spazi pronti</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="section app-showcase" id="app-screens">
         <div class="section-inner">
           <div class="rv">
@@ -2142,13 +2426,13 @@
           <div class="steps-grid">
             <article class="step rv d1">
               <div class="step-number">1</div>
-              <h3>Crea la persona assistita</h3>
-              <p>Inserisci nome, citta, riferimenti principali e bisogni ricorrenti.</p>
+              <h3>Crea uno spazio di cura</h3>
+              <p>Inserisci nome, riferimenti principali e bisogni ricorrenti senza mischiare le altre gestioni.</p>
             </article>
             <article class="step rv d2">
               <div class="step-number">2</div>
               <h3>Invita famiglia e assistenti</h3>
-              <p>Ognuno vede cio che serve e riceve promemoria sugli impegni assegnati.</p>
+              <p>Ognuno entra nello spazio giusto, vede cio che serve e riceve promemoria sugli impegni assegnati.</p>
             </article>
             <article class="step rv d3">
               <div class="step-number">3</div>
@@ -2315,6 +2599,7 @@
         </div>
         <div class="footer-links">
           <a href="#funzioni">Funzioni</a>
+          <a href="#spazi">Spazi</a>
           <a href="#prezzi">Prezzi</a>
           <a href="#faq">FAQ</a>
         </div>

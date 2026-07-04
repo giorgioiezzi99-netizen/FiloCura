@@ -18,7 +18,7 @@
 		</data>
 		<key>FiloCura.debug.dylib</key>
 		<data>
-		TxQs976X5A/i5/LAVi1+gm3bvoM=
+		Q3F5088jIU7kGBQxR8oSKmG6kYs=
 		</data>
 		<key>Info.plist</key>
 		<data>
@@ -57,11 +57,11 @@
 		</dict>
 		<key>PlugIns/FiloCuraNotificationContent.appex/FiloCuraNotificationContent</key>
 		<data>
-		8erQTw71Bh/B2GaqWbwn38g6C+Y=
+		t8q+zAeCERDeeOYiGkve0F8AZtk=
 		</data>
 		<key>PlugIns/FiloCuraNotificationContent.appex/FiloCuraNotificationContent.debug.dylib</key>
 		<data>
-		V4ZYLPANVeTsImY4giy9E7uw6lo=
+		+pt6Uxd5NCXe11pZ84cen0QRx6o=
 		</data>
 		<key>PlugIns/FiloCuraNotificationContent.appex/Info.plist</key>
 		<data>
@@ -69,23 +69,23 @@
 		</data>
 		<key>PlugIns/FiloCuraNotificationContent.appex/_CodeSignature/CodeResources</key>
 		<data>
-		9jSWDldWn030ySMYtpziS+/mZfg=
+		cEkmBylmVR8u/nWEj3cD6xYbdjY=
 		</data>
 		<key>PlugIns/FiloCuraNotificationContent.appex/__preview.dylib</key>
 		<data>
-		DJiI+l/ewegtwy7jdRlvC/ZHtXQ=
+		0mQSXvU41FEp4OnNlxUGnXJAPTY=
 		</data>
 		<key>PlugIns/FiloCuraNotificationContent.appex/embedded.mobileprovision</key>
 		<data>
-		p2wpNXuC3jOSIVVryyDQxMfcOE8=
+		2EloZS4znBhRxZmYcteT8exFvBk=
 		</data>
 		<key>PlugIns/FiloCuraWidgets.appex/FiloCuraWidgets</key>
 		<data>
-		gNLE48vwSkbmKxk6ineSvNzwvzE=
+		pt8AoKEg+VTfS/KAySNolDukv98=
 		</data>
 		<key>PlugIns/FiloCuraWidgets.appex/FiloCuraWidgets.debug.dylib</key>
 		<data>
-		jdXCVFwHxzYYFv/j1xBURNur3+g=
+		yxZJ2RpxiDWaVUwbTfPIUVETQyA=
 		</data>
 		<key>PlugIns/FiloCuraWidgets.appex/Info.plist</key>
 		<data>
@@ -101,23 +101,23 @@
 		</data>
 		<key>PlugIns/FiloCuraWidgets.appex/_CodeSignature/CodeResources</key>
 		<data>
-		BsI6IT/fNH6ZVnFHHcdRHu4rGkw=
+		FkYaHpqFegdCnFx3nWnzQCoUcP8=
 		</data>
 		<key>PlugIns/FiloCuraWidgets.appex/__preview.dylib</key>
 		<data>
-		ZIwMdxGyXzJm1MEYElq9Rjv+HAI=
+		WU3FoL/60/2f3h8G6Ru1u/lhHOo=
 		</data>
 		<key>PlugIns/FiloCuraWidgets.appex/embedded.mobileprovision</key>
 		<data>
-		T92R16mK7MZrFC3S6fyNDs98TJU=
+		jO0/TZwb89rOmWkm9IqSZb4Cd1U=
 		</data>
 		<key>__preview.dylib</key>
 		<data>
-		kj6ngOoa4/S5Ngez+yRlFXoToIg=
+		yi9hvTAiBKicNVZ5apG+VAS3J/Y=
 		</data>
 		<key>embedded.mobileprovision</key>
 		<data>
-		3U7Mv2lMhLfY0nmH7V6cvwgLvRs=
+		4Bn/BUdO5bArf3l36sXT86zypwA=
 		</data>
 	</dict>
 	<key>files2</key>
@@ -147,7 +147,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			lvHizKUWoSKxOeTz4f9VwmywoG6YBakFPmQYex7xah8=
+			H6ENu2z25llhSTf/MThixQj3k3QLIQvCSCfEkVjiT18=
 			</data>
 		</dict>
 		<key>PlugIns/FiloCuraNotificationContent.appex/Base.lproj/MainInterface.storyboardc/Info.plist</key>
@@ -181,14 +181,14 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			tTA0gSR7GHpRmg+18GJ/lRhxjuzf5qfHtuhEeZFICoY=
+			cNuusHivVi2zxIQ5eK8s5jPAFFJ/stO+zebYim6wXgs=
 			</data>
 		</dict>
 		<key>PlugIns/FiloCuraNotificationContent.appex/FiloCuraNotificationContent.debug.dylib</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			AROgva6nY/vLTy5MD15jRgun5elVUcSKEIWHEksvTOk=
+			CJasFoTm/lD/3r31NZdx/UAd/b+9FjyRa46/gtuiASU=
 			</data>
 		</dict>
 		<key>PlugIns/FiloCuraNotificationContent.appex/Info.plist</key>
@@ -202,35 +202,35 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			m5rBG51d/t19y9AKggbJlbvS2TGW4PMI8UCbBnV4/XA=
+			WxuqrhYZNerJlCnbCaLDwgRGNBtSHe2zJmN4ke2EoMM=
 			</data>
 		</dict>
 		<key>PlugIns/FiloCuraNotificationContent.appex/__preview.dylib</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			+T/0e4WFrQXDuuwDrY3LDXbaET34EkcQMU6xmwmeeeA=
+			P05N5sviJxBuwxXmA4BWGrwHQACuENyjGOXzizfcNdA=
 			</data>
 		</dict>
 		<key>PlugIns/FiloCuraNotificationContent.appex/embedded.mobileprovision</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			AS/Qcscvidt4sy+v7NqN9FM81Frlq6D3TRRdxWuptgQ=
+			RjK2YrPXobgvCbAAWOKonvLZxyY9dpWiGmXpoODyIhw=
 			</data>
 		</dict>
 		<key>PlugIns/FiloCuraWidgets.appex/FiloCuraWidgets</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			GnaFPqpcHg5iY41W16RadljXQzqZ0n5ZYNepFwx3Vtk=
+			jJaj4IIK/ce9G8u8S95XfKzPjGBe5NhP6sbWO4CgFt4=
 			</data>
 		</dict>
 		<key>PlugIns/FiloCuraWidgets.appex/FiloCuraWidgets.debug.dylib</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			T/nr983tWG+kFng2Olo3rdpVpWQ+vKxFH+qeyd5UdXM=
+			887C/fCfti82MG34a5SnyQAeKl/ZvFNsqhpIZN31fN8=
 			</data>
 		</dict>
 		<key>PlugIns/FiloCuraWidgets.appex/Info.plist</key>
@@ -258,35 +258,35 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			ZMmxz9zgOFbNf66NNd2ub74TvViyWnNhXKQZ6zJOxMc=
+			gxzVX2MO+xn7cRIEq8z2QLKBvTsUtGb2dGNNoSqxpj0=
 			</data>
 		</dict>
 		<key>PlugIns/FiloCuraWidgets.appex/__preview.dylib</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			qbP67+QZsPgNltLsl3ol9a2e0PChdurFsMLHA3GNG7s=
+			do7azLE6gZJM6iXgs/rMlhI7Vj8Bk7g3r6uBYU7ThSI=
 			</data>
 		</dict>
 		<key>PlugIns/FiloCuraWidgets.appex/embedded.mobileprovision</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			b+UWyPbqVPPNcnYF159r9Q7/y+H8iOh2KHJlKjZgQDw=
+			G7dL/QtHwvkocdDa2uUJ46U3Qtw9IIqHEroSRecd/d8=
 			</data>
 		</dict>
 		<key>__preview.dylib</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			yUW3INyuiS8Oz7+y0UGfOK8YRSH1O1QA5afUEL3AaNs=
+			yEkyHs1xnp2cZNRpX/rhg1XZH3EBK8dGMnm5i4jQB1Y=
 			</data>
 		</dict>
 		<key>embedded.mobileprovision</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			s63My7sFuEz62FKlPdhqpWV7PjvMMHVXJ0Fe6uStJeI=
+			tttfGcBZr6baVRA6viLU+KzfyFmdb5DwUP6BVMSFOZE=
 			</data>
 		</dict>
 	</dict>

@@ -367,7 +367,7 @@
         "key": "Modifica spesa",
         "location": {
           "startingColumn": 30,
-          "startingLine": 1254
+          "startingLine": 1261
         }
       },
       {
@@ -375,7 +375,7 @@
         "key": "Categoria",
         "location": {
           "startingColumn": 32,
-          "startingLine": 1203
+          "startingLine": 1210
         }
       },
       {
@@ -383,7 +383,7 @@
         "key": "Pagata da",
         "location": {
           "startingColumn": 32,
-          "startingLine": 1212
+          "startingLine": 1219
         }
       },
       {
@@ -391,7 +391,7 @@
         "key": "Note per la famiglia",
         "location": {
           "startingColumn": 35,
-          "startingLine": 1243
+          "startingLine": 1250
         }
       },
       {
@@ -399,7 +399,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 28,
-          "startingLine": 1258
+          "startingLine": 1265
         }
       },
       {
@@ -407,7 +407,7 @@
         "key": "Salva",
         "location": {
           "startingColumn": 28,
-          "startingLine": 1261
+          "startingLine": 1268
         }
       },
       {
@@ -415,7 +415,7 @@
         "key": "Rimuovi ricevuta",
         "location": {
           "startingColumn": 33,
-          "startingLine": 1488
+          "startingLine": 1495
         }
       }
     ]

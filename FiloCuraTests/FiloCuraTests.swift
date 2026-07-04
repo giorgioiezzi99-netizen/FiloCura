@@ -1479,6 +1479,101 @@ struct FiloCuraTests {
         #expect(careSchedule.contains { $0.subtitle.contains("Maria Rossi") })
     }
 
+    @Test func snoozeNotificationsSurviveSchedulerResync() async throws {
+        let pending = [
+            "filocura.medication.ABC.2026-7-4-8-0",
+            "filocura.medication.ABC.2026-7-4-8-0.followup15",
+            "filocura.medication.ABC.2026-7-4-8-0.snooze.1751600000",
+            "filocura.event.DEF.atTime",
+            "altra-app.notifica"
+        ]
+
+        let replaceable = FiloLocalNotificationScheduler.replaceableFiloIdentifiers(in: pending)
+
+        #expect(replaceable.contains("filocura.medication.ABC.2026-7-4-8-0"))
+        #expect(replaceable.contains("filocura.medication.ABC.2026-7-4-8-0.followup15"))
+        #expect(replaceable.contains("filocura.event.DEF.atTime"))
+        #expect(replaceable.allSatisfy { !$0.contains(".snooze.") })
+        #expect(replaceable.allSatisfy { $0.hasPrefix("filocura.") })
+    }
+
+    @Test func dailyRefreshResetsMedicationsInAllAreas() async throws {
+        let suiteName = "FiloCuraTests.dailyRefreshAllAreas.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let calendar = Calendar(identifier: .gregorian)
+        let firstDay = calendar.date(from: DateComponents(year: 2026, month: 5, day: 18, hour: 8, minute: 0))!
+        let secondDay = calendar.date(from: DateComponents(year: 2026, month: 5, day: 19, hour: 8, minute: 0))!
+
+        let store = FiloCuraStore()
+        #expect(store.medications.contains { $0.todayStatus == .taken })
+
+        // Passando all'area casa, i farmaci della cura primaria restano
+        // nel contenuto non selezionato: il refresh deve resettare anche quelli.
+        #expect(store.createHouseholdArea())
+        #expect(store.selectedAreaID != FiloCuraSeed.primaryCareAreaID)
+
+        store.refreshForCurrentDay(now: firstDay, defaults: defaults)
+        store.refreshForCurrentDay(now: secondDay, defaults: defaults)
+
+        let primaryContent = try #require(store.areaContentsByID[FiloCuraSeed.primaryCareAreaID])
+        #expect(primaryContent.medications.allSatisfy { $0.todayStatus == .pending })
+    }
+
+    @Test func dailyRefreshMigratesLegacyPerAreaKey() async throws {
+        let suiteName = "FiloCuraTests.dailyRefreshLegacy.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let store = FiloCuraStore()
+        #expect(store.medications.contains { $0.todayStatus == .taken })
+
+        let legacyKey = "filocura.lastMedicationStatusDay.\(store.selectedAreaID.uuidString)"
+        defaults.set("2026-5-18", forKey: legacyKey)
+
+        let calendar = Calendar(identifier: .gregorian)
+        let newDay = calendar.date(from: DateComponents(year: 2026, month: 5, day: 19, hour: 8, minute: 0))!
+        store.refreshForCurrentDay(now: newDay, defaults: defaults)
+
+        #expect(store.medications.allSatisfy { $0.todayStatus == .pending })
+        #expect(defaults.string(forKey: legacyKey) == nil)
+    }
+
+    @Test func unreadableStoreFileIsPreservedInsteadOfDiscarded() async throws {
+        let fileManager = FileManager.default
+        let storeURL = FiloCuraPersistence.fileURL
+        let directory = storeURL.deletingLastPathComponent()
+        try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+
+        // Mette al sicuro un eventuale store reale prima della prova.
+        let safetyURL = directory.appendingPathComponent("filocura-store.test-safety.json")
+        let hadExistingStore = fileManager.fileExists(atPath: storeURL.path)
+        if hadExistingStore {
+            try? fileManager.removeItem(at: safetyURL)
+            try fileManager.moveItem(at: storeURL, to: safetyURL)
+        }
+        defer {
+            try? fileManager.removeItem(at: storeURL)
+            for url in (try? fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+            where url.lastPathComponent.hasPrefix("filocura-store.corrotto-") {
+                try? fileManager.removeItem(at: url)
+            }
+            if hadExistingStore {
+                try? fileManager.moveItem(at: safetyURL, to: storeURL)
+            }
+        }
+
+        try Data("{ json non valido".utf8).write(to: storeURL)
+
+        #expect(FiloCuraPersistence.load() == nil)
+        #expect(fileManager.fileExists(atPath: storeURL.path) == false)
+
+        let preserved = (try? fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil))?
+            .filter { $0.lastPathComponent.hasPrefix("filocura-store.corrotto-") } ?? []
+        #expect(preserved.count == 1)
+    }
+
     @Test func directionsRejectLookalikeMapHosts() async throws {
         #expect(FiloDirections.isGoogleMapURL(URL(string: "https://maps.google.com/maps?q=ospedale")!))
         #expect(FiloDirections.isGoogleMapURL(URL(string: "https://maps.app.goo.gl/abc")!))

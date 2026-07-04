@@ -126,6 +126,16 @@
     "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraWidgetBridge.swiftdeps",
     "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraWidgetBridge~partial.swiftmodule"
   },
+  "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Models/SpaceProfile.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/SpaceProfile.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/SpaceProfile.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/SpaceProfile.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/SpaceProfile.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/SpaceProfile.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/SpaceProfile.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/SpaceProfile.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/SpaceProfile~partial.swiftmodule"
+  },
   "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Screens/AgendaView.swift" : {
     "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/AgendaView.swiftconstvalues",
     "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/AgendaView.d",

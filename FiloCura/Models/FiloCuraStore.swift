@@ -216,8 +216,20 @@ enum FiloCuraPersistence {
             let data = try Data(contentsOf: url)
             return try JSONDecoder().decode(FiloCuraStoreSnapshot.self, from: data)
         } catch {
+            // Un file illeggibile non va lasciato al suo posto: il primo
+            // autosave lo sovrascriverebbe perdendo i dati. Lo mettiamo da
+            // parte cosi resta recuperabile a mano.
+            preserveUnreadableStore(at: url)
             return nil
         }
+    }
+
+    private static func preserveUnreadableStore(at url: URL) {
+        let timestamp = Int(Date().timeIntervalSince1970)
+        let backupURL = url
+            .deletingLastPathComponent()
+            .appendingPathComponent("filocura-store.corrotto-\(timestamp).json")
+        try? FileManager.default.moveItem(at: url, to: backupURL)
     }
 
     static func save(_ snapshot: FiloCuraStoreSnapshot) {
@@ -377,15 +389,30 @@ final class FiloCuraStore: ObservableObject {
 
     func refreshForCurrentDay(now: Date = Date(), defaults: UserDefaults = .standard) {
         let todayKey = Self.dayKey(for: now)
-        let defaultsKey = "filocura.lastMedicationStatusDay.\(selectedAreaID.uuidString)"
-        let lastKey = defaults.string(forKey: defaultsKey)
-        defer { defaults.set(todayKey, forKey: defaultsKey) }
+        let defaultsKey = "filocura.lastMedicationStatusDay"
+        let legacyDefaultsKey = "filocura.lastMedicationStatusDay.\(selectedAreaID.uuidString)"
+        let lastKey = defaults.string(forKey: defaultsKey) ?? defaults.string(forKey: legacyDefaultsKey)
+        defer {
+            defaults.set(todayKey, forKey: defaultsKey)
+            defaults.removeObject(forKey: legacyDefaultsKey)
+        }
 
         guard let lastKey, lastKey != todayKey else { return }
 
+        // Il nuovo giorno riguarda tutte le aree, non solo quella selezionata:
+        // uno stato "presa" rimasto da ieri in un'altra area sopprimerebbe
+        // anche le notifiche farmaco di oggi per quell'area.
         for index in medications.indices {
             medications[index].todayStatus = .pending
         }
+        for areaID in areaContentsByID.keys {
+            guard var content = areaContentsByID[areaID] else { continue }
+            for index in content.medications.indices {
+                content.medications[index].todayStatus = .pending
+            }
+            areaContentsByID[areaID] = content
+        }
+        persistIfReady()
     }
 
     var currentArea: CareArea {

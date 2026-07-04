@@ -221,9 +221,7 @@ final class FiloLocalNotificationScheduler {
                     allowsTimeSensitive: settings.timeSensitiveSetting == .enabled,
                     allowsCritical: settings.criticalAlertSetting == .enabled
                 )
-                let filoIdentifiers = requests
-                    .map(\.identifier)
-                    .filter { $0.hasPrefix(Self.identifierPrefix) }
+                let filoIdentifiers = Self.replaceableFiloIdentifiers(in: requests.map(\.identifier))
                 self.center.removePendingNotificationRequests(withIdentifiers: filoIdentifiers)
 
                 for item in schedule {
@@ -237,6 +235,13 @@ final class FiloLocalNotificationScheduler {
                 }
             }
         }
+    }
+
+    /// Identificatori da rimuovere quando lo scheduler rigenera il piano.
+    /// Gli snooze ("Ricordamelo") sono richieste una tantum create dall'utente:
+    /// non fanno parte del piano rigenerabile e devono sopravvivere al resync.
+    static func replaceableFiloIdentifiers(in identifiers: [String]) -> [String] {
+        identifiers.filter { $0.hasPrefix(identifierPrefix) && !$0.contains(".snooze.") }
     }
 
     private func removeFiloNotifications() {
@@ -687,7 +692,10 @@ final class FiloLocalNotificationScheduler {
         [.alert, .badge, .sound]
     }
 
-    private static let medicationLookaheadDays = 14
+    // 5 giorni bastano (lo scheduler risincronizza a ogni apertura) e tengono
+    // il piano lontano dal limite iOS di 64 notifiche pendenti: con 14 giorni
+    // bastavano 3 terapie (2 notifiche/dose/giorno) per espellere eventi e task.
+    private static let medicationLookaheadDays = 5
     private static let minimumTriggerLeadTime: TimeInterval = 12
 }
 

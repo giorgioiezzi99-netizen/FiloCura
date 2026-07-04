@@ -52,18 +52,10 @@
       },
       {
         "comment": "",
-        "key": "%@, %lld",
-        "location": {
-          "startingColumn": 22,
-          "startingLine": 294
-        }
-      },
-      {
-        "comment": "",
         "key": "+%lld",
         "location": {
           "startingColumn": 22,
-          "startingLine": 425
+          "startingLine": 426
         }
       },
       {
@@ -71,7 +63,7 @@
         "key": "FiloCura aiuta a organizzare la cura familiare. Non sostituisce medici, emergenze o pareri sanitari.",
         "location": {
           "startingColumn": 18,
-          "startingLine": 511
+          "startingLine": 512
         }
       }
     ]

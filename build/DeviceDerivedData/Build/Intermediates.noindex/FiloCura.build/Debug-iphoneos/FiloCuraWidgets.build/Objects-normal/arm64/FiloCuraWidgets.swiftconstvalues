@@ -4,7 +4,7 @@
     "mangledTypeName": "15FiloCuraWidgets29MarkNextMedicationTakenIntentV",
     "kind": "struct",
     "file": "/Users/giorgioiezzi/Desktop/FiloCura/FiloCuraWidgets/FiloCuraWidgets.swift",
-    "line": 334,
+    "line": 332,
     "conformances": [
       "AppIntents.AppIntent",
       "AppIntents.PersistentlyIdentifiable",
@@ -67,7 +67,7 @@
         "isStatic": "true",
         "isComputed": "false",
         "file": "/Users/giorgioiezzi/Desktop/FiloCura/FiloCuraWidgets/FiloCuraWidgets.swift",
-        "line": 335,
+        "line": 333,
         "valueKind": "RawLiteral",
         "value": "Segna farmaco preso"
       },
@@ -78,7 +78,7 @@
         "isStatic": "true",
         "isComputed": "false",
         "file": "/Users/giorgioiezzi/Desktop/FiloCura/FiloCuraWidgets/FiloCuraWidgets.swift",
-        "line": 336,
+        "line": 334,
         "valueKind": "RawLiteral",
         "value": "Segna il prossimo farmaco come preso."
       },
@@ -89,7 +89,7 @@
         "isStatic": "true",
         "isComputed": "false",
         "file": "/Users/giorgioiezzi/Desktop/FiloCura/FiloCuraWidgets/FiloCuraWidgets.swift",
-        "line": 337,
+        "line": 335,
         "valueKind": "RawLiteral",
         "value": "true"
       }

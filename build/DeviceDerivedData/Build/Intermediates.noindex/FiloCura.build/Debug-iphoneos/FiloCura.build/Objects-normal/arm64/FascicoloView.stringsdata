@@ -23,7 +23,7 @@
         "key": "Fine",
         "location": {
           "startingColumn": 28,
-          "startingLine": 470
+          "startingLine": 483
         }
       },
       {
@@ -31,7 +31,7 @@
         "key": "Eliminare %@?",
         "location": {
           "startingColumn": 29,
-          "startingLine": 568
+          "startingLine": 581
         }
       },
       {
@@ -39,7 +39,7 @@
         "key": "Rimuovi dai preferiti",
         "location": {
           "startingColumn": 50,
-          "startingLine": 527
+          "startingLine": 540
         }
       },
       {
@@ -47,7 +47,7 @@
         "key": "Aggiungi ai preferiti",
         "location": {
           "startingColumn": 76,
-          "startingLine": 527
+          "startingLine": 540
         }
       },
       {
@@ -55,7 +55,7 @@
         "key": "Modifica scheda medico",
         "location": {
           "startingColumn": 23,
-          "startingLine": 540
+          "startingLine": 553
         }
       },
       {
@@ -63,7 +63,7 @@
         "key": "Elimina scheda",
         "location": {
           "startingColumn": 23,
-          "startingLine": 552
+          "startingLine": 565
         }
       },
       {
@@ -71,7 +71,7 @@
         "key": "Elimina scheda",
         "location": {
           "startingColumn": 20,
-          "startingLine": 569
+          "startingLine": 582
         }
       },
       {
@@ -79,7 +79,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 20,
-          "startingLine": 573
+          "startingLine": 586
         }
       },
       {
@@ -87,7 +87,7 @@
         "key": "Verranno rimossi anche visite e documenti collegati a questa scheda.",
         "location": {
           "startingColumn": 18,
-          "startingLine": 575
+          "startingLine": 588
         }
       },
       {
@@ -95,7 +95,7 @@
         "key": "Aggiungi medico",
         "location": {
           "startingColumn": 46,
-          "startingLine": 649
+          "startingLine": 662
         }
       },
       {
@@ -103,31 +103,55 @@
         "key": "Modifica medico",
         "location": {
           "startingColumn": 66,
-          "startingLine": 649
+          "startingLine": 662
         }
       },
       {
         "comment": "",
-        "key": "Aggiorna contatti, indirizzo e note del medico.",
+        "key": "Nuovo contatto",
         "location": {
-          "startingColumn": 30,
-          "startingLine": 611
+          "startingColumn": 80,
+          "startingLine": 621
         }
       },
       {
         "comment": "",
         "key": "Nuovo medico",
         "location": {
-          "startingColumn": 46,
-          "startingLine": 608
+          "startingColumn": 99,
+          "startingLine": 621
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica contatto",
+        "location": {
+          "startingColumn": 151,
+          "startingLine": 621
         }
       },
       {
         "comment": "",
         "key": "Modifica medico",
         "location": {
+          "startingColumn": 173,
+          "startingLine": 621
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiorna contatti, indirizzo e note.",
+        "location": {
           "startingColumn": 63,
-          "startingLine": 608
+          "startingLine": 624
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiorna contatti, indirizzo e note del medico.",
+        "location": {
+          "startingColumn": 104,
+          "startingLine": 624
         }
       },
       {
@@ -135,7 +159,7 @@
         "key": "Icona",
         "location": {
           "startingColumn": 30,
-          "startingLine": 624
+          "startingLine": 637
         }
       },
       {
@@ -143,7 +167,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 28,
-          "startingLine": 653
+          "startingLine": 666
         }
       },
       {
@@ -151,7 +175,7 @@
         "key": "Salva",
         "location": {
           "startingColumn": 28,
-          "startingLine": 656
+          "startingLine": 669
         }
       },
       {
@@ -159,7 +183,7 @@
         "key": "Aggiungi visita",
         "location": {
           "startingColumn": 45,
-          "startingLine": 786
+          "startingLine": 799
         }
       },
       {
@@ -167,7 +191,7 @@
         "key": "Modifica visita",
         "location": {
           "startingColumn": 65,
-          "startingLine": 786
+          "startingLine": 799
         }
       },
       {
@@ -175,7 +199,7 @@
         "key": "Nuova visita",
         "location": {
           "startingColumn": 45,
-          "startingLine": 733
+          "startingLine": 746
         }
       },
       {
@@ -183,7 +207,7 @@
         "key": "Modifica visita",
         "location": {
           "startingColumn": 62,
-          "startingLine": 733
+          "startingLine": 746
         }
       },
       {
@@ -191,7 +215,7 @@
         "key": "Salva una visita o un controllo nel fascicolo.",
         "location": {
           "startingColumn": 45,
-          "startingLine": 736
+          "startingLine": 749
         }
       },
       {
@@ -199,7 +223,7 @@
         "key": "Aggiorna medico, diagnosi, farmaci e allegati.",
         "location": {
           "startingColumn": 96,
-          "startingLine": 736
+          "startingLine": 749
         }
       },
       {
@@ -207,7 +231,7 @@
         "key": "Medico",
         "location": {
           "startingColumn": 35,
-          "startingLine": 743
+          "startingLine": 756
         }
       },
       {
@@ -215,7 +239,7 @@
         "key": "Medico",
         "location": {
           "startingColumn": 36,
-          "startingLine": 746
+          "startingLine": 759
         }
       },
       {
@@ -223,7 +247,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 28,
-          "startingLine": 790
+          "startingLine": 803
         }
       },
       {
@@ -231,7 +255,7 @@
         "key": "Salva",
         "location": {
           "startingColumn": 28,
-          "startingLine": 793
+          "startingLine": 806
         }
       },
       {
@@ -239,7 +263,7 @@
         "key": "Aggiungi documento",
         "location": {
           "startingColumn": 30,
-          "startingLine": 946
+          "startingLine": 964
         }
       },
       {
@@ -247,7 +271,7 @@
         "key": "Nuovo documento",
         "location": {
           "startingColumn": 30,
-          "startingLine": 863
+          "startingLine": 877
         }
       },
       {
@@ -255,7 +279,7 @@
         "key": "Carica un referto, una ricetta o una foto nel fascicolo.",
         "location": {
           "startingColumn": 30,
-          "startingLine": 866
+          "startingLine": 880
         }
       },
       {
@@ -263,7 +287,7 @@
         "key": "Collega a",
         "location": {
           "startingColumn": 35,
-          "startingLine": 873
+          "startingLine": 887
         }
       },
       {
@@ -271,7 +295,7 @@
         "key": "Medico",
         "location": {
           "startingColumn": 36,
-          "startingLine": 876
+          "startingLine": 890
         }
       },
       {
@@ -279,7 +303,7 @@
         "key": "Allega file",
         "location": {
           "startingColumn": 30,
-          "startingLine": 892
+          "startingLine": 906
         }
       },
       {
@@ -287,7 +311,7 @@
         "key": "Rimuovi",
         "location": {
           "startingColumn": 43,
-          "startingLine": 914
+          "startingLine": 932
         }
       },
       {
@@ -295,7 +319,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 28,
-          "startingLine": 950
+          "startingLine": 968
         }
       },
       {
@@ -303,7 +327,7 @@
         "key": "Salva",
         "location": {
           "startingColumn": 28,
-          "startingLine": 953
+          "startingLine": 971
         }
       },
       {
@@ -311,7 +335,7 @@
         "key": "FiloCura usa il link incollato quando presente. Se scrivi un indirizzo, apre la mappa scelta con la ricerca gia pronta.",
         "location": {
           "startingColumn": 22,
-          "startingLine": 1188
+          "startingLine": 1229
         }
       },
       {
@@ -319,7 +343,7 @@
         "key": "Indicazioni",
         "location": {
           "startingColumn": 26,
-          "startingLine": 1128
+          "startingLine": 1169
         }
       },
       {
@@ -327,7 +351,7 @@
         "key": "Incolla link Google Maps o scrivi la via esatta",
         "location": {
           "startingColumn": 27,
-          "startingLine": 1146
+          "startingLine": 1187
         }
       },
       {
@@ -335,7 +359,7 @@
         "key": "Indirizzo o link",
         "location": {
           "startingColumn": 26,
-          "startingLine": 1139
+          "startingLine": 1180
         }
       },
       {
@@ -343,7 +367,7 @@
         "key": "Apri con",
         "location": {
           "startingColumn": 22,
-          "startingLine": 1156
+          "startingLine": 1197
         }
       },
       {
@@ -351,7 +375,7 @@
         "key": "Apri indicazioni",
         "location": {
           "startingColumn": 23,
-          "startingLine": 1178
+          "startingLine": 1219
         }
       },
       {
@@ -359,7 +383,7 @@
         "key": "Incolla",
         "location": {
           "startingColumn": 19,
-          "startingLine": 1206
+          "startingLine": 1247
         }
       },
       {
@@ -367,7 +391,7 @@
         "key": "Aggiungi nota clinica",
         "location": {
           "startingColumn": 23,
-          "startingLine": 1385
+          "startingLine": 1426
         }
       },
       {
@@ -375,7 +399,7 @@
         "key": "Salva nota",
         "location": {
           "startingColumn": 23,
-          "startingLine": 1399
+          "startingLine": 1440
         }
       },
       {
@@ -383,7 +407,7 @@
         "key": "Aggiungi documento",
         "location": {
           "startingColumn": 22,
-          "startingLine": 1444
+          "startingLine": 1485
         }
       },
       {
@@ -391,7 +415,7 @@
         "key": "Collega referti, ricette o PDF a %@.",
         "location": {
           "startingColumn": 22,
-          "startingLine": 1447
+          "startingLine": 1488
         }
       },
       {
@@ -399,7 +423,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 35,
-          "startingLine": 1474
+          "startingLine": 1515
         }
       },
       {
@@ -407,7 +431,7 @@
         "key": "Salva documento",
         "location": {
           "startingColumn": 31,
-          "startingLine": 1501
+          "startingLine": 1542
         }
       },
       {
@@ -415,7 +439,7 @@
         "key": "Documenti collegati",
         "location": {
           "startingColumn": 26,
-          "startingLine": 1521
+          "startingLine": 1563
         }
       },
       {
@@ -423,7 +447,7 @@
         "key": "Eliminare %@?",
         "location": {
           "startingColumn": 29,
-          "startingLine": 1859
+          "startingLine": 1924
         }
       },
       {
@@ -431,7 +455,7 @@
         "key": "Documento",
         "location": {
           "startingColumn": 30,
-          "startingLine": 1839
+          "startingLine": 1904
         }
       },
       {
@@ -439,7 +463,7 @@
         "key": "Rimuovi dai preferiti",
         "location": {
           "startingColumn": 60,
-          "startingLine": 1798
+          "startingLine": 1863
         }
       },
       {
@@ -447,7 +471,7 @@
         "key": "Aggiungi ai preferiti",
         "location": {
           "startingColumn": 86,
-          "startingLine": 1798
+          "startingLine": 1863
         }
       },
       {
@@ -455,7 +479,7 @@
         "key": "Modifica",
         "location": {
           "startingColumn": 35,
-          "startingLine": 1812
+          "startingLine": 1877
         }
       },
       {
@@ -463,7 +487,7 @@
         "key": "Elimina",
         "location": {
           "startingColumn": 35,
-          "startingLine": 1824
+          "startingLine": 1889
         }
       },
       {
@@ -471,7 +495,7 @@
         "key": "Elimina documento",
         "location": {
           "startingColumn": 41,
-          "startingLine": 1848
+          "startingLine": 1913
         }
       },
       {
@@ -479,7 +503,7 @@
         "key": "Fine",
         "location": {
           "startingColumn": 28,
-          "startingLine": 1851
+          "startingLine": 1916
         }
       },
       {
@@ -487,7 +511,7 @@
         "key": "Elimina documento",
         "location": {
           "startingColumn": 20,
-          "startingLine": 1860
+          "startingLine": 1925
         }
       },
       {
@@ -495,7 +519,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 20,
-          "startingLine": 1864
+          "startingLine": 1929
         }
       },
       {
@@ -503,7 +527,7 @@
         "key": "Il documento verra rimosso dal fascicolo.",
         "location": {
           "startingColumn": 18,
-          "startingLine": 1866
+          "startingLine": 1931
         }
       },
       {
@@ -511,7 +535,7 @@
         "key": "Modifica documento",
         "location": {
           "startingColumn": 30,
-          "startingLine": 1938
+          "startingLine": 2003
         }
       },
       {
@@ -519,7 +543,7 @@
         "key": "Modifica documento",
         "location": {
           "startingColumn": 30,
-          "startingLine": 1897
+          "startingLine": 1962
         }
       },
       {
@@ -527,7 +551,7 @@
         "key": "Aggiorna nome, tipo e medico collegato.",
         "location": {
           "startingColumn": 30,
-          "startingLine": 1900
+          "startingLine": 1965
         }
       },
       {
@@ -535,7 +559,7 @@
         "key": "Collega a",
         "location": {
           "startingColumn": 35,
-          "startingLine": 1907
+          "startingLine": 1972
         }
       },
       {
@@ -543,7 +567,7 @@
         "key": "Medico",
         "location": {
           "startingColumn": 36,
-          "startingLine": 1910
+          "startingLine": 1975
         }
       },
       {
@@ -551,7 +575,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 28,
-          "startingLine": 1942
+          "startingLine": 2007
         }
       },
       {
@@ -559,7 +583,7 @@
         "key": "Salva",
         "location": {
           "startingColumn": 28,
-          "startingLine": 1945
+          "startingLine": 2010
         }
       },
       {
@@ -567,7 +591,7 @@
         "key": "Foto documento",
         "location": {
           "startingColumn": 30,
-          "startingLine": 2095
+          "startingLine": 2160
         }
       },
       {
@@ -575,7 +599,7 @@
         "key": "Aggiungi foto",
         "location": {
           "startingColumn": 26,
-          "startingLine": 2056
+          "startingLine": 2121
         }
       },
       {
@@ -583,7 +607,7 @@
         "key": "Scatta una foto o scegli un'immagine gia salvata.",
         "location": {
           "startingColumn": 26,
-          "startingLine": 2059
+          "startingLine": 2124
         }
       },
       {
@@ -591,7 +615,7 @@
         "key": "Fine",
         "location": {
           "startingColumn": 28,
-          "startingLine": 2099
+          "startingLine": 2164
         }
       },
       {
@@ -599,7 +623,7 @@
         "key": "%@ · %@",
         "location": {
           "startingColumn": 30,
-          "startingLine": 2202
+          "startingLine": 2267
         }
       },
       {
@@ -607,7 +631,7 @@
         "key": "Apri dettaglio visita",
         "location": {
           "startingColumn": 23,
-          "startingLine": 2245
+          "startingLine": 2310
         }
       },
       {
@@ -615,7 +639,7 @@
         "key": "Eliminare questa visita?",
         "location": {
           "startingColumn": 29,
-          "startingLine": 2399
+          "startingLine": 2464
         }
       },
       {
@@ -623,7 +647,7 @@
         "key": "Visita",
         "location": {
           "startingColumn": 30,
-          "startingLine": 2391
+          "startingLine": 2456
         }
       },
       {
@@ -631,7 +655,7 @@
         "key": "%@ · %@",
         "location": {
           "startingColumn": 34,
-          "startingLine": 2303
+          "startingLine": 2368
         }
       },
       {
@@ -639,7 +663,7 @@
         "key": "Allegati",
         "location": {
           "startingColumn": 34,
-          "startingLine": 2319
+          "startingLine": 2384
         }
       },
       {
@@ -647,7 +671,7 @@
         "key": "Rimuovi dai preferiti",
         "location": {
           "startingColumn": 57,
-          "startingLine": 2331
+          "startingLine": 2396
         }
       },
       {
@@ -655,7 +679,7 @@
         "key": "Aggiungi ai preferiti",
         "location": {
           "startingColumn": 83,
-          "startingLine": 2331
+          "startingLine": 2396
         }
       },
       {
@@ -663,7 +687,7 @@
         "key": "Modifica visita",
         "location": {
           "startingColumn": 31,
-          "startingLine": 2344
+          "startingLine": 2409
         }
       },
       {
@@ -671,7 +695,7 @@
         "key": "Modifica medico visita",
         "location": {
           "startingColumn": 35,
-          "startingLine": 2361
+          "startingLine": 2426
         }
       },
       {
@@ -679,7 +703,7 @@
         "key": "Elimina visita",
         "location": {
           "startingColumn": 31,
-          "startingLine": 2378
+          "startingLine": 2443
         }
       },
       {
@@ -687,7 +711,7 @@
         "key": "Fine",
         "location": {
           "startingColumn": 28,
-          "startingLine": 2395
+          "startingLine": 2460
         }
       },
       {
@@ -695,7 +719,7 @@
         "key": "Elimina visita",
         "location": {
           "startingColumn": 20,
-          "startingLine": 2400
+          "startingLine": 2465
         }
       },
       {
@@ -703,7 +727,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 20,
-          "startingLine": 2404
+          "startingLine": 2469
         }
       },
       {
@@ -711,7 +735,7 @@
         "key": "La visita verra rimossa dal fascicolo.",
         "location": {
           "startingColumn": 18,
-          "startingLine": 2406
+          "startingLine": 2471
         }
       },
       {
@@ -719,7 +743,7 @@
         "key": "Allegato",
         "location": {
           "startingColumn": 30,
-          "startingLine": 2432
+          "startingLine": 2497
         }
       },
       {
@@ -727,7 +751,7 @@
         "key": "Allegato della visita: %@",
         "location": {
           "startingColumn": 22,
-          "startingLine": 2423
+          "startingLine": 2488
         }
       },
       {
@@ -735,7 +759,7 @@
         "key": "Fine",
         "location": {
           "startingColumn": 28,
-          "startingLine": 2436
+          "startingLine": 2501
         }
       },
       {
@@ -743,7 +767,7 @@
         "key": "Aggiungi posto",
         "location": {
           "startingColumn": 45,
-          "startingLine": 2784
+          "startingLine": 2849
         }
       },
       {
@@ -751,7 +775,7 @@
         "key": "Modifica posto",
         "location": {
           "startingColumn": 64,
-          "startingLine": 2784
+          "startingLine": 2849
         }
       },
       {
@@ -759,7 +783,7 @@
         "key": "Nuovo posto",
         "location": {
           "startingColumn": 45,
-          "startingLine": 2746
+          "startingLine": 2811
         }
       },
       {
@@ -767,23 +791,23 @@
         "key": "Modifica posto",
         "location": {
           "startingColumn": 61,
-          "startingLine": 2746
+          "startingLine": 2811
         }
       },
       {
         "comment": "",
-        "key": "Salva un luogo utile per Maria o per la famiglia.",
+        "key": "Salva un luogo utile per la famiglia.",
         "location": {
           "startingColumn": 45,
-          "startingLine": 2749
+          "startingLine": 2814
         }
       },
       {
         "comment": "",
         "key": "Aggiorna nome, indirizzo e note del luogo.",
         "location": {
-          "startingColumn": 99,
-          "startingLine": 2749
+          "startingColumn": 87,
+          "startingLine": 2814
         }
       },
       {
@@ -791,7 +815,7 @@
         "key": "Tipo",
         "location": {
           "startingColumn": 30,
-          "startingLine": 2759
+          "startingLine": 2824
         }
       },
       {
@@ -799,7 +823,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 28,
-          "startingLine": 2788
+          "startingLine": 2853
         }
       },
       {
@@ -807,7 +831,7 @@
         "key": "Salva",
         "location": {
           "startingColumn": 28,
-          "startingLine": 2791
+          "startingLine": 2856
         }
       },
       {
@@ -815,7 +839,7 @@
         "key": "Posto",
         "location": {
           "startingColumn": 34,
-          "startingLine": 2893
+          "startingLine": 2958
         }
       },
       {
@@ -823,7 +847,7 @@
         "key": "Eliminare %@?",
         "location": {
           "startingColumn": 37,
-          "startingLine": 2904
+          "startingLine": 2969
         }
       },
       {
@@ -831,7 +855,7 @@
         "key": "Apri indicazioni con",
         "location": {
           "startingColumn": 37,
-          "startingLine": 2913
+          "startingLine": 2978
         }
       },
       {
@@ -839,7 +863,7 @@
         "key": "Apri indicazioni",
         "location": {
           "startingColumn": 31,
-          "startingLine": 2842
+          "startingLine": 2907
         }
       },
       {
@@ -847,7 +871,7 @@
         "key": "Rimuovi dai preferiti",
         "location": {
           "startingColumn": 50,
-          "startingLine": 2854
+          "startingLine": 2919
         }
       },
       {
@@ -855,7 +879,7 @@
         "key": "Aggiungi ai preferiti",
         "location": {
           "startingColumn": 76,
-          "startingLine": 2854
+          "startingLine": 2919
         }
       },
       {
@@ -863,7 +887,7 @@
         "key": "Modifica posto",
         "location": {
           "startingColumn": 31,
-          "startingLine": 2867
+          "startingLine": 2932
         }
       },
       {
@@ -871,7 +895,7 @@
         "key": "Elimina posto",
         "location": {
           "startingColumn": 31,
-          "startingLine": 2879
+          "startingLine": 2944
         }
       },
       {
@@ -879,7 +903,7 @@
         "key": "Fine",
         "location": {
           "startingColumn": 32,
-          "startingLine": 2897
+          "startingLine": 2962
         }
       },
       {
@@ -887,7 +911,7 @@
         "key": "Elimina posto",
         "location": {
           "startingColumn": 28,
-          "startingLine": 2905
+          "startingLine": 2970
         }
       },
       {
@@ -895,7 +919,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 28,
-          "startingLine": 2909
+          "startingLine": 2974
         }
       },
       {
@@ -903,7 +927,7 @@
         "key": "Il posto verra rimosso dal fascicolo e dai preferiti.",
         "location": {
           "startingColumn": 26,
-          "startingLine": 2911
+          "startingLine": 2976
         }
       },
       {
@@ -911,7 +935,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 28,
-          "startingLine": 2921
+          "startingLine": 2986
         }
       },
       {
@@ -919,7 +943,7 @@
         "key": "Tipo",
         "location": {
           "startingColumn": 26,
-          "startingLine": 3002
+          "startingLine": 3067
         }
       },
       {
@@ -927,7 +951,7 @@
         "key": "Opzioni avanzate",
         "location": {
           "startingColumn": 26,
-          "startingLine": 3035
+          "startingLine": 3100
         }
       },
       {
@@ -935,7 +959,7 @@
         "key": "Tipo e tag sono gia gestiti in automatico.",
         "location": {
           "startingColumn": 26,
-          "startingLine": 3038
+          "startingLine": 3103
         }
       },
       {
@@ -943,7 +967,7 @@
         "key": "Automatici",
         "location": {
           "startingColumn": 26,
-          "startingLine": 3063
+          "startingLine": 3128
         }
       },
       {
@@ -951,7 +975,7 @@
         "key": "Tag",
         "location": {
           "startingColumn": 23,
-          "startingLine": 3058
+          "startingLine": 3123
         }
       },
       {
@@ -959,7 +983,7 @@
         "key": "Eliminare %@?",
         "location": {
           "startingColumn": 29,
-          "startingLine": 3439
+          "startingLine": 3504
         }
       },
       {
@@ -967,7 +991,7 @@
         "key": "Documento",
         "location": {
           "startingColumn": 30,
-          "startingLine": 3415
+          "startingLine": 3480
         }
       },
       {
@@ -975,7 +999,7 @@
         "key": "Rimuovi dai preferiti",
         "location": {
           "startingColumn": 48,
-          "startingLine": 3369
+          "startingLine": 3434
         }
       },
       {
@@ -983,7 +1007,7 @@
         "key": "Aggiungi ai preferiti",
         "location": {
           "startingColumn": 74,
-          "startingLine": 3369
+          "startingLine": 3434
         }
       },
       {
@@ -991,7 +1015,7 @@
         "key": "Modifica",
         "location": {
           "startingColumn": 43,
-          "startingLine": 3386
+          "startingLine": 3451
         }
       },
       {
@@ -999,7 +1023,7 @@
         "key": "Elimina",
         "location": {
           "startingColumn": 39,
-          "startingLine": 3399
+          "startingLine": 3464
         }
       },
       {
@@ -1007,7 +1031,7 @@
         "key": "Elimina documento",
         "location": {
           "startingColumn": 45,
-          "startingLine": 3425
+          "startingLine": 3490
         }
       },
       {
@@ -1015,7 +1039,7 @@
         "key": "Fine",
         "location": {
           "startingColumn": 28,
-          "startingLine": 3429
+          "startingLine": 3494
         }
       },
       {
@@ -1023,7 +1047,7 @@
         "key": "Elimina documento",
         "location": {
           "startingColumn": 24,
-          "startingLine": 3441
+          "startingLine": 3506
         }
       },
       {
@@ -1031,7 +1055,7 @@
         "key": "Elimina documento personale",
         "location": {
           "startingColumn": 24,
-          "startingLine": 3447
+          "startingLine": 3512
         }
       },
       {
@@ -1039,7 +1063,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 20,
-          "startingLine": 3452
+          "startingLine": 3517
         }
       },
       {
@@ -1047,7 +1071,7 @@
         "key": "Il documento verra rimosso dal fascicolo.",
         "location": {
           "startingColumn": 18,
-          "startingLine": 3454
+          "startingLine": 3519
         }
       }
     ]

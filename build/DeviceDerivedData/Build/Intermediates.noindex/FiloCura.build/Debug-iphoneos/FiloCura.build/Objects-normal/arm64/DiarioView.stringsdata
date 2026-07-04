@@ -519,7 +519,7 @@
         "key": "Categoria",
         "location": {
           "startingColumn": 28,
-          "startingLine": 1226
+          "startingLine": 1228
         }
       },
       {
@@ -527,7 +527,7 @@
         "key": "Priorita",
         "location": {
           "startingColumn": 32,
-          "startingLine": 1257
+          "startingLine": 1259
         }
       },
       {
@@ -535,7 +535,7 @@
         "key": "Categoria",
         "location": {
           "startingColumn": 32,
-          "startingLine": 1266
+          "startingLine": 1268
         }
       },
       {
@@ -543,7 +543,7 @@
         "key": "Responsabile",
         "location": {
           "startingColumn": 35,
-          "startingLine": 1240
+          "startingLine": 1242
         }
       },
       {
@@ -551,7 +551,7 @@
         "key": "Responsabile",
         "location": {
           "startingColumn": 36,
-          "startingLine": 1242
+          "startingLine": 1244
         }
       },
       {
@@ -559,7 +559,7 @@
         "key": "Scatta foto",
         "location": {
           "startingColumn": 62,
-          "startingLine": 1284
+          "startingLine": 1286
         }
       },
       {
@@ -567,7 +567,7 @@
         "key": "Rifai foto",
         "location": {
           "startingColumn": 78,
-          "startingLine": 1284
+          "startingLine": 1286
         }
       },
       {
@@ -575,7 +575,7 @@
         "key": "Fine",
         "location": {
           "startingColumn": 28,
-          "startingLine": 1326
+          "startingLine": 1328
         }
       }
     ]

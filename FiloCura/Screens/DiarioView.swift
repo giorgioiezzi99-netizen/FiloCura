@@ -677,7 +677,7 @@ private struct DiaryNoteEditorSheet: View {
                         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(FCTheme.border.opacity(0.55), lineWidth: 1))
 
                     Picker("Categoria", selection: $category) {
-                        ForEach(CareCategory.allCases.filter { $0 != .altro }) { category in
+                        ForEach(store.spaceProfile.noteCategories(including: category).filter { $0 != .altro }) { category in
                             Label(category.rawValue, systemImage: category.symbol).tag(category)
                         }
                     }
@@ -1038,7 +1038,7 @@ private struct DiaryTaskEditorSheet: View {
                         Divider().overlay(FCTheme.border.opacity(0.45))
 
                         Picker("Categoria", selection: $category) {
-                            ForEach(CareCategory.allCases.filter { $0 != .altro }) { category in
+                            ForEach(store.spaceProfile.noteCategories(including: category).filter { $0 != .altro }) { category in
                                 Label(category.rawValue, systemImage: category.symbol).tag(category)
                             }
                         }
@@ -1184,6 +1184,7 @@ private struct ComposerDestinationSheet: View {
     @EnvironmentObject private var store: FiloCuraStore
     @Environment(\.dismiss) private var dismiss
     let destination: ComposerDestination
+    private let didPickCategory: Bool
     @State private var text = ""
     @State private var category: CareCategory
     @State private var assignee = FiloCuraSeed.annaID
@@ -1196,6 +1197,7 @@ private struct ComposerDestinationSheet: View {
 
     init(destination: ComposerDestination, selectedCategory: CareCategory?) {
         self.destination = destination
+        didPickCategory = selectedCategory != nil
         _category = State(initialValue: selectedCategory ?? .salute)
     }
 
@@ -1224,7 +1226,7 @@ private struct ComposerDestinationSheet: View {
 
                 if destination != .task {
                     Picker("Categoria", selection: $category) {
-                        ForEach(CareCategory.allCases.filter { $0 != .altro }) { category in
+                        ForEach(store.spaceProfile.noteCategories(including: category).filter { $0 != .altro }) { category in
                             Label(category.rawValue, systemImage: category.symbol).tag(category)
                         }
                     }
@@ -1264,7 +1266,7 @@ private struct ComposerDestinationSheet: View {
                         Divider().overlay(FCTheme.border.opacity(0.45))
 
                         Picker("Categoria", selection: $category) {
-                            ForEach(CareCategory.allCases.filter { $0 != .altro }) { category in
+                            ForEach(store.spaceProfile.noteCategories(including: category).filter { $0 != .altro }) { category in
                                 Label(category.rawValue, systemImage: category.symbol).tag(category)
                             }
                         }
@@ -1329,6 +1331,9 @@ private struct ComposerDestinationSheet: View {
             .onAppear {
                 if text.isEmpty {
                     text = defaultText
+                    if !didPickCategory {
+                        category = store.spaceProfile.defaultNoteCategory
+                    }
                 }
             }
         }

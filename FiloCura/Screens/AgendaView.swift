@@ -24,7 +24,7 @@ struct AgendaView: View {
     var body: some View {
         FiloScreen(
             title: "Agenda",
-            subtitle: "Visite, esami e impegni importanti",
+            subtitle: store.spaceProfile.isHousehold ? "Appuntamenti e impegni di casa" : "Visite, esami e impegni importanti",
             trailing: AnyView(HeaderIconButton(symbol: "plus") { showAddEvent = true }),
             showsAreaSwitcher: true
         ) {
@@ -33,10 +33,10 @@ struct AgendaView: View {
             if agendaEvents.isEmpty {
                 FirstUseTipCard(
                     title: "Aggiungi il primo appuntamento",
-                    detail: "Salva visite, esami, trasporti e scadenze importanti. Ogni evento puo avere orario, luogo, note e priorita.",
+                    detail: store.spaceProfile.isHousehold ? "Salva appuntamenti, scadenze e impegni di famiglia. Ogni evento puo avere orario, luogo, note e priorita." : "Salva visite, esami, trasporti e scadenze importanti. Ogni evento puo avere orario, luogo, note e priorita.",
                     symbol: "calendar.badge.plus",
                     tint: FCTheme.amber,
-                    actionTitle: "Aggiungi visita",
+                    actionTitle: store.spaceProfile.isHousehold ? "Aggiungi evento" : "Aggiungi visita",
                     action: {
                     showAddEvent = true
                     }
@@ -838,7 +838,7 @@ private struct AgendaEventEditorSheet: View {
 
                     CalendarEditorSection {
                         Picker("Categoria", selection: $category) {
-                            ForEach(EventCategory.agendaCases) { category in
+                            ForEach(store.spaceProfile.eventCategories(including: category)) { category in
                                 Label(category.rawValue, systemImage: category.symbol).tag(category)
                             }
                         }
@@ -1039,6 +1039,7 @@ struct QuickAgendaForm: View {
     @State private var location = ""
     @State private var notes = ""
     @State private var category: EventCategory = .visitaMedica
+    @State private var didApplySpaceDefaults = false
     @State private var priority: TaskPriority = .medium
     @State private var assignee = FiloCuraSeed.lucaID
     @State private var isAllDay = false
@@ -1095,7 +1096,7 @@ struct QuickAgendaForm: View {
 
                     CalendarEditorSection {
                         Picker("Categoria", selection: $category) {
-                            ForEach(EventCategory.agendaCases) { category in
+                            ForEach(store.spaceProfile.eventCategories(including: category)) { category in
                                 Label(category.rawValue, systemImage: category.symbol).tag(category)
                             }
                         }
@@ -1198,6 +1199,10 @@ struct QuickAgendaForm: View {
             }
             .onAppear {
                 assignee = store.members.first?.id ?? FiloCuraSeed.annaID
+                if !didApplySpaceDefaults {
+                    didApplySpaceDefaults = true
+                    category = store.spaceProfile.defaultEventCategory
+                }
             }
         }
         .presentationDetents([.large])

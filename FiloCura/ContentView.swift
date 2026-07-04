@@ -228,6 +228,13 @@ struct FiloCuraRootView: View {
                 .environmentObject(store)
         }
         .onAppear {
+            if ProcessInfo.processInfo.arguments.contains("-uiTestingHouseholdArea") {
+                if let household = store.careAreas.first(where: { $0.kind == .household }) {
+                    store.selectArea(household)
+                } else {
+                    store.createHouseholdArea()
+                }
+            }
             store.refreshForCurrentDay()
             store.applyPendingWidgetActions()
             store.syncWidgetSnapshot()
@@ -283,13 +290,21 @@ private struct MoreSectionsView: View {
 
     private var items: [MoreSectionItem] {
         [
-            MoreSectionItem(
-                tab: .expenses,
-                title: "Spese",
-                subtitle: "Costi, rimborsi e ricevute",
-                symbol: AppTab.expenses.symbol,
-                tint: FCTheme.green
-            ),
+            store.spaceProfile.prefersMedicationsInTabBar
+                ? MoreSectionItem(
+                    tab: .expenses,
+                    title: "Spese",
+                    subtitle: "Costi, rimborsi e ricevute",
+                    symbol: AppTab.expenses.symbol,
+                    tint: FCTheme.green
+                )
+                : MoreSectionItem(
+                    tab: .medications,
+                    title: "Salute e farmaci",
+                    subtitle: "Promemoria, se servono",
+                    symbol: AppTab.medications.symbol,
+                    tint: FCTheme.coral
+                ),
             MoreSectionItem(
                 tab: .tasks,
                 title: "Compiti",

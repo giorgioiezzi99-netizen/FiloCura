@@ -952,7 +952,7 @@ private struct AddExpenseSheet: View {
 
                     ExpenseSheetSection(title: "Categoria") {
                         Picker("Categoria", selection: $category) {
-                            ForEach(ExpenseCategory.allCases) { category in
+                            ForEach(store.spaceProfile.expenseCategories(including: category)) { category in
                                 Label(category.rawValue, systemImage: category.symbol).tag(category)
                             }
                         }
@@ -1208,7 +1208,7 @@ private struct ExpenseEditSheet: View {
 
                     ExpenseSheetSection(title: "Categoria") {
                         Picker("Categoria", selection: $category) {
-                            ForEach(ExpenseCategory.allCases) { category in
+                            ForEach(store.spaceProfile.expenseCategories(including: category)) { category in
                                 Label(category.rawValue, systemImage: category.symbol).tag(category)
                             }
                         }

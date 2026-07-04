@@ -16,8 +16,8 @@ struct FascicoloView: View {
 
     var body: some View {
         FiloScreen(
-            title: "Fascicolo",
-            subtitle: "Documenti, medici e visite",
+            title: store.spaceProfile.folderTitle,
+            subtitle: store.spaceProfile.folderSubtitle,
             trailing: AnyView(HeaderIconButton(symbol: "plus") {
                 activeAddSheet = FolderAddSheet(mode: mode)
             }),
@@ -120,6 +120,14 @@ private enum FolderMode: String, CaseIterable, Identifiable {
     case favorites = "Preferiti"
 
     var id: String { rawValue }
+
+    func label(for profile: SpaceProfile) -> String {
+        switch self {
+        case .doctors: profile.contactsLabel
+        case .visits: profile.visitsLabel
+        default: rawValue
+        }
+    }
 
     var symbol: String {
         switch self {
@@ -229,6 +237,7 @@ private struct FascicoloSearch {
 }
 
 private struct FolderModePicker: View {
+    @EnvironmentObject private var store: FiloCuraStore
     @Binding var selection: FolderMode
 
     var body: some View {
@@ -244,7 +253,7 @@ private struct FolderModePicker: View {
                         HStack(spacing: 7) {
                             Image(systemName: mode.symbol)
                                 .font(.system(size: 14, weight: .bold))
-                            Text(mode.rawValue)
+                            Text(mode.label(for: store.spaceProfile))
                                 .font(.system(size: 14, weight: .bold, design: .rounded))
                         }
                         .foregroundStyle(selected ? mode.tint : FCTheme.mutedText)
@@ -316,15 +325,19 @@ private struct DoctorsList: View {
     var body: some View {
         VStack(spacing: 14) {
             if filtered.isEmpty {
-                EmptyFolderState(symbol: "person.text.rectangle", title: "Nessun medico", detail: "Prova con un altro nome, specialita o posto.")
+                EmptyFolderState(
+                    symbol: "person.text.rectangle",
+                    title: store.spaceProfile.isHousehold ? "Nessun contatto" : "Nessun medico",
+                    detail: store.spaceProfile.isHousehold ? "Salva i contatti utili di casa: medico di base, scuola, condominio, artigiani." : "Prova con un altro nome, specialita o posto."
+                )
             } else {
                 ForEach(filtered) { doctor in
                     DoctorCard(doctor: doctor)
                 }
             }
 
-            SectionTitle(title: "Ultima visita")
             if let visit = store.visits.first {
+                SectionTitle(title: store.spaceProfile.isHousehold ? "Ultimo appuntamento" : "Ultima visita")
                 VisitSummaryCard(visit: visit, highlighted: true)
             }
         }
@@ -605,10 +618,10 @@ private struct DoctorEditorSheet: View {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 17) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(doctor == nil ? "Nuovo medico" : "Modifica medico")
+                        Text(doctor == nil ? (store.spaceProfile.isHousehold ? "Nuovo contatto" : "Nuovo medico") : (store.spaceProfile.isHousehold ? "Modifica contatto" : "Modifica medico"))
                             .font(.system(size: 24, weight: .bold, design: .rounded))
                             .foregroundStyle(FCTheme.text)
-                        Text("Aggiorna contatti, indirizzo e note del medico.")
+                        Text(store.spaceProfile.isHousehold ? "Aggiorna contatti, indirizzo e note." : "Aggiorna contatti, indirizzo e note del medico.")
                             .font(.system(size: 15, weight: .medium))
                             .foregroundStyle(FCTheme.mutedText)
                     }
@@ -2798,7 +2811,7 @@ private struct AddPlaceSheet: View {
                         Text(place == nil ? "Nuovo posto" : "Modifica posto")
                             .font(.system(size: 24, weight: .bold, design: .rounded))
                             .foregroundStyle(FCTheme.text)
-                        Text(place == nil ? "Salva un luogo utile per Maria o per la famiglia." : "Aggiorna nome, indirizzo e note del luogo.")
+                        Text(place == nil ? "Salva un luogo utile per la famiglia." : "Aggiorna nome, indirizzo e note del luogo.")
                             .font(.system(size: 15, weight: .medium))
                             .foregroundStyle(FCTheme.mutedText)
                     }
@@ -2813,7 +2826,7 @@ private struct AddPlaceSheet: View {
                             .foregroundStyle(FCTheme.mutedText)
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 8) {
-                                ForEach(SavedPlaceKind.allCases) { option in
+                                ForEach(store.spaceProfile.placeKinds(including: kind)) { option in
                                     CategoryChip(
                                         title: option.rawValue,
                                         symbol: option.symbol,

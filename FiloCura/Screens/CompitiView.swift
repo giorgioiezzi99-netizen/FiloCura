@@ -428,7 +428,7 @@ private struct NewTaskSheet: View {
     @State private var dueDate = TaskDueDateText.defaultDate()
     @State private var assignee = FiloCuraSeed.marcoID
     @State private var priority: TaskPriority = .medium
-    @State private var category: CareCategory = .visita
+    @State private var category: CareCategory = .casa
 
     var body: some View {
         NavigationStack {
@@ -446,7 +446,7 @@ private struct NewTaskSheet: View {
                     }
                 }
                 Picker("Area", selection: $category) {
-                    ForEach(CareCategory.allCases) { category in
+                    ForEach(store.spaceProfile.noteCategories(including: category)) { category in
                         Label(category.rawValue, systemImage: category.symbol).tag(category)
                     }
                 }
@@ -512,7 +512,7 @@ private struct CompitiTaskEditorSheet: View {
                     }
                 }
                 Picker("Area", selection: $category) {
-                    ForEach(CareCategory.allCases) { category in
+                    ForEach(store.spaceProfile.noteCategories(including: category)) { category in
                         Label(category.rawValue, systemImage: category.symbol).tag(category)
                     }
                 }

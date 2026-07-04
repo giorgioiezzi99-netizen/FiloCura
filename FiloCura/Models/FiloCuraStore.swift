@@ -1369,7 +1369,7 @@ final class FiloCuraStore: ObservableObject {
         let trimmedLocation = location.trimmingCharacters(in: .whitespacesAndNewlines)
         addCalendarEvent(
             title: trimmedTitle.isEmpty ? "Nuovo evento" : trimmedTitle,
-            category: .visitaMedica,
+            category: spaceProfile.defaultEventCategory,
             dateText: AgendaCalendar.eventDateText(for: date),
             scheduledDate: date,
             timeText: AgendaCalendar.timeText(for: date),
@@ -1500,7 +1500,10 @@ final class FiloCuraStore: ObservableObject {
             priority: priority
         )
         events.insert(event, at: 0)
-        addActivity(author: assignedTo, message: "Aggiunta visita in agenda: \(title).", category: .visita, attachmentName: nil)
+        let activityMessage = category == .visitaMedica || category == .esame
+            ? "Aggiunta visita in agenda: \(title)."
+            : "Aggiunto appuntamento in agenda: \(title)."
+        addActivity(author: assignedTo, message: activityMessage, category: category == .visitaMedica || category == .esame ? .visita : .casa, attachmentName: nil)
     }
 
     func updateCalendarEventPriority(_ event: CareEvent, priority: TaskPriority) {

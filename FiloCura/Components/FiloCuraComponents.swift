@@ -279,19 +279,20 @@ struct AvatarView: View {
 
 struct PersonSummaryCard: View {
     let person: CarePerson
+    var isHousehold: Bool = false
 
     var body: some View {
         HStack(spacing: 14) {
             ZStack {
                 Circle().fill(FCTheme.tealSoft)
-                Image(systemName: "figure.and.child.holdinghands")
+                Image(systemName: isHousehold ? "house.fill" : "figure.and.child.holdinghands")
                     .font(.system(size: 26, weight: .semibold))
                     .foregroundStyle(FCTheme.teal)
             }
             .frame(width: 62, height: 62)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("\(person.name), \(person.age)")
+                Text(person.age > 0 ? "\(person.name), \(person.age)" : person.name)
                     .font(.system(size: 23, weight: .bold, design: .rounded))
                     .foregroundStyle(FCTheme.text)
                     .lineLimit(1)
@@ -671,9 +672,14 @@ struct FlowWrap: Layout {
 }
 
 struct FiloTabBar: View {
+    @EnvironmentObject private var store: FiloCuraStore
     @Binding var selectedTab: AppTab
 
-    private let visibleTabs: [AppTab] = [.today, .agenda, .folder, .medications, .more]
+    private var visibleTabs: [AppTab] {
+        store.spaceProfile.prefersMedicationsInTabBar
+            ? [.today, .agenda, .folder, .medications, .more]
+            : [.today, .agenda, .folder, .expenses, .more]
+    }
 
     private var activeVisibleTab: AppTab {
         visibleTabs.contains(selectedTab) ? selectedTab : .more
@@ -710,7 +716,7 @@ struct FiloTabBar: View {
                 Image(systemName: tab.symbol)
                     .font(.system(size: 17, weight: .bold))
                     .symbolRenderingMode(.hierarchical)
-                Text(tab.rawValue)
+                Text(store.spaceProfile.tabLabel(for: tab))
                     .font(.system(size: 9, weight: .bold, design: .rounded))
                     .lineLimit(1)
                     .minimumScaleFactor(0.72)
@@ -724,7 +730,7 @@ struct FiloTabBar: View {
             )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(tab.rawValue)
+        .accessibilityLabel(store.spaceProfile.tabLabel(for: tab))
         .id(tab.id)
     }
 }

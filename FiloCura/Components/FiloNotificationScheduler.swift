@@ -164,6 +164,7 @@ final class FiloLocalNotificationScheduler {
             tasks: store.tasks,
             members: store.members,
             assistedPersonName: store.person.name,
+            spaceProfile: store.spaceProfile,
             now: Date(),
             calendar: .current
         )
@@ -192,12 +193,13 @@ final class FiloLocalNotificationScheduler {
         events: [CareEvent],
         tasks: [CareTask],
         members: [FamilyMember],
-        assistedPersonName: String = "Maria",
+        assistedPersonName: String = "",
+        spaceProfile: SpaceProfile = SpaceProfile(mode: .care),
         now: Date,
         calendar: Calendar
     ) -> [FiloScheduledNotification] {
         let memberNames = Dictionary(uniqueKeysWithValues: members.map { ($0.id, $0.name) })
-        let medicationItems = medications.flatMap { medicationSchedule(for: $0, assistedPersonName: assistedPersonName, now: now, calendar: calendar) }
+        let medicationItems = medications.flatMap { medicationSchedule(for: $0, assistedPersonName: assistedPersonName, spaceProfile: spaceProfile, now: now, calendar: calendar) }
         let eventItems = events
             .filter { $0.status != .completed }
             .flatMap { eventSchedule(for: $0, memberNames: memberNames, now: now, calendar: calendar) }
@@ -272,7 +274,7 @@ final class FiloLocalNotificationScheduler {
         return UNNotificationRequest(identifier: item.id, content: content, trigger: trigger)
     }
 
-    private static func medicationSchedule(for medication: Medication, assistedPersonName: String, now: Date, calendar: Calendar) -> [FiloScheduledNotification] {
+    private static func medicationSchedule(for medication: Medication, assistedPersonName: String, spaceProfile: SpaceProfile, now: Date, calendar: Calendar) -> [FiloScheduledNotification] {
         guard let time = timeComponents(from: medication.timeText),
               !hasEnded(medication.endDate, now: now, calendar: calendar) else {
             return []
@@ -282,7 +284,7 @@ final class FiloLocalNotificationScheduler {
         let memberName = assistedPersonName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Famiglia" : assistedPersonName.trimmingCharacters(in: .whitespacesAndNewlines)
         let body = "\(medication.name) · \(medication.dosage) · ore \(medication.timeText)"
         let title = "Farmaco da prendere"
-        let subtitle = "\(memberName) · Promemoria terapia"
+        let subtitle = spaceProfile.isHousehold ? "Promemoria farmaco" : "\(memberName) · Promemoria terapia"
         let startDay = medicationBoundaryDate(from: medication.startDate, referenceDate: now, fallback: now, calendar: calendar)
             .map { calendar.startOfDay(for: $0) }
         let endDay = medicationBoundaryDate(from: medication.endDate, referenceDate: now, fallback: nil, calendar: calendar)
@@ -338,7 +340,7 @@ final class FiloLocalNotificationScheduler {
                     oneTimeNotification(
                         id: "\(identifierPrefix)medication.\(medication.id.uuidString).\(notificationDateKey(for: doseDate, calendar: calendar)).followup15",
                         title: "Farmaco ancora da prendere",
-                        subtitle: "\(memberName) · Secondo promemoria",
+                        subtitle: spaceProfile.isHousehold ? "Secondo promemoria" : "\(memberName) · Secondo promemoria",
                         body: "\(medication.name) · non risulta presa dopo le \(medication.timeText)",
                         date: followUpDate,
                         calendar: calendar,

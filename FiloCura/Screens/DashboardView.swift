@@ -154,6 +154,7 @@ struct DashboardView: View {
 
     private var setupGuideItems: [HomeSetupGuideItem] {
         let isHousehold = store.currentArea.kind == .household
+        let includesMedications = store.spaceProfile.includesMedicationSetupGuide
 
         return prioritizedSetupItems([
             HomeSetupGuideItem(
@@ -168,8 +169,8 @@ struct DashboardView: View {
                 order: 0
             ),
             HomeSetupGuideItem(
-                title: isHousehold ? "Salute e farmaci" : "Aggiungi farmaco",
-                detail: isHousehold ? "Terapie o informazioni sanitarie utili." : "Inserisci terapia, frequenza e orari.",
+                title: "Aggiungi farmaco",
+                detail: "Inserisci terapia, frequenza e orari.",
                 symbol: "pills.fill",
                 tint: FCTheme.coral,
                 isDone: !store.medications.isEmpty,
@@ -222,7 +223,7 @@ struct DashboardView: View {
                 focus: nil,
                 order: 7
             )
-        ])
+        ].filter { includesMedications || $0.action != .medication })
     }
 
     private var shouldShowSetupGuide: Bool {
@@ -1098,7 +1099,7 @@ private enum NewAreaKind: String, Identifiable {
     var placeholder: String {
         switch self {
         case .household: "La mia casa"
-        case .careCircle: "Partner's Parents"
+        case .careCircle: "Cura dei nonni"
         }
     }
 }
@@ -2546,7 +2547,7 @@ struct QuickActionSheet: View {
                     if action == .note {
                         QuickFormSection {
                             Picker("Categoria", selection: $selectedCategory) {
-                                ForEach(CareCategory.allCases) { category in
+                                ForEach(store.spaceProfile.noteCategories(including: selectedCategory)) { category in
                                     Label(category.rawValue, systemImage: category.symbol).tag(category)
                                 }
                             }
@@ -2611,6 +2612,7 @@ struct QuickActionSheet: View {
             if title.isEmpty {
                 title = defaultTitle
                 detail = defaultDetail
+                selectedCategory = store.spaceProfile.defaultNoteCategory
             }
         }
     }

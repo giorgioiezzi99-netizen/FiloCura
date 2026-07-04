@@ -18,7 +18,7 @@ struct FarmaciView: View {
     var body: some View {
         FiloScreen(
             title: "Farmaci",
-            subtitle: "Promemoria e terapia",
+            subtitle: store.spaceProfile.medicationsSubtitle,
             trailing: AnyView(
                 HStack(spacing: 10) {
                     HeaderIconButton(symbol: "bell.badge") { showReminderSettings = true }
@@ -1144,8 +1144,8 @@ private struct NotificationMemberSettings: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ForEach($store.members) { $member in
-                Toggle(isOn: $member.notificationsEnabled) {
+            ForEach(store.members) { member in
+                Toggle(isOn: notificationsBinding(for: member.id)) {
                     HStack(spacing: 12) {
                         AvatarView(name: member.name, seed: member.avatarSeed, size: 42)
                         VStack(alignment: .leading, spacing: 2) {
@@ -1170,6 +1170,19 @@ private struct NotificationMemberSettings: View {
         }
         .padding(.horizontal, 16)
         .fcCard()
+    }
+
+    // Binding per ID: i binding indicizzati di ForEach($store.members)
+    // crashavano cambiando area mentre la lista era a schermo,
+    // perche il numero di membri puo diminuire tra un render e l'altro.
+    private func notificationsBinding(for memberID: UUID) -> Binding<Bool> {
+        Binding(
+            get: { store.members.first(where: { $0.id == memberID })?.notificationsEnabled ?? false },
+            set: { newValue in
+                guard let index = store.members.firstIndex(where: { $0.id == memberID }) else { return }
+                store.members[index].notificationsEnabled = newValue
+            }
+        )
     }
 
     private func accessibilityLabel(for member: FamilyMember) -> String {

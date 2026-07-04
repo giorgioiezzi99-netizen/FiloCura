@@ -1405,6 +1405,80 @@ struct FiloCuraTests {
         #expect(snapshot.areas.first?.content.tasks.first { $0.id == task.id }?.status == task.status)
     }
 
+    @Test func spaceProfileAdaptsVocabularyAndSectionsForHousehold() async throws {
+        let care = SpaceProfile.profile(for: .primaryCare)
+        let circle = SpaceProfile.profile(for: .careCircle)
+        let household = SpaceProfile.profile(for: .household)
+
+        #expect(care.folderTitle == "Fascicolo")
+        #expect(circle.folderTitle == "Fascicolo")
+        #expect(household.folderTitle == "Documenti")
+        #expect(household.contactsLabel == "Contatti")
+        #expect(household.prefersMedicationsInTabBar == false)
+        #expect(household.includesMedicationSetupGuide == false)
+        #expect(household.showsCareProfileFields == false)
+        #expect(care.prefersMedicationsInTabBar)
+        #expect(care.defaultEventCategory == .visitaMedica)
+        #expect(household.defaultEventCategory == .altro)
+        #expect(household.eventCategories.contains(.farmaco) == false)
+        #expect(care.eventCategories.contains(.farmaco) == false)
+    }
+
+    @Test func spaceProfileKeepsCurrentCategorySelectableWhenEditing() async throws {
+        let household = SpaceProfile.profile(for: .household)
+
+        #expect(household.eventCategories.contains(.turnoAssistenza) == false)
+        #expect(household.eventCategories(including: .turnoAssistenza).contains(.turnoAssistenza))
+        #expect(household.expenseCategories(including: .assistance).contains(.assistance))
+        #expect(household.noteCategories(including: .umore).contains(.umore))
+        #expect(household.eventCategories(including: .altro).filter { $0 == .altro }.count == 1)
+    }
+
+    @Test func householdMedicationNotificationsSkipCareVocabulary() async throws {
+        let calendar = Calendar.current
+        let now = calendar.date(bySettingHour: 7, minute: 0, second: 0, of: Date())!
+        let medication = Medication(
+            id: UUID(),
+            name: "Vitamina C",
+            dosage: "1 compressa",
+            frequency: "Ogni giorno",
+            timeText: "08:00",
+            startDate: "Oggi",
+            endDate: "Continuativa",
+            prescribingDoctorID: UUID(),
+            notes: "",
+            notifyMembers: [],
+            todayStatus: .pending
+        )
+
+        let householdSchedule = FiloLocalNotificationScheduler.makeSchedule(
+            medications: [medication],
+            events: [],
+            tasks: [],
+            members: [],
+            assistedPersonName: "La mia casa",
+            spaceProfile: SpaceProfile.profile(for: .household),
+            now: now,
+            calendar: calendar
+        )
+        let careSchedule = FiloLocalNotificationScheduler.makeSchedule(
+            medications: [medication],
+            events: [],
+            tasks: [],
+            members: [],
+            assistedPersonName: "Maria Rossi",
+            spaceProfile: SpaceProfile.profile(for: .primaryCare),
+            now: now,
+            calendar: calendar
+        )
+
+        let householdSubtitles = householdSchedule.map(\.subtitle)
+        #expect(!householdSubtitles.isEmpty)
+        #expect(householdSubtitles.allSatisfy { !$0.contains("La mia casa") })
+        #expect(householdSubtitles.allSatisfy { !$0.contains("terapia") })
+        #expect(careSchedule.contains { $0.subtitle.contains("Maria Rossi") })
+    }
+
     @Test func directionsRejectLookalikeMapHosts() async throws {
         #expect(FiloDirections.isGoogleMapURL(URL(string: "https://maps.google.com/maps?q=ospedale")!))
         #expect(FiloDirections.isGoogleMapURL(URL(string: "https://maps.app.goo.gl/abc")!))

@@ -17,14 +17,14 @@ struct MembriView: View {
             Button {
                 showPersonProfile = true
             } label: {
-                PersonSummaryCard(person: store.person)
+                PersonSummaryCard(person: store.person, isHousehold: store.spaceProfile.isHousehold)
             }
             .buttonStyle(.plain)
 
             if store.members.count <= 1 {
                 FirstUseTipCard(
-                    title: "Invita chi ti aiuta",
-                    detail: "Aggiungi familiari o assistenti cosi ognuno vede compiti, note e promemoria utili.",
+                    title: store.spaceProfile.isHousehold ? "Aggiungi chi vive con te" : "Invita chi ti aiuta",
+                    detail: store.spaceProfile.isHousehold ? "Aggiungi le persone di casa cosi compiti, spese e promemoria restano condivisi." : "Aggiungi familiari o assistenti cosi ognuno vede compiti, note e promemoria utili.",
                     symbol: "person.badge.plus",
                     tint: FCTheme.green,
                     actionTitle: "Invita membro",
@@ -35,7 +35,7 @@ struct MembriView: View {
             }
 
             VStack(alignment: .leading, spacing: 12) {
-                SectionTitle(title: "Cerchia di cura")
+                SectionTitle(title: store.spaceProfile.membersSectionTitle)
                 Text("\(store.currentArea.name) e accessibile solo alle persone invitate qui.")
                     .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(FCTheme.mutedText)
@@ -325,12 +325,14 @@ private struct PersonProfileSheet: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 16) {
                     InviteFormSection(title: "Informazioni base") {
-                        InviteTextField(title: "Nome", placeholder: "Nome assistito", symbol: "person", text: $name)
-                        Divider().overlay(FCTheme.border.opacity(0.45))
-                        InviteTextField(title: "Eta", placeholder: "82", symbol: "calendar", text: $ageText)
-                            .keyboardType(.numberPad)
-                        Divider().overlay(FCTheme.border.opacity(0.45))
-                        InviteTextField(title: "Relazione", placeholder: "La mamma", symbol: "heart.text.square", text: $relationName)
+                        InviteTextField(title: "Nome", placeholder: store.spaceProfile.isHousehold ? "Es. Famiglia Rossi" : "Nome assistito", symbol: "person", text: $name)
+                        if store.spaceProfile.showsCareProfileFields {
+                            Divider().overlay(FCTheme.border.opacity(0.45))
+                            InviteTextField(title: "Eta", placeholder: "82", symbol: "calendar", text: $ageText)
+                                .keyboardType(.numberPad)
+                            Divider().overlay(FCTheme.border.opacity(0.45))
+                            InviteTextField(title: "Relazione", placeholder: "La mamma", symbol: "heart.text.square", text: $relationName)
+                        }
                         Divider().overlay(FCTheme.border.opacity(0.45))
                         InviteTextField(title: "Citta", placeholder: "Milano", symbol: "mappin.and.ellipse", text: $city)
                     }
@@ -341,12 +343,18 @@ private struct PersonProfileSheet: View {
                         InviteTextField(title: "Documento identita", placeholder: "Numero carta/documento", symbol: "person.text.rectangle", text: $identityDocumentNumber)
                     }
 
-                    InviteFormSection(title: "Permessi e fragilita") {
-                        ProfileTextArea(title: "Note salute/fragilita", placeholder: "Indicazioni utili per famiglia e assistenti", symbol: "cross.case", text: $summary)
-                        Divider().overlay(FCTheme.border.opacity(0.45))
-                        ProfileTextArea(title: "Invalidita", placeholder: "Percentuale, scadenze, note", symbol: "figure.roll", text: $disabilityInfo)
-                        Divider().overlay(FCTheme.border.opacity(0.45))
-                        ProfileTextArea(title: "Contrassegno parcheggio", placeholder: "Numero, scadenza, auto autorizzate", symbol: "parkingsign.circle", text: $parkingPermitInfo)
+                    if store.spaceProfile.showsCareProfileFields {
+                        InviteFormSection(title: "Permessi e fragilita") {
+                            ProfileTextArea(title: "Note salute/fragilita", placeholder: "Indicazioni utili per famiglia e assistenti", symbol: "cross.case", text: $summary)
+                            Divider().overlay(FCTheme.border.opacity(0.45))
+                            ProfileTextArea(title: "Invalidita", placeholder: "Percentuale, scadenze, note", symbol: "figure.roll", text: $disabilityInfo)
+                            Divider().overlay(FCTheme.border.opacity(0.45))
+                            ProfileTextArea(title: "Contrassegno parcheggio", placeholder: "Numero, scadenza, auto autorizzate", symbol: "parkingsign.circle", text: $parkingPermitInfo)
+                        }
+                    } else {
+                        InviteFormSection(title: "Note") {
+                            ProfileTextArea(title: "Note utili", placeholder: "Indicazioni utili per casa e famiglia", symbol: "note.text", text: $summary)
+                        }
                     }
 
                     InviteFormSection(title: "Documenti personali") {

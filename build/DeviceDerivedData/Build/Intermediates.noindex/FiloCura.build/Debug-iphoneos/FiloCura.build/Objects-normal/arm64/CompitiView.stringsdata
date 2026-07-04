@@ -1,0 +1,248 @@
+{
+  "source": "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Screens/CompitiView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Nessuna attivita sui compiti",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 141
+        }
+      },
+      {
+        "comment": "",
+        "key": "Quando crei, commenti o completi un compito, gli aggiornamenti appariranno qui.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 144
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dettaglio",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 216
+        }
+      },
+      {
+        "comment": "",
+        "key": "Completa",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 228
+        }
+      },
+      {
+        "comment": "",
+        "key": "Eliminare questo compito?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 385
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dettaglio compito",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 371
+        }
+      },
+      {
+        "comment": "",
+        "key": "Commenti",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 287
+        }
+      },
+      {
+        "comment": "",
+        "key": "Azioni",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 305
+        }
+      },
+      {
+        "comment": "",
+        "key": "Completa compito",
+        "location": {
+          "startingColumn": 43,
+          "startingLine": 313
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica",
+        "location": {
+          "startingColumn": 43,
+          "startingLine": 327
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina",
+        "location": {
+          "startingColumn": 43,
+          "startingLine": 339
+        }
+      },
+      {
+        "comment": "",
+        "key": "Compito non trovato",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 355
+        }
+      },
+      {
+        "comment": "",
+        "key": "Potrebbe essere stato eliminato.",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 358
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 375
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina compito",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 387
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 392
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nuovo compito",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 455
+        }
+      },
+      {
+        "comment": "",
+        "key": "Assegnato a",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 438
+        }
+      },
+      {
+        "comment": "",
+        "key": "Priorita",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 443
+        }
+      },
+      {
+        "comment": "",
+        "key": "Area",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 448
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 458
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 461
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica compito",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 521
+        }
+      },
+      {
+        "comment": "",
+        "key": "Assegnato a",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 499
+        }
+      },
+      {
+        "comment": "",
+        "key": "Priorita",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 504
+        }
+      },
+      {
+        "comment": "",
+        "key": "Stato",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 509
+        }
+      },
+      {
+        "comment": "",
+        "key": "Area",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 514
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 524
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 527
+        }
+      },
+      {
+        "comment": "",
+        "key": "Compito",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 554
+        }
+      }
+    ]
+  },
+  "version": 1
+}

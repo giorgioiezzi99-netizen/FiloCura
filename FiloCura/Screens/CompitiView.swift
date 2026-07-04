@@ -23,7 +23,8 @@ struct CompitiView: View {
         FiloScreen(
             title: "Compiti",
             subtitle: "Chi fa cosa, entro quando",
-            trailing: AnyView(HeaderIconButton(symbol: "plus") { showNewTask = true })
+            trailing: AnyView(HeaderIconButton(symbol: "plus") { showNewTask = true }),
+            showsAreaSwitcher: true
         ) {
             HStack(spacing: 12) {
                 MetricCard(title: "Oggi", value: "\(store.openTasks.filter { TaskDueDateText.isDueToday($0) }.count)", symbol: "calendar.badge.clock", tint: FCTheme.teal)
@@ -60,10 +61,13 @@ struct CompitiView: View {
 
             SectionTitle(title: "Attivita sui compiti")
             VStack(spacing: 12) {
-                ForEach(store.notes.filter { $0.message.localizedCaseInsensitiveContains("compito") || $0.relatedTaskID != nil }.prefix(2)) { note in
-                    MiniTaskActivity(note: note)
+                if taskActivityNotes.isEmpty {
+                    EmptyTaskActivity()
+                } else {
+                    ForEach(taskActivityNotes) { note in
+                        MiniTaskActivity(note: note)
+                    }
                 }
-                MiniTaskActivity(note: CareNote(id: UUID(), authorID: FiloCuraSeed.annaID, dateText: "Ieri, 18:42", message: "Anna ha caricato un referto richiesto.", category: .visita, attachmentName: "Referto.pdf", relatedTaskID: nil))
             }
         }
         .sheet(isPresented: $showNewTask) {
@@ -74,6 +78,12 @@ struct CompitiView: View {
             CompitiTaskDetailSheet(task: task)
                 .environmentObject(store)
         }
+    }
+
+    private var taskActivityNotes: [CareNote] {
+        Array(store.notes
+            .filter { $0.message.localizedCaseInsensitiveContains("compito") || $0.relatedTaskID != nil }
+            .prefix(3))
     }
 }
 
@@ -119,6 +129,26 @@ private struct EmptyTaskList: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
+        .fcCard(radius: 18)
+    }
+}
+
+private struct EmptyTaskActivity: View {
+    var body: some View {
+        HStack(alignment: .top, spacing: 13) {
+            FCIconBubble(symbol: "bubble.left.and.text.bubble.right", tint: FCTheme.mutedText, softTint: FCTheme.surface, size: 46)
+            VStack(alignment: .leading, spacing: 5) {
+                Text("Nessuna attivita sui compiti")
+                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .foregroundStyle(FCTheme.text)
+                Text("Quando crei, commenti o completi un compito, gli aggiornamenti appariranno qui.")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(FCTheme.mutedText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(15)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .fcCard(radius: 18)
     }
 }

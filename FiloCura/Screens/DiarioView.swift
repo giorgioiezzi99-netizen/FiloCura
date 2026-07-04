@@ -38,12 +38,13 @@ struct DiarioView: View {
                     }
                     VStack(spacing: 6) {
                         FCIconBubble(symbol: "figure.and.child.holdinghands", tint: FCTheme.teal, softTint: FCTheme.tealSoft, size: 54)
-                        Text("Mamma")
+                        Text(store.person.relationName)
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundStyle(FCTheme.text)
                     }
                 }
-            )
+            ),
+            showsAreaSwitcher: true
         ) {
             BachecaIntroCard(
                 todayCount: todayNotes.count,

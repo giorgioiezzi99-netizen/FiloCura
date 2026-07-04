@@ -109,6 +109,70 @@ struct FiloCuraTests {
         #expect(store.events.contains { $0.id == event.id } == false)
     }
 
+    @Test func calendarEventDeletionRemovesManagedAttachmentFiles() async throws {
+        let store = FiloCuraStore()
+        let sourceURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("filocura-event-delete-\(UUID().uuidString).pdf")
+        try Data("event attachment".utf8).write(to: sourceURL)
+        let copiedURL = try #require(FiloDocumentStorage.copyImportedFile(sourceURL))
+
+        store.addCalendarEvent(
+            title: "Visita con allegato",
+            category: .visitaMedica,
+            dateText: "Oggi",
+            scheduledDate: AgendaCalendar.referenceDate,
+            timeText: "12:00",
+            location: "Studio",
+            assignedTo: FiloCuraSeed.annaID,
+            notes: "",
+            attachments: [copiedURL.lastPathComponent]
+        )
+
+        let event = try #require(store.events.first { $0.title == "Visita con allegato" })
+        #expect(FiloDocumentStorage.storedFileURL(named: copiedURL.lastPathComponent) != nil)
+
+        store.deleteCalendarEvent(event)
+
+        #expect(FiloDocumentStorage.storedFileURL(named: copiedURL.lastPathComponent) == nil)
+    }
+
+    @Test func calendarEventUpdateRemovesDetachedAttachmentFiles() async throws {
+        let store = FiloCuraStore()
+        let sourceURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("filocura-event-update-\(UUID().uuidString).pdf")
+        try Data("event attachment".utf8).write(to: sourceURL)
+        let copiedURL = try #require(FiloDocumentStorage.copyImportedFile(sourceURL))
+
+        store.addCalendarEvent(
+            title: "Visita da aggiornare",
+            category: .visitaMedica,
+            dateText: "Oggi",
+            scheduledDate: AgendaCalendar.referenceDate,
+            timeText: "13:00",
+            location: "Studio",
+            assignedTo: FiloCuraSeed.annaID,
+            notes: "",
+            attachments: [copiedURL.lastPathComponent]
+        )
+
+        let event = try #require(store.events.first { $0.title == "Visita da aggiornare" })
+        store.updateCalendarEvent(
+            eventID: event.id,
+            title: event.title,
+            category: event.category,
+            dateText: event.dateText,
+            scheduledDate: event.scheduledDate,
+            timeText: event.timeText,
+            location: event.location,
+            assignedTo: event.assignedTo,
+            notes: event.notes,
+            attachments: [],
+            priority: event.priority
+        )
+
+        #expect(FiloDocumentStorage.storedFileURL(named: copiedURL.lastPathComponent) == nil)
+    }
+
     @Test func quickAppointmentsKeepPickedCalendarDateAndLocation() async throws {
         let store = FiloCuraStore()
         let pickedDate = AgendaCalendar.settingTime(hour: 14, minute: 45, on: AgendaCalendar.addingDays(5, to: AgendaCalendar.referenceDate))
@@ -504,6 +568,72 @@ struct FiloCuraTests {
         #expect(atTime.triggerComponents.minute == 30)
     }
 
+    @Test func eventNotificationsUseSavedReminderChoices() async throws {
+        let calendar = Calendar(identifier: .gregorian)
+        let now = calendar.date(from: DateComponents(year: 2026, month: 5, day: 18, hour: 12, minute: 0))!
+        let scheduledDate = calendar.date(from: DateComponents(year: 2026, month: 5, day: 18, hour: 15, minute: 30))!
+        let event = CareEvent(
+            id: UUID(),
+            title: "Visita cardiologica",
+            category: .visitaMedica,
+            dateText: "Oggi",
+            scheduledDate: scheduledDate,
+            timeText: "15:30",
+            location: "Ospedale",
+            assignedTo: FiloCuraSeed.annaID,
+            notes: "Portare referti.\nPromemoria: 15 min prima, 2 ore prima",
+            attachments: [],
+            status: .pending,
+            priority: .medium
+        )
+
+        let schedule = FiloLocalNotificationScheduler.makeSchedule(
+            medications: [],
+            events: [event],
+            tasks: [],
+            members: [FamilyMember(id: FiloCuraSeed.annaID, name: "Anna Rossi", relation: "Figlia", role: .referente, phone: "", email: "", avatarSeed: "anna", notificationsEnabled: true)],
+            now: now,
+            calendar: calendar
+        )
+
+        #expect(schedule.contains { $0.id.contains("before15") && $0.triggerComponents.hour == 15 && $0.triggerComponents.minute == 15 })
+        #expect(schedule.contains { $0.id.contains("before120") && $0.triggerComponents.hour == 13 && $0.triggerComponents.minute == 30 })
+        #expect(schedule.contains { $0.id.contains("before30") } == false)
+        #expect(schedule.contains { $0.id.contains("atTime") && $0.triggerComponents.hour == 15 && $0.triggerComponents.minute == 30 })
+    }
+
+    @Test func eventNotificationsRespectNoSavedReminder() async throws {
+        let calendar = Calendar(identifier: .gregorian)
+        let now = calendar.date(from: DateComponents(year: 2026, month: 5, day: 18, hour: 12, minute: 0))!
+        let scheduledDate = calendar.date(from: DateComponents(year: 2026, month: 5, day: 18, hour: 15, minute: 30))!
+        let event = CareEvent(
+            id: UUID(),
+            title: "Controllo",
+            category: .visitaMedica,
+            dateText: "Oggi",
+            scheduledDate: scheduledDate,
+            timeText: "15:30",
+            location: "",
+            assignedTo: FiloCuraSeed.annaID,
+            notes: "Promemoria: Nessuno",
+            attachments: [],
+            status: .pending,
+            priority: .medium
+        )
+
+        let schedule = FiloLocalNotificationScheduler.makeSchedule(
+            medications: [],
+            events: [event],
+            tasks: [],
+            members: [FamilyMember(id: FiloCuraSeed.annaID, name: "Anna Rossi", relation: "Figlia", role: .referente, phone: "", email: "", avatarSeed: "anna", notificationsEnabled: true)],
+            now: now,
+            calendar: calendar
+        )
+
+        #expect(schedule.contains { $0.id.contains("before") } == false)
+        #expect(schedule.contains { $0.id.contains("atTime") })
+    }
+
     @Test func sampleDataSchedulesMedicationAndCalendarNotificationsForToday() async throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = Locale(identifier: "it_IT")
@@ -523,6 +653,77 @@ struct FiloCuraTests {
 
         #expect(schedule.contains { $0.kind == .medication && $0.repeats == false })
         #expect(schedule.contains { $0.kind == .appointment && $0.triggerComponents.day == todayDay })
+    }
+
+    @Test func systemNotificationPrivacyRedactsSensitiveDetails() async throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = Locale(identifier: "it_IT")
+        let now = DateComponents(calendar: calendar, year: 2026, month: 5, day: 25, hour: 11, minute: 0).date!
+        let medicationID = UUID()
+        let memberID = UUID()
+        let medication = Medication(
+            id: medicationID,
+            name: "Bisoprololo",
+            dosage: "mezza compressa",
+            frequency: "Ogni giorno",
+            timeText: "13:00",
+            startDate: "Oggi",
+            endDate: "Continuativa",
+            prescribingDoctorID: FiloCuraSeed.ferriID,
+            notes: "Dopo cena con bicchiere d'acqua",
+            notifyMembers: [],
+            todayStatus: .pending
+        )
+        let eventDate = calendar.date(byAdding: .hour, value: 2, to: now)!
+        let member = FamilyMember(
+            id: memberID,
+            name: "Anna Rossi",
+            relation: "Figlia",
+            role: .familiare,
+            phone: "",
+            email: "",
+            avatarSeed: "anna",
+            notificationsEnabled: true
+        )
+        let event = CareEvent(
+            id: UUID(),
+            title: "Visita cardiologica",
+            category: .visitaMedica,
+            dateText: "Oggi",
+            scheduledDate: eventDate,
+            timeText: "13:00",
+            location: "Ospedale Chieti",
+            assignedTo: memberID,
+            notes: "Portare referto privato.\nPromemoria: 30 minuti",
+            attachments: [],
+            status: .pending,
+            priority: .high
+        )
+
+        let schedule = FiloLocalNotificationScheduler.makeSchedule(
+            medications: [medication],
+            events: [event],
+            tasks: [],
+            members: [member],
+            assistedPersonName: "Maria Rossi",
+            now: now,
+            calendar: calendar
+        )
+        let medicationNotification = try #require(schedule.first { $0.kind == .medication })
+        let appointmentNotification = try #require(schedule.first { $0.kind == .appointment })
+        let medicationPrivacyText = privacyText(for: medicationNotification)
+        let appointmentPrivacyText = privacyText(for: appointmentNotification)
+
+        #expect(medicationPrivacyText.localizedCaseInsensitiveContains("Bisoprololo") == false)
+        #expect(medicationPrivacyText.localizedCaseInsensitiveContains("mezza compressa") == false)
+        #expect(medicationPrivacyText.localizedCaseInsensitiveContains("Maria Rossi") == false)
+        #expect(medicationPrivacyText.localizedCaseInsensitiveContains("bicchiere") == false)
+        #expect(appointmentPrivacyText.localizedCaseInsensitiveContains("cardiologica") == false)
+        #expect(appointmentPrivacyText.localizedCaseInsensitiveContains("Ospedale Chieti") == false)
+        #expect(appointmentPrivacyText.localizedCaseInsensitiveContains("Anna Rossi") == false)
+        #expect(appointmentPrivacyText.localizedCaseInsensitiveContains("referto") == false)
+        #expect(medicationNotification.privacySafeUserInfo[FiloNotificationUserInfoKey.relatedItemID] == medicationID.uuidString)
+        #expect(medicationNotification.privacySafeUserInfo[FiloNotificationUserInfoKey.primaryActionTitle] == "Segna presa")
     }
 
     @Test func reimbursementPaidStateUpdatesPendingTotal() async throws {
@@ -566,6 +767,19 @@ struct FiloCuraTests {
         let expense = try #require(store.expenses.first { $0.title == "Spesa personale" })
         #expect(expense.splitBetween == [FiloCuraSeed.annaID])
         #expect(store.reimbursements.contains { $0.sourceExpenseID == expense.id } == false)
+    }
+
+    @Test func quickExpensesRejectEmptyOrInvalidValues() async throws {
+        let store = FiloCuraStore()
+        let initialExpenseCount = store.expenses.count
+        let initialReimbursementCount = store.reimbursements.count
+
+        store.addQuickExpense(title: "   ", amount: 18, paidBy: FiloCuraSeed.annaID)
+        store.addQuickExpense(title: "Importo zero", amount: 0, paidBy: FiloCuraSeed.annaID)
+        store.addQuickExpense(title: "Importo negativo", amount: -12, paidBy: FiloCuraSeed.annaID)
+
+        #expect(store.expenses.count == initialExpenseCount)
+        #expect(store.reimbursements.count == initialReimbursementCount)
     }
 
     @Test func sharedExpensesCreateReimbursementsToPayer() async throws {
@@ -954,5 +1168,258 @@ struct FiloCuraTests {
         #expect(decoded.medications.contains { $0.name == "Terapia prova" })
         #expect(decoded.tasks.contains { $0.title == "Chiamare medico" })
         #expect(decoded.personDocuments.first?.name == "Tessera sanitaria")
+    }
+
+    @Test func householdAreaIsPrivateAndHiddenFromSiblingAccess() async throws {
+        let store = FiloCuraStore()
+
+        #expect(store.visibleCareAreas(for: FiloCuraSeed.annaID).count == 1)
+        #expect(store.visibleCareAreas(for: FiloCuraSeed.lucaID).count == 1)
+
+        #expect(store.createHouseholdArea())
+
+        let annaAreas = store.visibleCareAreas(for: FiloCuraSeed.annaID)
+        let lucaAreas = store.visibleCareAreas(for: FiloCuraSeed.lucaID)
+
+        #expect(annaAreas.contains { $0.kind == .household })
+        #expect(lucaAreas.contains { $0.kind == .household } == false)
+        #expect(lucaAreas.map(\.name) == ["Cura di Maria"])
+    }
+
+    @Test func areaSwitchingKeepsHouseholdDataOutOfPrimaryCare() async throws {
+        let store = FiloCuraStore()
+        let primaryAreaID = store.selectedAreaID
+        let primaryMedicationCount = store.medications.count
+
+        #expect(store.createHouseholdArea())
+        let householdAreaID = store.selectedAreaID
+
+        #expect(store.medications.isEmpty)
+        store.addQuickTask(
+            title: "Portare i bambini a scuola",
+            assignee: FiloCuraSeed.annaID,
+            dueText: "Domani, 08:00",
+            dueDate: nil,
+            relatedCategory: .casa,
+            priority: .medium
+        )
+
+        #expect(store.tasks.contains { $0.title == "Portare i bambini a scuola" })
+
+        store.selectArea(id: primaryAreaID)
+
+        #expect(store.medications.count == primaryMedicationCount)
+        #expect(store.tasks.contains { $0.title == "Portare i bambini a scuola" } == false)
+
+        store.selectArea(id: householdAreaID)
+
+        #expect(store.tasks.contains { $0.title == "Portare i bambini a scuola" })
+        #expect(store.notifications.allSatisfy { notification in
+            notification.detail.localizedCaseInsensitiveContains("Maria") == false
+        })
+    }
+
+    @Test func widgetMedicationActionStillUpdatesAuthorizedNonSelectedArea() async throws {
+        let store = FiloCuraStore()
+        let primaryAreaID = store.selectedAreaID
+
+        #expect(store.createHouseholdArea())
+        let householdAreaID = store.selectedAreaID
+        let medicationID = UUID()
+        store.medications = [
+            Medication(
+                id: medicationID,
+                name: "Farmaco casa",
+                dosage: "1 compressa",
+                frequency: "Ogni giorno",
+                timeText: "13:00",
+                startDate: "Oggi",
+                endDate: "Continuativa",
+                prescribingDoctorID: FiloCuraSeed.ferriID,
+                notes: "",
+                notifyMembers: [],
+                todayStatus: .pending
+            )
+        ]
+
+        store.selectArea(id: primaryAreaID)
+        let didApply = store.applyWidgetMedicationTakenFromWidget(
+            areaID: householdAreaID,
+            medicationID: medicationID,
+            medicationName: nil,
+            medicationTime: nil
+        )
+
+        let householdContent = try #require(store.areaContentsByID[householdAreaID])
+        #expect(didApply)
+        #expect(householdContent.medications.first { $0.id == medicationID }?.todayStatus == .taken)
+    }
+
+    @Test func widgetMedicationActionIgnoresAreaWithoutCurrentUserAccess() async throws {
+        let store = FiloCuraStore()
+        let primaryAreaID = store.selectedAreaID
+
+        #expect(store.createHouseholdArea())
+        let householdAreaID = store.selectedAreaID
+        let medicationID = UUID()
+        store.medications = [
+            Medication(
+                id: medicationID,
+                name: "Farmaco privato",
+                dosage: "1 compressa",
+                frequency: "Ogni giorno",
+                timeText: "13:00",
+                startDate: "Oggi",
+                endDate: "Continuativa",
+                prescribingDoctorID: FiloCuraSeed.ferriID,
+                notes: "",
+                notifyMembers: [],
+                todayStatus: .pending
+            )
+        ]
+
+        store.selectArea(id: primaryAreaID)
+        let areaIndex = try #require(store.careAreas.firstIndex { $0.id == householdAreaID })
+        store.careAreas[areaIndex].memberships.removeAll { $0.memberID == store.currentUserID }
+
+        let didApply = store.applyWidgetMedicationTakenFromWidget(
+            areaID: householdAreaID,
+            medicationID: medicationID,
+            medicationName: nil,
+            medicationTime: nil
+        )
+
+        let householdContent = try #require(store.areaContentsByID[householdAreaID])
+        #expect(didApply == false)
+        #expect(householdContent.medications.first { $0.id == medicationID }?.todayStatus == .pending)
+    }
+
+    @Test func accountSupportsAtMostThreeActiveAreas() async throws {
+        let store = FiloCuraStore()
+
+        #expect(store.createHouseholdArea())
+        #expect(store.createCareCircleArea(name: "Genitori di Luca"))
+        #expect(store.visibleCareAreas.count == FiloCuraStore.maxActiveAreasPerAccount)
+        #expect(store.createCareCircleArea(name: "Zia Teresa") == false)
+    }
+
+    @Test func careAreasCanBeRenamedAndReorderedWithinThreeAreaLimit() async throws {
+        let store = FiloCuraStore()
+        let primaryAreaID = store.selectedAreaID
+
+        #expect(store.createHouseholdArea(name: "La mia casa"))
+        let householdAreaID = store.selectedAreaID
+        #expect(store.createCareCircleArea(name: "Partner's Parents"))
+        let careCircleAreaID = store.selectedAreaID
+
+        store.renameArea(id: householdAreaID, name: "Casa Rossi")
+        #expect(store.visibleCareAreas.first { $0.id == householdAreaID }?.name == "Casa Rossi")
+
+        store.moveVisibleArea(id: householdAreaID, direction: .up)
+        #expect(Array(store.visibleCareAreas.map(\.id).prefix(2)) == [householdAreaID, primaryAreaID])
+
+        store.moveVisibleArea(id: householdAreaID, direction: .down)
+        #expect(Array(store.visibleCareAreas.map(\.id).prefix(2)) == [primaryAreaID, householdAreaID])
+
+        store.reorderVisibleAreas([careCircleAreaID, householdAreaID, primaryAreaID])
+        #expect(store.visibleCareAreas.map(\.id) == [careCircleAreaID, householdAreaID, primaryAreaID])
+
+        #expect(store.createCareCircleArea(name: "Zia Teresa") == false)
+    }
+
+    @Test func viewOnlyAreaMembersCannotRenameAreas() async throws {
+        let store = FiloCuraStore()
+        let areaID = store.selectedAreaID
+        let originalName = store.currentArea.name
+
+        store.updateAreaAccess(memberID: FiloCuraSeed.annaID, accessRole: .canView)
+        store.renameArea(id: areaID, name: "Nome privato")
+        #expect(store.currentArea.name == originalName)
+
+        guard let areaIndex = store.careAreas.firstIndex(where: { $0.id == areaID }),
+              let membershipIndex = store.careAreas[areaIndex].memberships.firstIndex(where: { $0.memberID == FiloCuraSeed.annaID }) else {
+            Issue.record("Missing test membership")
+            return
+        }
+        store.careAreas[areaIndex].memberships[membershipIndex].accessRole = .canManage
+        store.renameArea(id: areaID, name: "Cura di mamma")
+        #expect(store.currentArea.name == "Cura di mamma")
+    }
+
+    @Test func viewOnlyAreaMembersCannotMutateCareData() async throws {
+        let store = FiloCuraStore()
+        let originalMedicationCount = store.medications.count
+        let originalTaskCount = store.tasks.count
+        let doctor = try #require(store.doctors.first)
+        let originalDoctorName = doctor.name
+        let medication = try #require(store.medications.first)
+        let task = try #require(store.tasks.first)
+
+        store.updateAreaAccess(memberID: FiloCuraSeed.annaID, accessRole: .canView)
+        store.addMedication(name: "Farmaco privato", dosage: "1", frequency: "Ogni giorno", timeText: "09:00", prescribingDoctorID: doctor.id, notes: "")
+        store.addQuickTask(title: "Compito privato", assignee: FiloCuraSeed.annaID, dueText: "Oggi", priority: .medium)
+        store.updateDoctor(doctorID: doctor.id, name: "Nome non autorizzato", specialty: "", location: "", phone: "", email: "", notes: "", symbol: "stethoscope")
+        store.setMedicationStatus(medicationID: medication.id, status: .taken)
+        store.markTaskDone(taskID: task.id)
+
+        #expect(store.medications.count == originalMedicationCount)
+        #expect(store.tasks.count == originalTaskCount)
+        #expect(store.doctors.first?.name == originalDoctorName)
+        #expect(store.medications.first { $0.id == medication.id }?.todayStatus == medication.todayStatus)
+        #expect(store.tasks.first { $0.id == task.id }?.status == task.status)
+    }
+
+    @Test func notificationPersistenceUpdatesAreaSnapshots() async throws {
+        var snapshot = FiloCuraStoreSnapshot(store: FiloCuraStore())
+        let medicationID = try #require(snapshot.areas.first?.content.medications.first?.id)
+        let taskID = try #require(snapshot.areas.first?.content.tasks.first?.id)
+
+        let didUpdateMedication = snapshot.updateMedicationStatusEverywhere(medicationID: medicationID, status: .taken)
+        let didUpdateTask = snapshot.updateTaskStatusEverywhere(taskID: taskID, status: .done)
+
+        #expect(didUpdateMedication)
+        #expect(didUpdateTask)
+
+        #expect(snapshot.medications.first { $0.id == medicationID }?.todayStatus == .taken)
+        #expect(snapshot.areas.first?.content.medications.first { $0.id == medicationID }?.todayStatus == .taken)
+        #expect(snapshot.tasks.first { $0.id == taskID }?.status == .done)
+        #expect(snapshot.areas.first?.content.tasks.first { $0.id == taskID }?.status == .done)
+    }
+
+    @Test func notificationPersistenceRespectsAreaManagementRole() async throws {
+        let store = FiloCuraStore()
+        let medication = try #require(store.medications.first)
+        let task = try #require(store.tasks.first)
+
+        store.updateAreaAccess(memberID: FiloCuraSeed.annaID, accessRole: .canView)
+        var snapshot = FiloCuraStoreSnapshot(store: store)
+
+        let didUpdateMedication = snapshot.updateMedicationStatusEverywhere(medicationID: medication.id, status: .taken)
+        let didUpdateTask = snapshot.updateTaskStatusEverywhere(taskID: task.id, status: .done)
+
+        #expect(didUpdateMedication == false)
+        #expect(didUpdateTask == false)
+        #expect(snapshot.medications.first { $0.id == medication.id }?.todayStatus == medication.todayStatus)
+        #expect(snapshot.areas.first?.content.medications.first { $0.id == medication.id }?.todayStatus == medication.todayStatus)
+        #expect(snapshot.tasks.first { $0.id == task.id }?.status == task.status)
+        #expect(snapshot.areas.first?.content.tasks.first { $0.id == task.id }?.status == task.status)
+    }
+
+    @Test func directionsRejectLookalikeMapHosts() async throws {
+        #expect(FiloDirections.isGoogleMapURL(URL(string: "https://maps.google.com/maps?q=ospedale")!))
+        #expect(FiloDirections.isGoogleMapURL(URL(string: "https://maps.app.goo.gl/abc")!))
+        #expect(FiloDirections.isAppleMapURL(URL(string: "https://maps.apple.com/?q=ospedale")!))
+        #expect(FiloDirections.isGoogleMapURL(URL(string: "https://evilgoogle.com/maps?q=ospedale")!) == false)
+        #expect(FiloDirections.isGoogleMapURL(URL(string: "https://maps.google.evil.example/maps?q=ospedale")!) == false)
+        #expect(FiloDirections.isAppleMapURL(URL(string: "https://maps.apple.com.evil.example/?q=ospedale")!) == false)
+    }
+
+    private func privacyText(for notification: FiloScheduledNotification) -> String {
+        [
+            notification.privacySafeTitle,
+            notification.privacySafeSubtitle,
+            notification.privacySafeBody,
+            notification.privacySafeUserInfo.values.joined(separator: " ")
+        ].joined(separator: " ")
     }
 }

@@ -1,0 +1,1056 @@
+{
+  "source": "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Screens/FascicoloView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Cerca nome, tipo, data, note",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 45
+        }
+      },
+      {
+        "comment": "",
+        "key": "Cancella ricerca",
+        "location": {
+          "startingColumn": 41,
+          "startingLine": 58
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 470
+        }
+      },
+      {
+        "comment": "",
+        "key": "Eliminare %@?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 568
+        }
+      },
+      {
+        "comment": "",
+        "key": "Rimuovi dai preferiti",
+        "location": {
+          "startingColumn": 50,
+          "startingLine": 527
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi ai preferiti",
+        "location": {
+          "startingColumn": 76,
+          "startingLine": 527
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica scheda medico",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 540
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina scheda",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 552
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina scheda",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 569
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 573
+        }
+      },
+      {
+        "comment": "",
+        "key": "Verranno rimossi anche visite e documenti collegati a questa scheda.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 575
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi medico",
+        "location": {
+          "startingColumn": 46,
+          "startingLine": 649
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica medico",
+        "location": {
+          "startingColumn": 66,
+          "startingLine": 649
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiorna contatti, indirizzo e note del medico.",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 611
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nuovo medico",
+        "location": {
+          "startingColumn": 46,
+          "startingLine": 608
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica medico",
+        "location": {
+          "startingColumn": 63,
+          "startingLine": 608
+        }
+      },
+      {
+        "comment": "",
+        "key": "Icona",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 624
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 653
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 656
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi visita",
+        "location": {
+          "startingColumn": 45,
+          "startingLine": 786
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica visita",
+        "location": {
+          "startingColumn": 65,
+          "startingLine": 786
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nuova visita",
+        "location": {
+          "startingColumn": 45,
+          "startingLine": 733
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica visita",
+        "location": {
+          "startingColumn": 62,
+          "startingLine": 733
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva una visita o un controllo nel fascicolo.",
+        "location": {
+          "startingColumn": 45,
+          "startingLine": 736
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiorna medico, diagnosi, farmaci e allegati.",
+        "location": {
+          "startingColumn": 96,
+          "startingLine": 736
+        }
+      },
+      {
+        "comment": "",
+        "key": "Medico",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 743
+        }
+      },
+      {
+        "comment": "",
+        "key": "Medico",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 746
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 790
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 793
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi documento",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 946
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nuovo documento",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 863
+        }
+      },
+      {
+        "comment": "",
+        "key": "Carica un referto, una ricetta o una foto nel fascicolo.",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 866
+        }
+      },
+      {
+        "comment": "",
+        "key": "Collega a",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 873
+        }
+      },
+      {
+        "comment": "",
+        "key": "Medico",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 876
+        }
+      },
+      {
+        "comment": "",
+        "key": "Allega file",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 892
+        }
+      },
+      {
+        "comment": "",
+        "key": "Rimuovi",
+        "location": {
+          "startingColumn": 43,
+          "startingLine": 914
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 950
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 953
+        }
+      },
+      {
+        "comment": "",
+        "key": "FiloCura usa il link incollato quando presente. Se scrivi un indirizzo, apre la mappa scelta con la ricerca gia pronta.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1188
+        }
+      },
+      {
+        "comment": "",
+        "key": "Indicazioni",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 1128
+        }
+      },
+      {
+        "comment": "",
+        "key": "Incolla link Google Maps o scrivi la via esatta",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 1146
+        }
+      },
+      {
+        "comment": "",
+        "key": "Indirizzo o link",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 1139
+        }
+      },
+      {
+        "comment": "",
+        "key": "Apri con",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1156
+        }
+      },
+      {
+        "comment": "",
+        "key": "Apri indicazioni",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 1178
+        }
+      },
+      {
+        "comment": "",
+        "key": "Incolla",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 1206
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi nota clinica",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 1385
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva nota",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 1399
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi documento",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1444
+        }
+      },
+      {
+        "comment": "",
+        "key": "Collega referti, ricette o PDF a %@.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1447
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 1474
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva documento",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 1501
+        }
+      },
+      {
+        "comment": "",
+        "key": "Documenti collegati",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 1521
+        }
+      },
+      {
+        "comment": "",
+        "key": "Eliminare %@?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 1859
+        }
+      },
+      {
+        "comment": "",
+        "key": "Documento",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1839
+        }
+      },
+      {
+        "comment": "",
+        "key": "Rimuovi dai preferiti",
+        "location": {
+          "startingColumn": 60,
+          "startingLine": 1798
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi ai preferiti",
+        "location": {
+          "startingColumn": 86,
+          "startingLine": 1798
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 1812
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 1824
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina documento",
+        "location": {
+          "startingColumn": 41,
+          "startingLine": 1848
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1851
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina documento",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 1860
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 1864
+        }
+      },
+      {
+        "comment": "",
+        "key": "Il documento verra rimosso dal fascicolo.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 1866
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica documento",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1938
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica documento",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1897
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiorna nome, tipo e medico collegato.",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1900
+        }
+      },
+      {
+        "comment": "",
+        "key": "Collega a",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 1907
+        }
+      },
+      {
+        "comment": "",
+        "key": "Medico",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 1910
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1942
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1945
+        }
+      },
+      {
+        "comment": "",
+        "key": "Foto documento",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 2095
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi foto",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 2056
+        }
+      },
+      {
+        "comment": "",
+        "key": "Scatta una foto o scegli un'immagine gia salvata.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 2059
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 2099
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ · %@",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 2202
+        }
+      },
+      {
+        "comment": "",
+        "key": "Apri dettaglio visita",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 2245
+        }
+      },
+      {
+        "comment": "",
+        "key": "Eliminare questa visita?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 2399
+        }
+      },
+      {
+        "comment": "",
+        "key": "Visita",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 2391
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ · %@",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 2303
+        }
+      },
+      {
+        "comment": "",
+        "key": "Allegati",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 2319
+        }
+      },
+      {
+        "comment": "",
+        "key": "Rimuovi dai preferiti",
+        "location": {
+          "startingColumn": 57,
+          "startingLine": 2331
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi ai preferiti",
+        "location": {
+          "startingColumn": 83,
+          "startingLine": 2331
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica visita",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 2344
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica medico visita",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 2361
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina visita",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 2378
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 2395
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina visita",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 2400
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 2404
+        }
+      },
+      {
+        "comment": "",
+        "key": "La visita verra rimossa dal fascicolo.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 2406
+        }
+      },
+      {
+        "comment": "",
+        "key": "Allegato",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 2432
+        }
+      },
+      {
+        "comment": "",
+        "key": "Allegato della visita: %@",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 2423
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 2436
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi posto",
+        "location": {
+          "startingColumn": 45,
+          "startingLine": 2784
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica posto",
+        "location": {
+          "startingColumn": 64,
+          "startingLine": 2784
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nuovo posto",
+        "location": {
+          "startingColumn": 45,
+          "startingLine": 2746
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica posto",
+        "location": {
+          "startingColumn": 61,
+          "startingLine": 2746
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva un luogo utile per Maria o per la famiglia.",
+        "location": {
+          "startingColumn": 45,
+          "startingLine": 2749
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiorna nome, indirizzo e note del luogo.",
+        "location": {
+          "startingColumn": 99,
+          "startingLine": 2749
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tipo",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 2759
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 2788
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 2791
+        }
+      },
+      {
+        "comment": "",
+        "key": "Posto",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 2893
+        }
+      },
+      {
+        "comment": "",
+        "key": "Eliminare %@?",
+        "location": {
+          "startingColumn": 37,
+          "startingLine": 2904
+        }
+      },
+      {
+        "comment": "",
+        "key": "Apri indicazioni con",
+        "location": {
+          "startingColumn": 37,
+          "startingLine": 2913
+        }
+      },
+      {
+        "comment": "",
+        "key": "Apri indicazioni",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 2842
+        }
+      },
+      {
+        "comment": "",
+        "key": "Rimuovi dai preferiti",
+        "location": {
+          "startingColumn": 50,
+          "startingLine": 2854
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi ai preferiti",
+        "location": {
+          "startingColumn": 76,
+          "startingLine": 2854
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica posto",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 2867
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina posto",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 2879
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 2897
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina posto",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 2905
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 2909
+        }
+      },
+      {
+        "comment": "",
+        "key": "Il posto verra rimosso dal fascicolo e dai preferiti.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 2911
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 2921
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tipo",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 3002
+        }
+      },
+      {
+        "comment": "",
+        "key": "Opzioni avanzate",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 3035
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tipo e tag sono gia gestiti in automatico.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 3038
+        }
+      },
+      {
+        "comment": "",
+        "key": "Automatici",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 3063
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tag",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 3058
+        }
+      },
+      {
+        "comment": "",
+        "key": "Eliminare %@?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 3439
+        }
+      },
+      {
+        "comment": "",
+        "key": "Documento",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 3415
+        }
+      },
+      {
+        "comment": "",
+        "key": "Rimuovi dai preferiti",
+        "location": {
+          "startingColumn": 48,
+          "startingLine": 3369
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi ai preferiti",
+        "location": {
+          "startingColumn": 74,
+          "startingLine": 3369
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica",
+        "location": {
+          "startingColumn": 43,
+          "startingLine": 3386
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 3399
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina documento",
+        "location": {
+          "startingColumn": 45,
+          "startingLine": 3425
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 3429
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina documento",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 3441
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina documento personale",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 3447
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 3452
+        }
+      },
+      {
+        "comment": "",
+        "key": "Il documento verra rimosso dal fascicolo.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 3454
+        }
+      }
+    ]
+  },
+  "version": 1
+}

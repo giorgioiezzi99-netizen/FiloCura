@@ -1,0 +1,229 @@
+{
+  "" : {
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCura-primary.dia",
+    "emit-module-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCura-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCura-primary-emit-module.dia",
+    "pch" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCura-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCura-primary.swiftdeps"
+  },
+  "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Components/FiloCameraTools.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCameraTools.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCameraTools.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCameraTools.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCameraTools.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCameraTools.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCameraTools.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCameraTools.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCameraTools~partial.swiftmodule"
+  },
+  "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Components/FiloCuraComponents.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraComponents.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraComponents.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraComponents.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraComponents.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraComponents.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraComponents.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraComponents.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraComponents~partial.swiftmodule"
+  },
+  "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Components/FiloDirections.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloDirections.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloDirections.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloDirections.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloDirections.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloDirections.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloDirections.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloDirections.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloDirections~partial.swiftmodule"
+  },
+  "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Components/FiloNotificationAppDelegate.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloNotificationAppDelegate.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloNotificationAppDelegate.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloNotificationAppDelegate.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloNotificationAppDelegate.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloNotificationAppDelegate.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloNotificationAppDelegate.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloNotificationAppDelegate.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloNotificationAppDelegate~partial.swiftmodule"
+  },
+  "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Components/FiloNotificationScheduler.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloNotificationScheduler.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloNotificationScheduler.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloNotificationScheduler.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloNotificationScheduler.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloNotificationScheduler.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloNotificationScheduler.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloNotificationScheduler.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloNotificationScheduler~partial.swiftmodule"
+  },
+  "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Components/TaskSchedulePicker.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/TaskSchedulePicker.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/TaskSchedulePicker.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/TaskSchedulePicker.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/TaskSchedulePicker.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/TaskSchedulePicker.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/TaskSchedulePicker.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/TaskSchedulePicker.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/TaskSchedulePicker~partial.swiftmodule"
+  },
+  "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/ContentView.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/ContentView.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/ContentView.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/ContentView.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/ContentView.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/ContentView.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/ContentView.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/ContentView.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/ContentView~partial.swiftmodule"
+  },
+  "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Design/FiloCuraTheme.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraTheme.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraTheme.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraTheme.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraTheme.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraTheme.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraTheme.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraTheme.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraTheme~partial.swiftmodule"
+  },
+  "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/FiloCuraApp.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraApp.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraApp.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraApp.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraApp.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraApp.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraApp.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraApp.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraApp~partial.swiftmodule"
+  },
+  "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Models/FiloCuraModels.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraModels.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraModels.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraModels.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraModels.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraModels.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraModels.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraModels.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraModels~partial.swiftmodule"
+  },
+  "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Models/FiloCuraStore.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraStore.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraStore.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraStore.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraStore.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraStore.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraStore.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraStore.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraStore~partial.swiftmodule"
+  },
+  "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Models/FiloCuraWidgetBridge.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraWidgetBridge.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraWidgetBridge.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraWidgetBridge.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraWidgetBridge.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraWidgetBridge.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraWidgetBridge.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraWidgetBridge.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FiloCuraWidgetBridge~partial.swiftmodule"
+  },
+  "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Screens/AgendaView.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/AgendaView.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/AgendaView.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/AgendaView.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/AgendaView.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/AgendaView.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/AgendaView.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/AgendaView.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/AgendaView~partial.swiftmodule"
+  },
+  "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Screens/CompitiView.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/CompitiView.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/CompitiView.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/CompitiView.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/CompitiView.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/CompitiView.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/CompitiView.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/CompitiView.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/CompitiView~partial.swiftmodule"
+  },
+  "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Screens/DashboardView.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/DashboardView.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/DashboardView.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/DashboardView.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/DashboardView.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/DashboardView.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/DashboardView.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/DashboardView.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/DashboardView~partial.swiftmodule"
+  },
+  "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Screens/DiarioView.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/DiarioView.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/DiarioView.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/DiarioView.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/DiarioView.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/DiarioView.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/DiarioView.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/DiarioView.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/DiarioView~partial.swiftmodule"
+  },
+  "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Screens/FarmaciView.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FarmaciView.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FarmaciView.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FarmaciView.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FarmaciView.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FarmaciView.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FarmaciView.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FarmaciView.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FarmaciView~partial.swiftmodule"
+  },
+  "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Screens/FascicoloView.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FascicoloView.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FascicoloView.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FascicoloView.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FascicoloView.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FascicoloView.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FascicoloView.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FascicoloView.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/FascicoloView~partial.swiftmodule"
+  },
+  "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Screens/MembriView.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/MembriView.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/MembriView.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/MembriView.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/MembriView.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/MembriView.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/MembriView.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/MembriView.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/MembriView~partial.swiftmodule"
+  },
+  "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Screens/OnboardingView.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/OnboardingView.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/OnboardingView.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/OnboardingView.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/OnboardingView.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/OnboardingView.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/OnboardingView.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/OnboardingView.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/OnboardingView~partial.swiftmodule"
+  },
+  "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Screens/SpeseView.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/SpeseView.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/SpeseView.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/SpeseView.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/SpeseView.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/SpeseView.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/SpeseView.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/SpeseView.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/SpeseView~partial.swiftmodule"
+  },
+  "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/DerivedSources/GeneratedAssetSymbols.swift" : {
+    "const-values" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/GeneratedAssetSymbols.swiftconstvalues",
+    "dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/GeneratedAssetSymbols.d",
+    "diagnostics" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/GeneratedAssetSymbols.dia",
+    "index-unit-output-path" : "/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/GeneratedAssetSymbols.o",
+    "llvm-bc" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/GeneratedAssetSymbols.bc",
+    "object" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/GeneratedAssetSymbols.o",
+    "swift-dependencies" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/GeneratedAssetSymbols.swiftdeps",
+    "swiftmodule" : "/Users/giorgioiezzi/Desktop/FiloCura/build/DeviceDerivedData/Build/Intermediates.noindex/FiloCura.build/Debug-iphoneos/FiloCura.build/Objects-normal/arm64/GeneratedAssetSymbols~partial.swiftmodule"
+  }
+}

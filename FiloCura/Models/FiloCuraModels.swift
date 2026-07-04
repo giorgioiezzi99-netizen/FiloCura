@@ -6,6 +6,68 @@ enum MemberRole: String, CaseIterable, Codable {
     case badante = "Assistente"
 }
 
+enum CareAreaKind: String, CaseIterable, Identifiable, Codable {
+    case primaryCare
+    case household
+    case careCircle
+
+    var id: String { rawValue }
+
+    var symbol: String {
+        switch self {
+        case .primaryCare: "heart.text.square.fill"
+        case .household: "house.fill"
+        case .careCircle: "person.2.fill"
+        }
+    }
+
+    var sortOrder: Int {
+        switch self {
+        case .primaryCare: 0
+        case .household: 1
+        case .careCircle: 2
+        }
+    }
+}
+
+enum CareAreaAccessRole: String, CaseIterable, Identifiable, Codable {
+    case canManage = "Puo gestire"
+    case canView = "Puo vedere"
+
+    var id: String { rawValue }
+}
+
+enum AreaMoveDirection {
+    case up
+    case down
+}
+
+struct CareAreaMembership: Identifiable, Codable, Equatable {
+    var memberID: UUID
+    var accessRole: CareAreaAccessRole
+    var invitedAt: Date
+
+    var id: UUID { memberID }
+}
+
+struct CareArea: Identifiable, Codable, Equatable {
+    let id: UUID
+    var name: String
+    var kind: CareAreaKind
+    var memberships: [CareAreaMembership]
+    var isPrivateByDefault: Bool
+    var isActive: Bool
+    var createdAt: Date
+
+    func hasAccess(for memberID: UUID) -> Bool {
+        isActive && memberships.contains { $0.memberID == memberID }
+    }
+
+    func accessRole(for memberID: UUID) -> CareAreaAccessRole? {
+        memberships.first { $0.memberID == memberID }?.accessRole
+    }
+}
+
 struct CarePerson: Identifiable, Codable {
     let id: UUID
     var name: String

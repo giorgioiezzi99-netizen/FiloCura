@@ -53,7 +53,7 @@ private enum FiloNotificationCategories {
                 UNNotificationAction(
                     identifier: FiloNotificationActionID.medicationTaken,
                     title: "Segna presa",
-                    options: []
+                    options: [.authenticationRequired]
                 ),
                 UNNotificationAction(
                     identifier: FiloNotificationActionID.medicationSnooze,
@@ -116,7 +116,7 @@ private enum FiloNotificationCategories {
                 UNNotificationAction(
                     identifier: FiloNotificationActionID.taskComplete,
                     title: "Completa",
-                    options: []
+                    options: [.authenticationRequired]
                 ),
                 UNNotificationAction(
                     identifier: FiloNotificationActionID.open,
@@ -152,9 +152,7 @@ private enum FiloNotificationResponseHandler {
         guard let medicationID = uuid(in: identifier, after: "filocura.medication.") else { return }
         var didUpdate = false
         FiloCuraPersistence.update { snapshot in
-            guard let index = snapshot.medications.firstIndex(where: { $0.id == medicationID }) else { return }
-            snapshot.medications[index].todayStatus = status
-            didUpdate = true
+            didUpdate = snapshot.updateMedicationStatusEverywhere(medicationID: medicationID, status: status)
         }
         if didUpdate {
             removePendingRequests(containing: "filocura.medication.\(medicationID.uuidString)")
@@ -173,9 +171,7 @@ private enum FiloNotificationResponseHandler {
         guard let taskID = uuid(in: identifier, after: "filocura.task.") else { return }
         var didUpdate = false
         FiloCuraPersistence.update { snapshot in
-            guard let index = snapshot.tasks.firstIndex(where: { $0.id == taskID }) else { return }
-            snapshot.tasks[index].status = .done
-            didUpdate = true
+            didUpdate = snapshot.updateTaskStatusEverywhere(taskID: taskID, status: .done)
         }
         if didUpdate {
             removePendingRequests(containing: "filocura.task.\(taskID.uuidString)")

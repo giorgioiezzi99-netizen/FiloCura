@@ -94,6 +94,42 @@ struct FiloScheduledNotification: Identifiable, Equatable {
         }
         return values
     }
+
+    var privacySafeTitle: String {
+        switch kind {
+        case .appointment: "Promemoria agenda"
+        case .medication: "Promemoria farmaco"
+        case .task: "Compito in scadenza"
+        case .doctorNote: "Aggiornamento familiare"
+        case .expense: "Aggiornamento spese"
+        }
+    }
+
+    var privacySafeSubtitle: String {
+        priority == .high || priority == .critical ? "\(priority.label) priorita" : kind.notificationSummaryArgument
+    }
+
+    var privacySafeBody: String {
+        switch kind {
+        case .appointment:
+            "Apri FiloCura per vedere dettagli, orario e indicazioni."
+        case .medication:
+            "Apri FiloCura per vedere la terapia e segnare la presa."
+        case .task:
+            "Apri FiloCura per vedere il compito e completarlo."
+        case .doctorNote:
+            "Apri FiloCura per leggere l'aggiornamento."
+        case .expense:
+            "Apri FiloCura per controllare spese e rimborsi."
+        }
+    }
+
+    var privacySafeUserInfo: [String: String] {
+        var values = userInfo
+        values[FiloNotificationUserInfoKey.memberName] = "Famiglia"
+        values[FiloNotificationUserInfoKey.meta] = "Dettagli disponibili solo nell'app."
+        return values
+    }
 }
 
 final class FiloLocalNotificationScheduler {
@@ -127,6 +163,7 @@ final class FiloLocalNotificationScheduler {
             events: store.events,
             tasks: store.tasks,
             members: store.members,
+            assistedPersonName: store.person.name,
             now: Date(),
             calendar: .current
         )
@@ -155,11 +192,12 @@ final class FiloLocalNotificationScheduler {
         events: [CareEvent],
         tasks: [CareTask],
         members: [FamilyMember],
+        assistedPersonName: String = "Maria",
         now: Date,
         calendar: Calendar
     ) -> [FiloScheduledNotification] {
         let memberNames = Dictionary(uniqueKeysWithValues: members.map { ($0.id, $0.name) })
-        let medicationItems = medications.flatMap { medicationSchedule(for: $0, now: now, calendar: calendar) }
+        let medicationItems = medications.flatMap { medicationSchedule(for: $0, assistedPersonName: assistedPersonName, now: now, calendar: calendar) }
         let eventItems = events
             .filter { $0.status != .completed }
             .flatMap { eventSchedule(for: $0, memberNames: memberNames, now: now, calendar: calendar) }
@@ -211,15 +249,15 @@ final class FiloLocalNotificationScheduler {
 
     private static func request(for item: FiloScheduledNotification, capabilities: FiloNotificationCapabilities) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
-        content.title = item.title
-        content.subtitle = item.subtitle
-        content.body = item.body
+        content.title = item.privacySafeTitle
+        content.subtitle = item.privacySafeSubtitle
+        content.body = item.privacySafeBody
         content.sound = .default
         content.threadIdentifier = item.threadIdentifier
         content.categoryIdentifier = item.kind.rawValue
         content.targetContentIdentifier = item.relatedItemID?.uuidString ?? item.kind.rawValue
         content.relevanceScore = item.priority.relevanceScore
-        content.userInfo = item.userInfo
+        content.userInfo = item.privacySafeUserInfo
 
         if item.priority == .critical, capabilities.allowsCritical {
             content.interruptionLevel = .critical
@@ -234,14 +272,14 @@ final class FiloLocalNotificationScheduler {
         return UNNotificationRequest(identifier: item.id, content: content, trigger: trigger)
     }
 
-    private static func medicationSchedule(for medication: Medication, now: Date, calendar: Calendar) -> [FiloScheduledNotification] {
+    private static func medicationSchedule(for medication: Medication, assistedPersonName: String, now: Date, calendar: Calendar) -> [FiloScheduledNotification] {
         guard let time = timeComponents(from: medication.timeText),
               !hasEnded(medication.endDate, now: now, calendar: calendar) else {
             return []
         }
 
         let weekdays = weekdayComponents(from: medication.frequency)
-        let memberName = "Maria"
+        let memberName = assistedPersonName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Famiglia" : assistedPersonName.trimmingCharacters(in: .whitespacesAndNewlines)
         let body = "\(medication.name) · \(medication.dosage) · ore \(medication.timeText)"
         let title = "Farmaco da prendere"
         let subtitle = "\(memberName) · Promemoria terapia"
@@ -342,14 +380,19 @@ final class FiloLocalNotificationScheduler {
         let priority = FiloNotificationPriority(taskPriority: event.priority, status: event.status)
         let categoryTitle = event.category.notificationCategoryTitle
         let titlePrefix = event.category == .visitaMedica || event.category == .esame ? event.title : "\(categoryTitle): \(event.title)"
+        let reminderLeadMinutes = eventReminderLeadMinutes(for: event.notes)
 
         var items: [FiloScheduledNotification] = []
-        if let reminderDate = calendar.date(byAdding: .minute, value: -30, to: eventDate),
-           reminderDate > now {
+        for leadMinutes in reminderLeadMinutes {
+            guard let reminderDate = calendar.date(byAdding: .minute, value: -leadMinutes, to: eventDate),
+                  reminderDate > now else {
+                continue
+            }
+
             items.append(
                 oneTimeNotification(
-                    id: "\(identifierPrefix)event.\(event.id.uuidString).before30",
-                    title: "\(titlePrefix) tra 30 min",
+                    id: "\(identifierPrefix)event.\(event.id.uuidString).before\(leadMinutes)",
+                    title: "\(titlePrefix) \(reminderLeadTitle(for: leadMinutes))",
                     subtitle: "\(assignedName) · \(categoryTitle)",
                     body: baseBody,
                     date: reminderDate,
@@ -385,6 +428,61 @@ final class FiloLocalNotificationScheduler {
             )
         )
         return items
+    }
+
+    private static func eventReminderLeadMinutes(for notes: String) -> [Int] {
+        let reminderLines = notes
+            .components(separatedBy: .newlines)
+            .filter {
+                $0.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+                    .contains("promemoria")
+            }
+
+        guard !reminderLines.isEmpty else { return [30] }
+
+        let normalized = reminderLines
+            .joined(separator: " ")
+            .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+            .lowercased()
+
+        let pattern = #"(\d+)\s*(min|mins|minuto|minuti|ora|ore|h|giorno|giorni)"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+
+        let range = NSRange(normalized.startIndex..<normalized.endIndex, in: normalized)
+        let matches = regex.matches(in: normalized, range: range)
+        let minutes = matches.compactMap { match -> Int? in
+            guard let valueRange = Range(match.range(at: 1), in: normalized),
+                  let unitRange = Range(match.range(at: 2), in: normalized),
+                  let value = Int(normalized[valueRange]) else {
+                return nil
+            }
+
+            let unit = String(normalized[unitRange])
+            if unit.hasPrefix("giorn") {
+                return value * 24 * 60
+            }
+            if unit == "ora" || unit == "ore" || unit == "h" {
+                return value * 60
+            }
+            return value
+        }
+        .filter { $0 > 0 }
+
+        return Array(Set(minutes)).sorted()
+    }
+
+    private static func reminderLeadTitle(for minutes: Int) -> String {
+        if minutes >= 24 * 60, minutes % (24 * 60) == 0 {
+            let days = minutes / (24 * 60)
+            return days == 1 ? "tra 1 giorno" : "tra \(days) giorni"
+        }
+
+        if minutes >= 60, minutes % 60 == 0 {
+            let hours = minutes / 60
+            return hours == 1 ? "tra 1 ora" : "tra \(hours) ore"
+        }
+
+        return "tra \(minutes) min"
     }
 
     private static func taskSchedule(

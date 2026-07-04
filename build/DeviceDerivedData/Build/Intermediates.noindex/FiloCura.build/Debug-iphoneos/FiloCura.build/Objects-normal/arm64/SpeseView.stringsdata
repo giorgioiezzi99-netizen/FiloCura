@@ -1,0 +1,424 @@
+{
+  "source": "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Screens/SpeseView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Spese",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 23
+        }
+      },
+      {
+        "comment": "",
+        "key": "Costi condivisi e rimborsi",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 26
+        }
+      },
+      {
+        "comment": "",
+        "key": "Riepilogo mese",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 133
+        }
+      },
+      {
+        "comment": "",
+        "key": "Budget famiglia %@",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 136
+        }
+      },
+      {
+        "comment": "",
+        "key": "Speso finora",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 151
+        }
+      },
+      {
+        "comment": "",
+        "key": "Residuo",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 164
+        }
+      },
+      {
+        "comment": "",
+        "key": "Rimborsi %@",
+        "location": {
+          "startingColumn": 41,
+          "startingLine": 185
+        }
+      },
+      {
+        "comment": "",
+        "key": "Filtri spese",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 237
+        }
+      },
+      {
+        "comment": "",
+        "key": "Periodo",
+        "location": {
+          "startingColumn": 25,
+          "startingLine": 227
+        }
+      },
+      {
+        "comment": "",
+        "key": "Categorie",
+        "location": {
+          "startingColumn": 25,
+          "startingLine": 231
+        }
+      },
+      {
+        "comment": "",
+        "key": "Solo questo mese",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 228
+        }
+      },
+      {
+        "comment": "",
+        "key": "Mostra spese da rivedere",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 229
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 240
+        }
+      },
+      {
+        "comment": "",
+        "key": "Categorie",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 264
+        }
+      },
+      {
+        "comment": "",
+        "key": "Questo mese",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 267
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tutte",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 280
+        }
+      },
+      {
+        "comment": "",
+        "key": "totale",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 374
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ · %@",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 424
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nessuna spesa",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 462
+        }
+      },
+      {
+        "comment": "",
+        "key": "Cambia categoria o aggiungi una nuova spesa.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 465
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nessun rimborso aperto",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 479
+        }
+      },
+      {
+        "comment": "",
+        "key": "Quando una spesa sara divisa, i rimborsi compariranno qui.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 482
+        }
+      },
+      {
+        "comment": "",
+        "key": "Eliminare %@?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 596
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dettaglio spesa",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 584
+        }
+      },
+      {
+        "comment": "",
+        "key": "Azioni",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 546
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 553
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 565
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 588
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina spesa",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 597
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 601
+        }
+      },
+      {
+        "comment": "",
+        "key": "Divisione",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 630
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ha anticipato la spesa",
+        "location": {
+          "startingColumn": 63,
+          "startingLine": 652
+        }
+      },
+      {
+        "comment": "",
+        "key": "Quota da rimborsare",
+        "location": {
+          "startingColumn": 90,
+          "startingLine": 652
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tipo divisione",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 696
+        }
+      },
+      {
+        "comment": "",
+        "key": "Chi partecipa",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 721
+        }
+      },
+      {
+        "comment": "",
+        "key": "Chi ha pagato",
+        "location": {
+          "startingColumn": 46,
+          "startingLine": 739
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ deve %@ ad %@",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 869
+        }
+      },
+      {
+        "comment": "",
+        "key": "Pagato",
+        "location": {
+          "startingColumn": 46,
+          "startingLine": 880
+        }
+      },
+      {
+        "comment": "",
+        "key": "Segna pagato",
+        "location": {
+          "startingColumn": 57,
+          "startingLine": 880
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nuova spesa",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1005
+        }
+      },
+      {
+        "comment": "",
+        "key": "Categoria",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 954
+        }
+      },
+      {
+        "comment": "",
+        "key": "Pagata da",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 963
+        }
+      },
+      {
+        "comment": "",
+        "key": "Note per la famiglia",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 986
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1009
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1012
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica spesa",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1254
+        }
+      },
+      {
+        "comment": "",
+        "key": "Categoria",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 1203
+        }
+      },
+      {
+        "comment": "",
+        "key": "Pagata da",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 1212
+        }
+      },
+      {
+        "comment": "",
+        "key": "Note per la famiglia",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 1243
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1258
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1261
+        }
+      },
+      {
+        "comment": "",
+        "key": "Rimuovi ricevuta",
+        "location": {
+          "startingColumn": 33,
+          "startingLine": 1488
+        }
+      }
+    ]
+  },
+  "version": 1
+}

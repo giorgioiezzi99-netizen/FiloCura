@@ -837,46 +837,173 @@
     }
 
     .app-showcase {
-      color: #ffffff;
+      color: var(--navy);
       background:
-        radial-gradient(circle at 78% 8%, rgba(20, 184, 166, 0.24), transparent 30%),
-        linear-gradient(145deg, #07121f 0%, #0d1b2a 52%, #062f35 100%);
+        linear-gradient(180deg, #fffefa 0%, #eff9f6 54%, #e8f4f2 100%);
       overflow: hidden;
     }
 
-    .app-showcase .section-label {
-      color: #77ded2;
+    .app-showcase-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 34px;
+      align-items: end;
     }
 
-    .app-showcase .section-lede {
-      color: rgba(255, 255, 255, 0.68);
+    .app-showcase .section-label {
+      color: var(--teal-deep);
     }
 
     .app-showcase h2 {
-      color: #ffffff;
+      color: var(--navy);
     }
 
     .app-showcase h2 em {
-      color: #77ded2;
+      color: var(--teal-deep);
+    }
+
+    .app-showcase .section-lede {
+      color: var(--muted);
+    }
+
+    .app-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+      max-width: 430px;
+    }
+
+    .app-pill {
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 15px;
+      border-radius: 999px;
+      color: var(--navy);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(13, 27, 42, 0.09);
+      box-shadow: 0 12px 28px rgba(13, 27, 42, 0.06);
+      font-size: 0.84rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .app-pill::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 0 5px rgba(20, 184, 166, 0.12);
+    }
+
+    .app-pill:nth-child(2)::before {
+      background: var(--coral);
+      box-shadow: 0 0 0 5px rgba(255, 107, 107, 0.12);
+    }
+
+    .app-pill:nth-child(3)::before {
+      background: var(--amber);
+      box-shadow: 0 0 0 5px rgba(233, 149, 47, 0.13);
     }
 
     .screen-grid {
       display: grid;
-      grid-template-columns: minmax(300px, 0.86fr) minmax(0, 1.14fr);
-      gap: 42px;
-      align-items: center;
-      margin-top: 48px;
+      grid-template-columns: minmax(420px, 0.95fr) minmax(0, 1.05fr);
+      gap: 24px;
+      align-items: stretch;
+      margin-top: 44px;
     }
 
     .screen-feature {
       display: grid;
-      justify-items: center;
-      gap: 18px;
+      grid-template-columns: minmax(0, 0.78fr) minmax(260px, 0.7fr);
+      gap: 26px;
+      align-items: end;
+      position: relative;
+      padding: 34px;
+      border-radius: 38px;
+      color: #ffffff;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 34%),
+        linear-gradient(145deg, #0d1b2a 0%, #0d4051 58%, #06343a 100%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 28px 76px rgba(13, 27, 42, 0.22);
+      overflow: hidden;
+    }
+
+    .screen-feature::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 34%;
+      background: linear-gradient(180deg, transparent, rgba(20, 184, 166, 0.14));
+      pointer-events: none;
+    }
+
+    .screen-feature-copy {
+      position: relative;
+      z-index: 2;
+      align-self: start;
+    }
+
+    .screen-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      color: #77ded2;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      font-size: 0.76rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .screen-feature-copy strong {
+      display: block;
+      margin-top: 20px;
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 2rem;
+      line-height: 1.05;
+      font-weight: 750;
+    }
+
+    .screen-feature-copy p {
+      margin-top: 14px;
+      color: rgba(255, 255, 255, 0.72);
+      line-height: 1.65;
+      font-weight: 750;
+    }
+
+    .screen-feature-list {
+      display: grid;
+      gap: 10px;
+      margin: 22px 0 0;
+      padding: 0;
+      list-style: none;
+      color: rgba(255, 255, 255, 0.78);
+      font-weight: 850;
+    }
+
+    .screen-feature-list li {
+      display: flex;
+      align-items: center;
+      gap: 9px;
     }
 
     .device-frame {
       position: relative;
-      width: min(330px, 100%);
+      z-index: 2;
+      width: min(342px, 100%);
+      justify-self: center;
       padding: 10px;
       border-radius: 44px;
       background: linear-gradient(145deg, #f6fbff 0%, #273444 8%, #101826 55%, #050b12 100%);
@@ -903,62 +1030,50 @@
       width: 100%;
       aspect-ratio: 368 / 800;
       object-fit: cover;
+      object-position: top center;
       border-radius: 34px;
       background: #fffefa;
-    }
-
-    .screen-caption {
-      max-width: 380px;
-      text-align: center;
-    }
-
-    .screen-caption strong {
-      display: block;
-      color: #ffffff;
-      font-size: 1.3rem;
-      font-weight: 900;
-    }
-
-    .screen-caption span {
-      display: block;
-      margin-top: 8px;
-      color: rgba(255, 255, 255, 0.66);
-      line-height: 1.55;
-      font-weight: 700;
     }
 
     .screen-list {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
+      gap: 14px;
     }
 
     .screen-card {
       display: grid;
-      grid-template-columns: 88px 1fr;
-      gap: 15px;
+      grid-template-columns: 94px 1fr;
+      gap: 16px;
       align-items: center;
-      padding: 12px;
+      min-height: 146px;
+      padding: 13px;
       border-radius: 26px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.18);
-      min-height: 134px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(13, 27, 42, 0.09);
+      box-shadow: 0 16px 38px rgba(13, 27, 42, 0.07);
+      transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+    }
+
+    .screen-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(20, 184, 166, 0.24);
+      box-shadow: 0 22px 48px rgba(13, 27, 42, 0.11);
     }
 
     .screen-card img {
-      width: 88px;
-      height: 110px;
+      width: 94px;
+      height: 118px;
       object-fit: cover;
       object-position: top center;
       border-radius: 18px;
       background: #fffefa;
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 12px 26px rgba(13, 27, 42, 0.13);
     }
 
     .screen-card strong {
       display: block;
-      color: #ffffff;
+      color: var(--navy);
       font-size: 1rem;
       line-height: 1.2;
       font-weight: 900;
@@ -967,7 +1082,7 @@
     .screen-card span {
       display: block;
       margin-top: 7px;
-      color: rgba(255, 255, 255, 0.62);
+      color: var(--muted);
       font-size: 0.88rem;
       line-height: 1.45;
       font-weight: 700;
@@ -1874,6 +1989,14 @@
         grid-template-columns: 1fr;
       }
 
+      .app-showcase-head {
+        grid-template-columns: 1fr;
+      }
+
+      .app-pill-row {
+        justify-content: flex-start;
+      }
+
       .spaces-header,
       .space-layout {
         grid-template-columns: 1fr;
@@ -1885,6 +2008,7 @@
 
       .screen-feature {
         order: -1;
+        grid-template-columns: minmax(0, 0.78fr) minmax(260px, 0.62fr);
       }
 
       .feature-card.primary {
@@ -2018,6 +2142,16 @@
       .screen-grid {
         margin-top: 36px;
         gap: 32px;
+      }
+
+      .screen-feature {
+        grid-template-columns: 1fr;
+        padding: 24px;
+        border-radius: 30px;
+      }
+
+      .screen-feature-copy strong {
+        font-size: 1.62rem;
       }
 
       .device-frame {
@@ -2364,49 +2498,62 @@
 
       <section class="section app-showcase" id="app-screens">
         <div class="section-inner">
-          <div class="rv">
-            <div class="section-label">Dentro l'app</div>
-            <h2>Screenshot reali dal simulatore, <em>per vedere come funziona.</em></h2>
-            <p class="section-lede">Queste schermate arrivano direttamente dall'app iOS FiloCura: mostrano i flussi principali che una famiglia usa ogni giorno.</p>
+          <div class="app-showcase-head">
+            <div class="rv">
+              <div class="section-label">Dentro l'app</div>
+              <h2>Schermate reali, <em>organizzate come una giornata di cura.</em></h2>
+              <p class="section-lede">Dalla vista Oggi ai dettagli di agenda, farmaci, spese e diario: ogni schermata mette in primo piano l'azione successiva, senza cercarla nelle chat.</p>
+            </div>
+            <div class="app-pill-row" aria-label="Punti chiave delle schermate">
+              <span class="app-pill">Vista quotidiana</span>
+              <span class="app-pill">Azioni rapide</span>
+              <span class="app-pill">Storico ordinato</span>
+            </div>
           </div>
 
           <div class="screen-grid">
-            <div class="screen-feature rv d1">
+            <div class="screen-feature">
+              <div class="screen-feature-copy">
+                <span class="screen-eyebrow">Vista principale</span>
+                <strong>Oggi mostra subito cosa richiede attenzione.</strong>
+                <p>Farmaci, prossime scadenze, compiti e scorciatoie restano nello stesso punto, cosi la famiglia vede cosa e aperto prima di chiamarsi.</p>
+                <ul class="screen-feature-list">
+                  <li><span class="check">✓</span>Priorita del giorno</li>
+                  <li><span class="check">✓</span>Azioni veloci</li>
+                  <li><span class="check">✓</span>Contesto della persona assistita</li>
+                </ul>
+              </div>
               <div class="device-frame">
                 <img src="assets/app-screens/oggi.jpg" alt="Schermata Oggi dell'app FiloCura con riepilogo farmaci, compiti e attivita" loading="lazy" />
-              </div>
-              <div class="screen-caption">
-                <strong>Oggi</strong>
-                <span>La vista quotidiana mette in evidenza farmaci da controllare, prossime scadenze e azioni rapide.</span>
               </div>
             </div>
 
             <div class="screen-list">
-              <article class="screen-card rv d1">
+              <article class="screen-card">
                 <img src="assets/app-screens/agenda.jpg" alt="Schermata Agenda dell'app FiloCura" loading="lazy" />
                 <div><strong>Agenda</strong><span>Visite, farmaci e turni raccolti in un calendario condiviso.</span></div>
               </article>
-              <article class="screen-card rv d2">
+              <article class="screen-card">
                 <img src="assets/app-screens/fascicolo.jpg" alt="Schermata Fascicolo dell'app FiloCura" loading="lazy" />
                 <div><strong>Fascicolo</strong><span>Medici, visite e documenti sempre pronti quando servono.</span></div>
               </article>
-              <article class="screen-card rv d2">
+              <article class="screen-card">
                 <img src="assets/app-screens/farmaci.jpg" alt="Schermata Farmaci dell'app FiloCura" loading="lazy" />
                 <div><strong>Farmaci</strong><span>Dosi, terapia di oggi e promemoria visibili alla famiglia.</span></div>
               </article>
-              <article class="screen-card rv d3">
+              <article class="screen-card">
                 <img src="assets/app-screens/spese.jpg" alt="Schermata Spese dell'app FiloCura" loading="lazy" />
                 <div><strong>Spese</strong><span>Costi condivisi, budget, categorie e rimborsi in ordine.</span></div>
               </article>
-              <article class="screen-card rv d3">
+              <article class="screen-card">
                 <img src="assets/app-screens/compiti.jpg" alt="Schermata Compiti dell'app FiloCura" loading="lazy" />
                 <div><strong>Compiti</strong><span>Chi fa cosa, entro quando, con commenti e priorita.</span></div>
               </article>
-              <article class="screen-card rv d4">
+              <article class="screen-card">
                 <img src="assets/app-screens/diario.jpg" alt="Schermata Diario dell'app FiloCura" loading="lazy" />
                 <div><strong>Diario</strong><span>Aggiornamenti quotidiani su salute, pasti, farmaci e umore.</span></div>
               </article>
-              <article class="screen-card rv d4">
+              <article class="screen-card">
                 <img src="assets/app-screens/membri.jpg" alt="Schermata Membri dell'app FiloCura" loading="lazy" />
                 <div><strong>Membri</strong><span>Cerchia privata, ruoli familiari e contatti di riferimento.</span></div>
               </article>
@@ -2643,14 +2790,22 @@
     const backdrop = document.getElementById("modalBackdrop");
     const form = document.getElementById("signupForm");
     const formNote = document.getElementById("formNote");
+    const appScreens = document.getElementById("app-screens");
 
     const setScrollState = () => {
       const y = window.scrollY || 0;
+      const appScreensRect = appScreens ? appScreens.getBoundingClientRect() : null;
+      const appScreensVisible = appScreensRect && appScreensRect.top < window.innerHeight * 0.82 && appScreensRect.bottom > 120;
       nav.classList.toggle("is-scrolled", y > 48);
-      stickyCta.classList.toggle("is-visible", y > 620);
+      stickyCta.classList.toggle("is-visible", y > 620 && !appScreensVisible);
     };
 
     window.addEventListener("scroll", setScrollState, { passive: true });
+    window.addEventListener("load", () => {
+      requestAnimationFrame(setScrollState);
+      setTimeout(setScrollState, 120);
+    });
+    window.addEventListener("hashchange", () => setTimeout(setScrollState, 120));
     setScrollState();
 
     const revealObserver = new IntersectionObserver((entries) => {

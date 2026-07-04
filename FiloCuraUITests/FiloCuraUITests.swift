@@ -35,7 +35,7 @@ final class FiloCuraUITests: XCTestCase {
         app = launchApp(on: "Agenda")
         assertVisible("Agenda", in: app)
         tapButton("Mese", in: app)
-        assertVisible("Maggio 2026", in: app)
+        assertVisible(currentMonthTitle(), in: app)
         tapButton("Giorno", in: app)
         tapButton("Aggiungi", in: app)
         assertVisible("Nuovo evento", in: app)
@@ -94,7 +94,7 @@ final class FiloCuraUITests: XCTestCase {
 
         app = launchApp(on: "Membri")
         assertVisible("Membri", in: app)
-        tapButton("Aggiungi", in: app)
+        tapButton("Invita membro", in: app)
         assertVisible("Invita membro", in: app)
         dismissSheet(in: app)
         app.terminate()
@@ -125,6 +125,14 @@ final class FiloCuraUITests: XCTestCase {
             staticText.waitForExistence(timeout: timeout) || button.waitForExistence(timeout: 0.2) || navBar.waitForExistence(timeout: 0.2),
             "Expected visible text: \(text)"
         )
+    }
+
+    private func currentMonthTitle() -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "it_IT")
+        formatter.dateFormat = "LLLL yyyy"
+        let value = formatter.string(from: Date())
+        return value.prefix(1).uppercased() + value.dropFirst()
     }
 
     @MainActor

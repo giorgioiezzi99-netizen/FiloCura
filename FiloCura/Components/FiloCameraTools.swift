@@ -37,17 +37,23 @@ struct FiloScannedDocument {
 }
 
 enum FiloDocumentStorage {
+    private static let maxImportedFileBytes = 25 * 1024 * 1024
+    private static let maxStoredImageBytes = 8 * 1024 * 1024
+
     static func storedFileURL(named fileName: String) -> URL? {
         let trimmed = fileName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
 
-        if let url = URL(string: trimmed), url.isFileURL, FileManager.default.fileExists(atPath: url.path) {
+        if let url = URL(string: trimmed),
+           url.isFileURL,
+           isManagedUploadURL(url),
+           FileManager.default.fileExists(atPath: url.path) {
             return url
         }
 
         guard let directory = uploadsDirectory() else { return nil }
-        let directURL = directory.appendingPathComponent(trimmed)
-        if FileManager.default.fileExists(atPath: directURL.path) {
+        let directURL = directory.appendingPathComponent(trimmed).standardizedFileURL
+        if isManagedUploadURL(directURL), FileManager.default.fileExists(atPath: directURL.path) {
             return directURL
         }
 
@@ -69,6 +75,9 @@ enum FiloDocumentStorage {
         }
 
         guard let directory = uploadsDirectory() else { return nil }
+        if let sourceSize = fileSize(at: sourceURL), sourceSize > maxImportedFileBytes {
+            return nil
+        }
         let fileName = sanitizedFileName(preferredName?.isEmpty == false ? preferredName! : sourceURL.lastPathComponent, fallback: "documento.pdf")
         let destination = uniqueURL(in: directory, fileName: fileName)
 
@@ -77,9 +86,13 @@ enum FiloDocumentStorage {
                 try FileManager.default.removeItem(at: destination)
             }
             try FileManager.default.copyItem(at: sourceURL, to: destination)
+            try FileManager.default.applyFiloCompleteProtection(to: destination)
             return destination
         } catch {
-            if let data = try? Data(contentsOf: sourceURL), (try? data.write(to: destination, options: [.atomic])) != nil {
+            if let data = try? Data(contentsOf: sourceURL),
+               data.count <= maxImportedFileBytes,
+               (try? data.write(to: destination, options: .filoProtectedWrite)) != nil {
+                try? FileManager.default.applyFiloCompleteProtection(to: destination)
                 return destination
             }
             return nil
@@ -87,10 +100,12 @@ enum FiloDocumentStorage {
     }
 
     static func saveImageData(_ data: Data, preferredName: String) -> URL? {
+        guard data.count <= maxStoredImageBytes else { return nil }
         guard let directory = uploadsDirectory() else { return nil }
         let destination = uniqueURL(in: directory, fileName: sanitizedFileName(preferredName, fallback: "foto-documento.jpg"))
         do {
-            try data.write(to: destination, options: [.atomic])
+            try data.write(to: destination, options: .filoProtectedWrite)
+            try FileManager.default.applyFiloCompleteProtection(to: destination)
             return destination
         } catch {
             return nil
@@ -99,7 +114,7 @@ enum FiloDocumentStorage {
 
     #if canImport(UIKit)
     static func saveImage(_ image: UIImage, preferredName: String) -> (fileURL: URL?, imageData: Data?) {
-        guard let data = image.jpegData(compressionQuality: 0.88) else { return (nil, nil) }
+        guard let data = compressedJPEGData(for: image) else { return (nil, nil) }
         return (saveImageData(data, preferredName: preferredName), data)
     }
     #endif
@@ -116,10 +131,12 @@ enum FiloDocumentStorage {
             }
         }
 
+        guard data.count <= maxImportedFileBytes else { return nil }
         guard let directory = uploadsDirectory() else { return nil }
         let destination = uniqueURL(in: directory, fileName: sanitizedFileName(preferredName, fallback: "scansione.pdf"))
         do {
-            try data.write(to: destination, options: [.atomic])
+            try data.write(to: destination, options: .filoProtectedWrite)
+            try FileManager.default.applyFiloCompleteProtection(to: destination)
             return destination
         } catch {
             return nil
@@ -143,11 +160,22 @@ enum FiloDocumentStorage {
         guard let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return nil }
         let directory = documents.appendingPathComponent("FiloCuraUploads", isDirectory: true)
         do {
-            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            try FileManager.default.createProtectedDirectory(at: directory)
             return directory
         } catch {
             return nil
         }
+    }
+
+    static func deleteStoredFile(named fileName: String) {
+        guard let fileURL = storedFileURL(named: fileName) else { return }
+        deleteStoredFile(at: fileURL)
+    }
+
+    static func deleteStoredFile(at fileURL: URL) {
+        let url = fileURL.standardizedFileURL
+        guard isManagedUploadURL(url), FileManager.default.fileExists(atPath: url.path) else { return }
+        try? FileManager.default.removeItem(at: url)
     }
 
     private static func uniqueURL(in directory: URL, fileName: String) -> URL {
@@ -179,6 +207,27 @@ enum FiloDocumentStorage {
     private static func isImageFile(_ url: URL) -> Bool {
         ["jpg", "jpeg", "png", "heic", "heif"].contains(url.pathExtension.lowercased())
     }
+
+    private static func isManagedUploadURL(_ url: URL) -> Bool {
+        guard let directory = uploadsDirectory()?.standardizedFileURL else { return false }
+        return url.standardizedFileURL.path.hasPrefix(directory.path + "/")
+    }
+
+    private static func fileSize(at url: URL) -> Int? {
+        try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize
+    }
+
+    #if canImport(UIKit)
+    private static func compressedJPEGData(for image: UIImage) -> Data? {
+        for quality in stride(from: 0.86, through: 0.42, by: -0.14) {
+            guard let data = image.jpegData(compressionQuality: quality) else { continue }
+            if data.count <= maxStoredImageBytes {
+                return data
+            }
+        }
+        return nil
+    }
+    #endif
 }
 
 struct FiloDocumentPreviewCard: View {
@@ -664,7 +713,7 @@ struct FiloDocumentScannerView: UIViewControllerRepresentable {
 #endif
 
 struct FiloScannerUnavailableSheet: View {
-    let addDemoScan: () -> Void
+    let close: () -> Void
     let onCancel: () -> Void
 
     var body: some View {
@@ -682,9 +731,9 @@ struct FiloScannerUnavailableSheet: View {
                 }
 
                 Button {
-                    addDemoScan()
+                    close()
                 } label: {
-                    Label("Aggiungi scansione demo", systemImage: "plus")
+                    Label("Ho capito", systemImage: "checkmark")
                         .font(.system(size: 17, weight: .bold, design: .rounded))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)

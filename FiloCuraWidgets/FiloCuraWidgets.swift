@@ -35,6 +35,8 @@ private enum FiloCuraWidgetShared {
 
 private struct FiloCuraWidgetSnapshot: Codable {
     var generatedAt: Date
+    var areaID: String?
+    var areaName: String?
     var assistedPersonName: String
     var displayDate: String
     var nextMedication: FiloCuraWidgetMedication?
@@ -45,6 +47,8 @@ private struct FiloCuraWidgetSnapshot: Codable {
 
     static let fallback = FiloCuraWidgetSnapshot(
         generatedAt: .now,
+        areaID: nil,
+        areaName: "Cura di Maria",
         assistedPersonName: "Maria Rossi",
         displayDate: "Oggi",
         nextMedication: FiloCuraWidgetMedication(id: nil, name: "Metformina", time: "13:00", status: "Da prendere", isDone: false),
@@ -153,6 +157,7 @@ private struct FiloCuraWidgetAction: Codable, Identifiable {
     var id: UUID
     var createdAt: Date
     var kind: Kind
+    var areaID: String?
     var medicationID: String?
     var medicationName: String?
     var medicationTime: String?
@@ -167,8 +172,7 @@ private enum FiloCuraWidgetBridge {
 
     static func loadSnapshot() -> FiloCuraWidgetSnapshot {
         let sharedData = sharedDefaults?.data(forKey: FiloCuraWidgetShared.snapshotKey)
-        let fallbackData = UserDefaults.standard.data(forKey: FiloCuraWidgetShared.snapshotKey)
-        guard let data = sharedData ?? fallbackData,
+        guard let data = sharedData,
               let snapshot = try? JSONDecoder().decode(FiloCuraWidgetSnapshot.self, from: data) else {
             return resolvedSnapshot(.fallback, now: .now)
         }
@@ -201,6 +205,7 @@ private enum FiloCuraWidgetBridge {
                 id: UUID(),
                 createdAt: .now,
                 kind: .markMedicationTaken,
+                areaID: snapshot.areaID,
                 medicationID: medication.id,
                 medicationName: medication.name,
                 medicationTime: medication.time
@@ -211,7 +216,6 @@ private enum FiloCuraWidgetBridge {
     private static func save(_ snapshot: FiloCuraWidgetSnapshot) {
         guard let data = try? JSONEncoder().encode(snapshot) else { return }
         sharedDefaults?.set(data, forKey: FiloCuraWidgetShared.snapshotKey)
-        sharedDefaults?.synchronize()
         WidgetCenter.shared.reloadAllTimelines()
     }
 
@@ -313,7 +317,6 @@ private enum FiloCuraWidgetBridge {
         actions.append(action)
         guard let data = try? JSONEncoder().encode(actions) else { return }
         sharedDefaults?.set(data, forKey: FiloCuraWidgetShared.actionQueueKey)
-        sharedDefaults?.synchronize()
     }
 
     private static func pendingActions() -> [FiloCuraWidgetAction] {
@@ -329,6 +332,7 @@ private enum FiloCuraWidgetBridge {
 struct MarkNextMedicationTakenIntent: AppIntent {
     static var title: LocalizedStringResource = "Segna farmaco preso"
     static var description = IntentDescription("Segna il prossimo farmaco come preso.")
+    static var openAppWhenRun = true
 
     func perform() async throws -> some IntentResult {
         FiloCuraWidgetBridge.markNextMedicationTaken()
@@ -348,12 +352,35 @@ private enum FiloCuraWidgetKind {
 }
 
 private enum WidgetDeepLink {
-    static let oggi = URL(string: "filocura://oggi")!
-    static let farmaci = URL(string: "filocura://farmaci")!
-    static let agenda = URL(string: "filocura://agenda")!
-    static let famiglia = URL(string: "filocura://famiglia")!
-    static let compiti = URL(string: "filocura://compiti")!
-    static let spese = URL(string: "filocura://spese")!
+    static func oggi(for snapshot: FiloCuraWidgetSnapshot) -> URL {
+        url(for: "oggi", snapshot: snapshot)
+    }
+
+    static func farmaci(for snapshot: FiloCuraWidgetSnapshot) -> URL {
+        url(for: "farmaci", snapshot: snapshot)
+    }
+
+    static func agenda(for snapshot: FiloCuraWidgetSnapshot) -> URL {
+        url(for: "agenda", snapshot: snapshot)
+    }
+
+    static func famiglia(for snapshot: FiloCuraWidgetSnapshot) -> URL {
+        url(for: "famiglia", snapshot: snapshot)
+    }
+
+    static func compiti(for snapshot: FiloCuraWidgetSnapshot) -> URL {
+        url(for: "compiti", snapshot: snapshot)
+    }
+
+    private static func url(for route: String, snapshot: FiloCuraWidgetSnapshot) -> URL {
+        var components = URLComponents()
+        components.scheme = "filocura"
+        components.host = route
+        if let areaID = snapshot.areaID, !areaID.isEmpty {
+            components.queryItems = [URLQueryItem(name: "area", value: areaID)]
+        }
+        return components.url ?? URL(string: "filocura://\(route)")!
+    }
 }
 
 private struct FiloCuraWidgetEntry: TimelineEntry {
@@ -457,7 +484,7 @@ private struct FiloCuraLockFarmacoWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "FiloCura.LockFarmaco", provider: FiloCuraTimelineProvider(kind: .lockFarmaco)) { entry in
             LockAccessoryWidgetView(entry: entry, type: .farmaco)
-                .widgetURL(WidgetDeepLink.farmaci)
+                .widgetURL(WidgetDeepLink.farmaci(for: entry.snapshot))
         }
         .configurationDisplayName("Farmaco")
         .description("Promemoria farmaco per la schermata di blocco.")
@@ -469,7 +496,7 @@ private struct FiloCuraLockAgendaWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "FiloCura.LockAgenda", provider: FiloCuraTimelineProvider(kind: .lockAgenda)) { entry in
             LockAccessoryWidgetView(entry: entry, type: .agenda)
-                .widgetURL(WidgetDeepLink.agenda)
+                .widgetURL(WidgetDeepLink.agenda(for: entry.snapshot))
         }
         .configurationDisplayName("Agenda")
         .description("Prossimo appuntamento per la schermata di blocco.")
@@ -481,7 +508,7 @@ private struct FiloCuraLockCompitiWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "FiloCura.LockCompiti", provider: FiloCuraTimelineProvider(kind: .lockCompiti)) { entry in
             LockAccessoryWidgetView(entry: entry, type: .compiti)
-                .widgetURL(WidgetDeepLink.compiti)
+                .widgetURL(WidgetDeepLink.compiti(for: entry.snapshot))
         }
         .configurationDisplayName("Compiti")
         .description("Avanzamento dei compiti di oggi.")
@@ -586,7 +613,7 @@ private struct ProssimoFarmacoWidgetView: View {
                 }
             }
         }
-        .widgetURL(WidgetDeepLink.farmaci)
+        .widgetURL(WidgetDeepLink.farmaci(for: entry.snapshot))
     }
 }
 
@@ -707,7 +734,7 @@ private struct OggiWidgetView: View {
                 }
             }
         }
-        .widgetURL(WidgetDeepLink.oggi)
+        .widgetURL(WidgetDeepLink.oggi(for: entry.snapshot))
     }
 
     private var mediumLayout: some View {
@@ -733,7 +760,7 @@ private struct OggiWidgetView: View {
                 }
             }
         }
-        .widgetURL(WidgetDeepLink.oggi)
+        .widgetURL(WidgetDeepLink.oggi(for: entry.snapshot))
     }
 }
 
@@ -783,7 +810,7 @@ private struct AgendaWidgetView: View {
                     .minimumScaleFactor(0.82)
             }
         }
-        .widgetURL(WidgetDeepLink.agenda)
+        .widgetURL(WidgetDeepLink.agenda(for: entry.snapshot))
     }
 }
 
@@ -841,7 +868,7 @@ private struct FamigliaWidgetView: View {
                     .minimumScaleFactor(0.78)
             }
         }
-        .widgetURL(WidgetDeepLink.famiglia)
+        .widgetURL(WidgetDeepLink.famiglia(for: entry.snapshot))
     }
 
     private var updateCountText: String {
@@ -865,10 +892,10 @@ private struct VistaRapidaWidgetView: View {
 
     private var items: [QuickWidgetAction] {
         [
-            QuickWidgetAction(title: "Farmaci", value: medicationBadge, icon: WidgetSymbol.farmaco, tint: FCWidgetPalette.coral, softTint: FCWidgetPalette.coralSoft, url: WidgetDeepLink.farmaci),
-            QuickWidgetAction(title: "Agenda", value: entry.snapshot.quickCounts.appointmentTime, icon: WidgetSymbol.agenda, tint: FCWidgetPalette.amber, softTint: FCWidgetPalette.amberSoft, url: WidgetDeepLink.agenda),
-            QuickWidgetAction(title: "Compiti", value: entry.snapshot.quickCounts.taskProgress.value, icon: WidgetSymbol.compito, tint: FCWidgetPalette.blue, softTint: FCWidgetPalette.blueSoft, url: WidgetDeepLink.compiti),
-            QuickWidgetAction(title: "Famiglia", value: familyUpdateBadge, icon: WidgetSymbol.famiglia, tint: FCWidgetPalette.teal, softTint: FCWidgetPalette.tealSoft, url: WidgetDeepLink.famiglia)
+            QuickWidgetAction(title: "Farmaci", value: medicationBadge, icon: WidgetSymbol.farmaco, tint: FCWidgetPalette.coral, softTint: FCWidgetPalette.coralSoft, url: WidgetDeepLink.farmaci(for: entry.snapshot)),
+            QuickWidgetAction(title: "Agenda", value: entry.snapshot.quickCounts.appointmentTime, icon: WidgetSymbol.agenda, tint: FCWidgetPalette.amber, softTint: FCWidgetPalette.amberSoft, url: WidgetDeepLink.agenda(for: entry.snapshot)),
+            QuickWidgetAction(title: "Compiti", value: entry.snapshot.quickCounts.taskProgress.value, icon: WidgetSymbol.compito, tint: FCWidgetPalette.blue, softTint: FCWidgetPalette.blueSoft, url: WidgetDeepLink.compiti(for: entry.snapshot)),
+            QuickWidgetAction(title: "Famiglia", value: familyUpdateBadge, icon: WidgetSymbol.famiglia, tint: FCWidgetPalette.teal, softTint: FCWidgetPalette.tealSoft, url: WidgetDeepLink.famiglia(for: entry.snapshot))
         ]
     }
 
@@ -907,7 +934,7 @@ private struct VistaRapidaWidgetView: View {
                 }
             }
         }
-        .widgetURL(WidgetDeepLink.oggi)
+        .widgetURL(WidgetDeepLink.oggi(for: entry.snapshot))
     }
 }
 
@@ -977,14 +1004,17 @@ private struct LockAccessoryWidgetView: View {
     }
 
     var body: some View {
-        switch family {
-        case .accessoryCircular:
-            circular
-        case .accessoryInline:
-            Label(content.inlineText, systemImage: content.icon)
-        default:
-            rectangular
+        Group {
+            switch family {
+            case .accessoryCircular:
+                circular
+            case .accessoryInline:
+                Label(content.inlineText, systemImage: content.icon)
+            default:
+                rectangular
+            }
         }
+        .privacySensitive()
     }
 
     private var rectangular: some View {
@@ -1058,6 +1088,7 @@ private struct WidgetSurface<Content: View>: View {
             .padding(.horizontal, horizontalPadding)
             .padding(.vertical, verticalPadding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .privacySensitive()
             .background(FCWidgetPalette.surface)
             .containerBackground(for: .widget) {
                 FCWidgetPalette.surface

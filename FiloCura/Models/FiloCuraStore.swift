@@ -1,8 +1,105 @@
 import Combine
 import Foundation
 
+struct CareAreaContent: Codable {
+    var person: CarePerson
+    var members: [FamilyMember]
+    var events: [CareEvent]
+    var doctors: [DoctorContact]
+    var visits: [ClinicalVisit]
+    var medications: [Medication]
+    var expenses: [Expense]
+    var reimbursements: [Reimbursement]
+    var tasks: [CareTask]
+    var notes: [CareNote]
+    var notifications: [NotificationItem]
+    var doctorDocuments: [DoctorDocument]
+    var places: [SavedPlace]
+    var personDocuments: [PersonDocument]
+
+    init(
+        person: CarePerson,
+        members: [FamilyMember],
+        events: [CareEvent],
+        doctors: [DoctorContact],
+        visits: [ClinicalVisit],
+        medications: [Medication],
+        expenses: [Expense],
+        reimbursements: [Reimbursement],
+        tasks: [CareTask],
+        notes: [CareNote],
+        notifications: [NotificationItem],
+        doctorDocuments: [DoctorDocument],
+        places: [SavedPlace],
+        personDocuments: [PersonDocument]
+    ) {
+        self.person = person
+        self.members = members
+        self.events = events
+        self.doctors = doctors
+        self.visits = visits
+        self.medications = medications
+        self.expenses = expenses
+        self.reimbursements = reimbursements
+        self.tasks = tasks
+        self.notes = notes
+        self.notifications = notifications
+        self.doctorDocuments = doctorDocuments
+        self.places = places
+        self.personDocuments = personDocuments
+    }
+
+    init(seed: FiloCuraSeed) {
+        self.init(
+            person: seed.person,
+            members: seed.members,
+            events: seed.events,
+            doctors: seed.doctors,
+            visits: seed.visits,
+            medications: seed.medications,
+            expenses: seed.expenses,
+            reimbursements: seed.reimbursements,
+            tasks: seed.tasks,
+            notes: seed.notes,
+            notifications: seed.notifications,
+            doctorDocuments: [],
+            places: seed.places,
+            personDocuments: seed.personDocuments
+        )
+    }
+
+    init(store: FiloCuraStore) {
+        self.init(
+            person: store.person,
+            members: store.members,
+            events: store.events,
+            doctors: store.doctors,
+            visits: store.visits,
+            medications: store.medications,
+            expenses: store.expenses,
+            reimbursements: store.reimbursements,
+            tasks: store.tasks,
+            notes: store.notes,
+            notifications: store.notifications,
+            doctorDocuments: store.doctorDocuments,
+            places: store.places,
+            personDocuments: store.personDocuments
+        )
+    }
+}
+
+struct CareAreaSnapshot: Identifiable, Codable {
+    var area: CareArea
+    var content: CareAreaContent
+
+    var id: UUID { area.id }
+}
+
 struct FiloCuraStoreSnapshot: Codable {
-    var schemaVersion = 1
+    var schemaVersion = 2
+    var currentUserID: UUID?
+    var selectedAreaID: UUID?
+    var areas: [CareAreaSnapshot]
     var person: CarePerson
     var members: [FamilyMember]
     var events: [CareEvent]
@@ -19,6 +116,10 @@ struct FiloCuraStoreSnapshot: Codable {
     var personDocuments: [PersonDocument]
 
     init(store: FiloCuraStore) {
+        schemaVersion = 2
+        currentUserID = store.currentUserID
+        selectedAreaID = store.selectedAreaID
+        areas = store.areaSnapshotsForPersistence()
         person = store.person
         members = store.members
         events = store.events
@@ -33,6 +134,69 @@ struct FiloCuraStoreSnapshot: Codable {
         doctorDocuments = store.doctorDocuments
         places = store.places
         personDocuments = store.personDocuments
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        schemaVersion = try container.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? 1
+        currentUserID = try container.decodeIfPresent(UUID.self, forKey: .currentUserID)
+        selectedAreaID = try container.decodeIfPresent(UUID.self, forKey: .selectedAreaID)
+        areas = try container.decodeIfPresent([CareAreaSnapshot].self, forKey: .areas) ?? []
+
+        let fallback = CareAreaContent(seed: .sample)
+        person = try container.decodeIfPresent(CarePerson.self, forKey: .person) ?? areas.first?.content.person ?? fallback.person
+        members = try container.decodeIfPresent([FamilyMember].self, forKey: .members) ?? areas.first?.content.members ?? fallback.members
+        events = try container.decodeIfPresent([CareEvent].self, forKey: .events) ?? areas.first?.content.events ?? fallback.events
+        doctors = try container.decodeIfPresent([DoctorContact].self, forKey: .doctors) ?? areas.first?.content.doctors ?? fallback.doctors
+        visits = try container.decodeIfPresent([ClinicalVisit].self, forKey: .visits) ?? areas.first?.content.visits ?? fallback.visits
+        medications = try container.decodeIfPresent([Medication].self, forKey: .medications) ?? areas.first?.content.medications ?? fallback.medications
+        expenses = try container.decodeIfPresent([Expense].self, forKey: .expenses) ?? areas.first?.content.expenses ?? fallback.expenses
+        reimbursements = try container.decodeIfPresent([Reimbursement].self, forKey: .reimbursements) ?? areas.first?.content.reimbursements ?? fallback.reimbursements
+        tasks = try container.decodeIfPresent([CareTask].self, forKey: .tasks) ?? areas.first?.content.tasks ?? fallback.tasks
+        notes = try container.decodeIfPresent([CareNote].self, forKey: .notes) ?? areas.first?.content.notes ?? fallback.notes
+        notifications = try container.decodeIfPresent([NotificationItem].self, forKey: .notifications) ?? areas.first?.content.notifications ?? fallback.notifications
+        doctorDocuments = try container.decodeIfPresent([DoctorDocument].self, forKey: .doctorDocuments) ?? areas.first?.content.doctorDocuments ?? fallback.doctorDocuments
+        places = try container.decodeIfPresent([SavedPlace].self, forKey: .places) ?? areas.first?.content.places ?? fallback.places
+        personDocuments = try container.decodeIfPresent([PersonDocument].self, forKey: .personDocuments) ?? areas.first?.content.personDocuments ?? fallback.personDocuments
+    }
+
+    @discardableResult
+    mutating func updateMedicationStatusEverywhere(medicationID: UUID, status: MedicationDoseStatus) -> Bool {
+        var didUpdate = false
+        for areaIndex in areas.indices {
+            guard canCurrentUserManage(areas[areaIndex].area) else { continue }
+            if let medicationIndex = areas[areaIndex].content.medications.firstIndex(where: { $0.id == medicationID }) {
+                areas[areaIndex].content.medications[medicationIndex].todayStatus = status
+                if areas[areaIndex].area.id == selectedAreaID,
+                   let selectedMedicationIndex = medications.firstIndex(where: { $0.id == medicationID }) {
+                    medications[selectedMedicationIndex].todayStatus = status
+                }
+                didUpdate = true
+            }
+        }
+        return didUpdate
+    }
+
+    @discardableResult
+    mutating func updateTaskStatusEverywhere(taskID: UUID, status: TaskStatus) -> Bool {
+        var didUpdate = false
+        for areaIndex in areas.indices {
+            guard canCurrentUserManage(areas[areaIndex].area) else { continue }
+            if let taskIndex = areas[areaIndex].content.tasks.firstIndex(where: { $0.id == taskID }) {
+                areas[areaIndex].content.tasks[taskIndex].status = status
+                if areas[areaIndex].area.id == selectedAreaID,
+                   let selectedTaskIndex = tasks.firstIndex(where: { $0.id == taskID }) {
+                    tasks[selectedTaskIndex].status = status
+                }
+                didUpdate = true
+            }
+        }
+        return didUpdate
+    }
+
+    private func canCurrentUserManage(_ area: CareArea) -> Bool {
+        guard let currentUserID else { return false }
+        return area.hasAccess(for: currentUserID) && area.accessRole(for: currentUserID) == .canManage
     }
 }
 
@@ -59,11 +223,12 @@ enum FiloCuraPersistence {
     static func save(_ snapshot: FiloCuraStoreSnapshot) {
         do {
             let directoryURL = fileURL.deletingLastPathComponent()
-            try FileManager.default.createDirectory(at: directoryURL, withIntermediateDirectories: true)
+            try FileManager.default.createProtectedDirectory(at: directoryURL)
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
             let data = try encoder.encode(snapshot)
-            try data.write(to: fileURL, options: [.atomic])
+            try data.write(to: fileURL, options: .filoProtectedWrite)
+            try FileManager.default.applyFiloCompleteProtection(to: fileURL)
         } catch {
             #if DEBUG
             print("FiloCura persistence save failed: \(error)")
@@ -78,7 +243,45 @@ enum FiloCuraPersistence {
     }
 }
 
+extension FileManager {
+    func createProtectedDirectory(at url: URL) throws {
+        try createDirectory(at: url, withIntermediateDirectories: true, attributes: .filoCompleteProtection)
+        try applyFiloCompleteProtection(to: url)
+    }
+
+    func applyFiloCompleteProtection(to url: URL) throws {
+        #if os(iOS)
+        try setAttributes(.filoCompleteProtection, ofItemAtPath: url.path)
+        #endif
+    }
+}
+
+extension Dictionary where Key == FileAttributeKey, Value == Any {
+    static var filoCompleteProtection: [FileAttributeKey: Any] {
+        #if os(iOS)
+        [.protectionKey: FileProtectionType.complete]
+        #else
+        [:]
+        #endif
+    }
+}
+
+extension Data.WritingOptions {
+    static var filoProtectedWrite: Data.WritingOptions {
+        #if os(iOS)
+        [.atomic, .completeFileProtection]
+        #else
+        [.atomic]
+        #endif
+    }
+}
+
 final class FiloCuraStore: ObservableObject {
+    static let maxActiveAreasPerAccount = 3
+
+    let currentUserID: UUID
+    @Published var careAreas: [CareArea] { didSet { persistIfReady() } }
+    @Published var selectedAreaID: UUID { didSet { persistIfReady() } }
     @Published var person: CarePerson { didSet { persistIfReady() } }
     @Published var members: [FamilyMember] { didSet { persistIfReady() } }
     @Published var events: [CareEvent] { didSet { persistIfReady() } }
@@ -96,40 +299,55 @@ final class FiloCuraStore: ObservableObject {
 
     private var autosaves: Bool
     private var isReadyToPersist = false
+    private var isApplyingArea = false
+    var areaContentsByID: [UUID: CareAreaContent]
 
-    init(seed: FiloCuraSeed = .sample, shouldLoadPersisted: Bool = false, autosaves: Bool = false) {
+    init(seed: FiloCuraSeed = .sample, shouldLoadPersisted: Bool = false, autosaves: Bool = false, currentUserID: UUID = FiloCuraSeed.annaID) {
         self.autosaves = autosaves
+        self.currentUserID = currentUserID
 
         if shouldLoadPersisted, let snapshot = FiloCuraPersistence.load() {
-            person = snapshot.person
-            members = snapshot.members
-            events = snapshot.events
-            doctors = snapshot.doctors
-            visits = snapshot.visits
-            medications = snapshot.medications
-            expenses = snapshot.expenses
-            reimbursements = snapshot.reimbursements
-            tasks = snapshot.tasks
-            notes = snapshot.notes
-            notifications = snapshot.notifications
-            doctorDocuments = snapshot.doctorDocuments
-            places = snapshot.places
-            personDocuments = snapshot.personDocuments
+            let areaSnapshots = Self.areaSnapshots(from: snapshot, currentUserID: currentUserID)
+            let selectedSnapshot = Self.selectedSnapshot(from: areaSnapshots, preferredAreaID: snapshot.selectedAreaID, currentUserID: currentUserID)
+
+            careAreas = areaSnapshots.map(\.area)
+            selectedAreaID = selectedSnapshot.area.id
+            areaContentsByID = Dictionary(uniqueKeysWithValues: areaSnapshots.map { ($0.area.id, $0.content) })
+
+            person = selectedSnapshot.content.person
+            members = selectedSnapshot.content.members
+            events = selectedSnapshot.content.events
+            doctors = selectedSnapshot.content.doctors
+            visits = selectedSnapshot.content.visits
+            medications = selectedSnapshot.content.medications
+            expenses = selectedSnapshot.content.expenses
+            reimbursements = selectedSnapshot.content.reimbursements
+            tasks = selectedSnapshot.content.tasks
+            notes = selectedSnapshot.content.notes
+            notifications = selectedSnapshot.content.notifications
+            doctorDocuments = selectedSnapshot.content.doctorDocuments
+            places = selectedSnapshot.content.places
+            personDocuments = selectedSnapshot.content.personDocuments
         } else {
-            person = seed.person
-            members = seed.members
-            events = seed.events
-            doctors = seed.doctors
-            visits = seed.visits
-            medications = seed.medications
-            expenses = seed.expenses
-            reimbursements = seed.reimbursements
-            tasks = seed.tasks
-            notes = seed.notes
-            notifications = seed.notifications
-            doctorDocuments = []
-            places = seed.places
-            personDocuments = seed.personDocuments
+            let primarySnapshot = Self.primaryAreaSnapshot(for: seed, currentUserID: currentUserID)
+            careAreas = [primarySnapshot.area]
+            selectedAreaID = primarySnapshot.area.id
+            areaContentsByID = [primarySnapshot.area.id: primarySnapshot.content]
+
+            person = primarySnapshot.content.person
+            members = primarySnapshot.content.members
+            events = primarySnapshot.content.events
+            doctors = primarySnapshot.content.doctors
+            visits = primarySnapshot.content.visits
+            medications = primarySnapshot.content.medications
+            expenses = primarySnapshot.content.expenses
+            reimbursements = primarySnapshot.content.reimbursements
+            tasks = primarySnapshot.content.tasks
+            notes = primarySnapshot.content.notes
+            notifications = primarySnapshot.content.notifications
+            doctorDocuments = primarySnapshot.content.doctorDocuments
+            places = primarySnapshot.content.places
+            personDocuments = primarySnapshot.content.personDocuments
         }
 
         isReadyToPersist = true
@@ -140,7 +358,13 @@ final class FiloCuraStore: ObservableObject {
 
     func reset(to seed: FiloCuraSeed) {
         isReadyToPersist = false
-        apply(seed: seed)
+        isApplyingArea = true
+        let primarySnapshot = Self.primaryAreaSnapshot(for: seed, currentUserID: currentUserID)
+        careAreas = [primarySnapshot.area]
+        selectedAreaID = primarySnapshot.area.id
+        areaContentsByID = [primarySnapshot.area.id: primarySnapshot.content]
+        apply(content: primarySnapshot.content)
+        isApplyingArea = false
         isReadyToPersist = true
         persistIfReady()
     }
@@ -153,7 +377,7 @@ final class FiloCuraStore: ObservableObject {
 
     func refreshForCurrentDay(now: Date = Date(), defaults: UserDefaults = .standard) {
         let todayKey = Self.dayKey(for: now)
-        let defaultsKey = "filocura.lastMedicationStatusDay"
+        let defaultsKey = "filocura.lastMedicationStatusDay.\(selectedAreaID.uuidString)"
         let lastKey = defaults.string(forKey: defaultsKey)
         defer { defaults.set(todayKey, forKey: defaultsKey) }
 
@@ -164,25 +388,429 @@ final class FiloCuraStore: ObservableObject {
         }
     }
 
-    private func apply(seed: FiloCuraSeed) {
-        person = seed.person
-        members = seed.members
-        events = seed.events
-        doctors = seed.doctors
-        visits = seed.visits
-        medications = seed.medications
-        expenses = seed.expenses
-        reimbursements = seed.reimbursements
-        tasks = seed.tasks
-        notes = seed.notes
-        notifications = seed.notifications
-        doctorDocuments = []
-        places = seed.places
-        personDocuments = seed.personDocuments
+    var currentArea: CareArea {
+        careAreas.first { $0.id == selectedAreaID } ?? careAreas[0]
     }
 
-    private func persistIfReady() {
-        guard isReadyToPersist, autosaves else { return }
+    var visibleCareAreas: [CareArea] {
+        careAreas.filter { $0.hasAccess(for: currentUserID) }
+    }
+
+    var canCreateMoreAreas: Bool {
+        visibleCareAreas.count < Self.maxActiveAreasPerAccount
+    }
+
+    var canCreateHouseholdArea: Bool {
+        canCreateMoreAreas && !visibleCareAreas.contains { $0.kind == .household }
+    }
+
+    func selectArea(_ area: CareArea) {
+        selectArea(id: area.id)
+    }
+
+    func selectArea(id areaID: UUID) {
+        guard areaID != selectedAreaID,
+              let area = careAreas.first(where: { $0.id == areaID && $0.hasAccess(for: currentUserID) }),
+              let content = areaContentsByID[area.id] else {
+            return
+        }
+
+        captureActiveAreaContent()
+        isApplyingArea = true
+        selectedAreaID = area.id
+        apply(content: content)
+        isApplyingArea = false
+        persistIfReady()
+        syncWidgetSnapshot()
+    }
+
+    @discardableResult
+    func createHouseholdArea(name: String = "La mia casa") -> Bool {
+        guard canCreateHouseholdArea else { return false }
+
+        captureActiveAreaContent()
+        let owner = currentUserMember()
+        let householdID = UUID()
+        let area = CareArea(
+            id: householdID,
+            name: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "La mia casa" : name.trimmingCharacters(in: .whitespacesAndNewlines),
+            kind: .household,
+            memberships: [
+                CareAreaMembership(memberID: owner.id, accessRole: .canManage, invitedAt: Date())
+            ],
+            isPrivateByDefault: true,
+            isActive: true,
+            createdAt: Date()
+        )
+        let content = Self.emptyHouseholdContent(owner: owner, city: person.city)
+
+        isApplyingArea = true
+        careAreas.append(area)
+        areaContentsByID[area.id] = content
+        selectedAreaID = area.id
+        apply(content: content)
+        isApplyingArea = false
+        persistIfReady()
+        syncWidgetSnapshot()
+        return true
+    }
+
+    @discardableResult
+    func createCareCircleArea(name: String = "Altra cura") -> Bool {
+        guard canCreateMoreAreas else { return false }
+
+        captureActiveAreaContent()
+        let owner = currentUserMember()
+        let area = CareArea(
+            id: UUID(),
+            name: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Altra cura" : name.trimmingCharacters(in: .whitespacesAndNewlines),
+            kind: .careCircle,
+            memberships: [
+                CareAreaMembership(memberID: owner.id, accessRole: .canManage, invitedAt: Date())
+            ],
+            isPrivateByDefault: true,
+            isActive: true,
+            createdAt: Date()
+        )
+        let content = Self.emptyCareCircleContent(owner: owner, name: area.name, city: person.city)
+
+        isApplyingArea = true
+        careAreas.append(area)
+        areaContentsByID[area.id] = content
+        selectedAreaID = area.id
+        apply(content: content)
+        isApplyingArea = false
+        persistIfReady()
+        syncWidgetSnapshot()
+        return true
+    }
+
+    func visibleCareAreas(for memberID: UUID) -> [CareArea] {
+        careAreas.filter { $0.hasAccess(for: memberID) }
+    }
+
+    func canManageArea(id areaID: UUID) -> Bool {
+        careAreas.first { $0.id == areaID }?.accessRole(for: currentUserID) == .canManage
+    }
+
+    private var canManageCurrentArea: Bool {
+        canManageArea(id: selectedAreaID)
+    }
+
+    func renameArea(id areaID: UUID, name: String) {
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedName.isEmpty,
+              canManageArea(id: areaID),
+              let index = careAreas.firstIndex(where: { $0.id == areaID && $0.hasAccess(for: currentUserID) }) else {
+            return
+        }
+
+        var updatedAreas = careAreas
+        updatedAreas[index].name = trimmedName
+        careAreas = updatedAreas
+        syncWidgetSnapshot()
+    }
+
+    func moveVisibleArea(id areaID: UUID, direction: AreaMoveDirection) {
+        guard canManageCurrentArea else { return }
+        var visibleIDs = visibleCareAreas.map(\.id)
+        guard let currentIndex = visibleIDs.firstIndex(of: areaID) else { return }
+
+        let targetIndex = direction == .up ? currentIndex - 1 : currentIndex + 1
+        guard visibleIDs.indices.contains(targetIndex) else { return }
+
+        visibleIDs.swapAt(currentIndex, targetIndex)
+        reorderVisibleAreas(visibleIDs)
+    }
+
+    func reorderVisibleAreas(_ visibleIDs: [UUID]) {
+        guard canManageCurrentArea else { return }
+        let currentVisibleIDs = visibleCareAreas.map(\.id)
+        guard visibleIDs.count == currentVisibleIDs.count,
+              Set(visibleIDs) == Set(currentVisibleIDs) else {
+            return
+        }
+
+        applyVisibleAreaOrder(visibleIDs)
+    }
+
+    private func applyVisibleAreaOrder(_ visibleIDs: [UUID]) {
+        let visibleIDSet = Set(visibleIDs)
+        let areaByID = Dictionary(uniqueKeysWithValues: careAreas.map { ($0.id, $0) })
+        let reorderedVisibleAreas = visibleIDs.compactMap { areaByID[$0] }
+        let hiddenAreas = careAreas.filter { !visibleIDSet.contains($0.id) }
+
+        careAreas = reorderedVisibleAreas + hiddenAreas
+        syncWidgetSnapshot()
+    }
+
+    func areaAccessRole(for memberID: UUID) -> CareAreaAccessRole {
+        currentArea.accessRole(for: memberID) ?? .canManage
+    }
+
+    func updateAreaAccess(memberID: UUID, accessRole: CareAreaAccessRole) {
+        guard canManageCurrentArea else { return }
+        addMembership(memberID: memberID, accessRole: accessRole, toAreaID: selectedAreaID)
+    }
+
+    func areaSnapshotsForPersistence() -> [CareAreaSnapshot] {
+        var contents = areaContentsByID
+        contents[selectedAreaID] = CareAreaContent(store: self)
+        return careAreas.map { area in
+            CareAreaSnapshot(
+                area: area,
+                content: contents[area.id] ?? Self.emptyCareCircleContent(owner: currentUserMember(), name: area.name, city: person.city)
+            )
+        }
+    }
+
+    func applyWidgetMedicationTakenFromWidget(areaID: UUID?, medicationID: UUID?, medicationName: String?, medicationTime: String?) -> Bool {
+        let didApply: Bool
+
+        if let areaID, areaID != selectedAreaID {
+            captureActiveAreaContent()
+            guard canManageArea(id: areaID),
+                  let area = careAreas.first(where: { $0.id == areaID && $0.hasAccess(for: currentUserID) }),
+                  var content = areaContentsByID[area.id] else { return false }
+            didApply = Self.markWidgetMedicationTaken(
+                medicationID: medicationID,
+                medicationName: medicationName,
+                medicationTime: medicationTime,
+                medications: &content.medications
+            )
+            if didApply {
+                areaContentsByID[area.id] = content
+            }
+        } else {
+            guard canManageCurrentArea else { return false }
+            didApply = Self.markWidgetMedicationTaken(
+                medicationID: medicationID,
+                medicationName: medicationName,
+                medicationTime: medicationTime,
+                medications: &medications
+            )
+        }
+
+        if didApply {
+            persistIfReady()
+        }
+        return didApply
+    }
+
+    private func apply(content: CareAreaContent) {
+        person = content.person
+        members = content.members
+        events = content.events
+        doctors = content.doctors
+        visits = content.visits
+        medications = content.medications
+        expenses = content.expenses
+        reimbursements = content.reimbursements
+        tasks = content.tasks
+        notes = content.notes
+        notifications = content.notifications
+        doctorDocuments = content.doctorDocuments
+        places = content.places
+        personDocuments = content.personDocuments
+    }
+
+    private func captureActiveAreaContent() {
+        areaContentsByID[selectedAreaID] = CareAreaContent(store: self)
+    }
+
+    private static func markWidgetMedicationTaken(medicationID: UUID?, medicationName: String?, medicationTime: String?, medications: inout [Medication]) -> Bool {
+        if let medicationID,
+           let index = medications.firstIndex(where: { $0.id == medicationID }) {
+            guard medications[index].todayStatus != .taken else { return true }
+            medications[index].todayStatus = .taken
+            return true
+        }
+
+        guard let medicationName,
+              let medicationTime,
+              let index = medications.firstIndex(where: {
+                  $0.name.caseInsensitiveCompare(medicationName) == .orderedSame && $0.timeText == medicationTime
+              }) else {
+            return false
+        }
+
+        guard medications[index].todayStatus != .taken else { return true }
+        medications[index].todayStatus = .taken
+        return true
+    }
+
+    private func currentUserMember() -> FamilyMember {
+        members.first { $0.id == currentUserID } ??
+            FamilyMember(
+                id: currentUserID,
+                name: "Io",
+                relation: "Referente",
+                role: .referente,
+                phone: "",
+                email: "",
+                avatarSeed: "anna",
+                notificationsEnabled: true
+            )
+    }
+
+    private func addMembership(memberID: UUID, accessRole: CareAreaAccessRole, toAreaID areaID: UUID) {
+        guard let areaIndex = careAreas.firstIndex(where: { $0.id == areaID }) else { return }
+
+        if let membershipIndex = careAreas[areaIndex].memberships.firstIndex(where: { $0.memberID == memberID }) {
+            careAreas[areaIndex].memberships[membershipIndex].accessRole = accessRole
+        } else {
+            careAreas[areaIndex].memberships.append(
+                CareAreaMembership(memberID: memberID, accessRole: accessRole, invitedAt: Date())
+            )
+        }
+    }
+
+    private func removeMembership(memberID: UUID, fromAreaID areaID: UUID) {
+        guard let areaIndex = careAreas.firstIndex(where: { $0.id == areaID }) else { return }
+        careAreas[areaIndex].memberships.removeAll { $0.memberID == memberID }
+    }
+
+    private static func areaSnapshots(from snapshot: FiloCuraStoreSnapshot, currentUserID: UUID) -> [CareAreaSnapshot] {
+        if !snapshot.areas.isEmpty {
+            return snapshot.areas.map { normalizedAreaSnapshot($0, currentUserID: currentUserID) }
+        }
+
+        let content = CareAreaContent(
+            person: snapshot.person,
+            members: snapshot.members,
+            events: snapshot.events,
+            doctors: snapshot.doctors,
+            visits: snapshot.visits,
+            medications: snapshot.medications,
+            expenses: snapshot.expenses,
+            reimbursements: snapshot.reimbursements,
+            tasks: snapshot.tasks,
+            notes: snapshot.notes,
+            notifications: snapshot.notifications,
+            doctorDocuments: snapshot.doctorDocuments,
+            places: snapshot.places,
+            personDocuments: snapshot.personDocuments
+        )
+        let area = primaryArea(for: content, currentUserID: currentUserID)
+        return [CareAreaSnapshot(area: area, content: content)]
+    }
+
+    private static func normalizedAreaSnapshot(_ snapshot: CareAreaSnapshot, currentUserID: UUID) -> CareAreaSnapshot {
+        var snapshot = snapshot
+        if snapshot.area.kind == .primaryCare,
+           snapshot.area.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || snapshot.area.name == "Cura di Persona" {
+            snapshot.area.name = primaryAreaName(for: snapshot.content.person)
+        }
+        if snapshot.area.memberships.isEmpty {
+            snapshot.area.memberships = snapshot.content.members.isEmpty
+                ? [CareAreaMembership(memberID: currentUserID, accessRole: .canManage, invitedAt: Date())]
+                : snapshot.content.members.map { CareAreaMembership(memberID: $0.id, accessRole: .canManage, invitedAt: Date()) }
+        }
+        return snapshot
+    }
+
+    private static func selectedSnapshot(from snapshots: [CareAreaSnapshot], preferredAreaID: UUID?, currentUserID: UUID) -> CareAreaSnapshot {
+        if let preferredAreaID,
+           let selected = snapshots.first(where: { $0.area.id == preferredAreaID && $0.area.hasAccess(for: currentUserID) }) {
+            return selected
+        }
+
+        if let firstVisible = snapshots.first(where: { $0.area.hasAccess(for: currentUserID) }) {
+            return firstVisible
+        }
+
+        return snapshots.first ?? primaryAreaSnapshot(for: .sample, currentUserID: currentUserID)
+    }
+
+    private static func primaryAreaSnapshot(for seed: FiloCuraSeed, currentUserID: UUID) -> CareAreaSnapshot {
+        let content = CareAreaContent(seed: seed)
+        return CareAreaSnapshot(area: primaryArea(for: content, currentUserID: currentUserID), content: content)
+    }
+
+    private static func primaryArea(for content: CareAreaContent, currentUserID: UUID) -> CareArea {
+        let memberships = content.members.isEmpty
+            ? [CareAreaMembership(memberID: currentUserID, accessRole: .canManage, invitedAt: Date())]
+            : content.members.map { member in
+                CareAreaMembership(memberID: member.id, accessRole: .canManage, invitedAt: Date())
+            }
+
+        return CareArea(
+            id: FiloCuraSeed.primaryCareAreaID,
+            name: primaryAreaName(for: content.person),
+            kind: .primaryCare,
+            memberships: memberships,
+            isPrivateByDefault: true,
+            isActive: true,
+            createdAt: Date(timeIntervalSince1970: 0)
+        )
+    }
+
+    private static func primaryAreaName(for person: CarePerson) -> String {
+        let trimmedName = person.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmedName != "Persona assistita" else {
+            return "Cura principale"
+        }
+        let firstName = trimmedName.split(separator: " ").first.map(String.init) ?? trimmedName
+        guard !firstName.isEmpty else {
+            return "Cura principale"
+        }
+        return "Cura di \(firstName)"
+    }
+
+    private static func emptyHouseholdContent(owner: FamilyMember, city: String) -> CareAreaContent {
+        CareAreaContent(
+            person: CarePerson(
+                id: UUID(),
+                name: "La mia casa",
+                age: 0,
+                relationName: "Famiglia",
+                city: city.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Citta da completare" : city,
+                summary: "Area privata per famiglia, casa, documenti, appuntamenti e promemoria personali."
+            ),
+            members: [owner],
+            events: [],
+            doctors: [],
+            visits: [],
+            medications: [],
+            expenses: [],
+            reimbursements: [],
+            tasks: [],
+            notes: [],
+            notifications: [],
+            doctorDocuments: [],
+            places: [],
+            personDocuments: []
+        )
+    }
+
+    private static func emptyCareCircleContent(owner: FamilyMember, name: String, city: String) -> CareAreaContent {
+        CareAreaContent(
+            person: CarePerson(
+                id: UUID(),
+                name: name,
+                age: 0,
+                relationName: "Persona cara",
+                city: city.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Citta da completare" : city,
+                summary: "Nuova cerchia privata. Aggiungi persone, appuntamenti, documenti e promemoria quando vuoi."
+            ),
+            members: [owner],
+            events: [],
+            doctors: [],
+            visits: [],
+            medications: [],
+            expenses: [],
+            reimbursements: [],
+            tasks: [],
+            notes: [],
+            notifications: [],
+            doctorDocuments: [],
+            places: [],
+            personDocuments: []
+        )
+    }
+
+    func persistIfReady() {
+        guard isReadyToPersist, autosaves, !isApplyingArea else { return }
         persistNow()
     }
 
@@ -236,6 +864,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func updatePerson(name: String, ageText: String, relationName: String, city: String, summary: String, fiscalCode: String, identityDocumentNumber: String, disabilityInfo: String, parkingPermitInfo: String) {
+        guard canManageCurrentArea else { return }
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedAge = ageText.trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -253,6 +882,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func addPersonDocument(name: String, detail: String, kind: PersonDocumentKind, sourceKind: DoctorDocumentKind, fileURL: URL? = nil, imageData: Data? = nil, tags: [DocumentTag] = []) {
+        guard canManageCurrentArea else { return }
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedDetail = detail.trimmingCharacters(in: .whitespacesAndNewlines)
         let document = PersonDocument(
@@ -271,6 +901,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func updatePersonDocument(documentID: UUID, name: String, detail: String, kind: PersonDocumentKind, tags: [DocumentTag]? = nil) {
+        guard canManageCurrentArea else { return }
         guard let index = personDocuments.firstIndex(where: { $0.id == documentID }) else { return }
 
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -285,12 +916,15 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func deletePersonDocument(_ document: PersonDocument) {
+        guard canManageCurrentArea else { return }
         guard personDocuments.contains(where: { $0.id == document.id }) else { return }
+        deleteStoredAttachment(fileURL: document.fileURL)
         personDocuments.removeAll { $0.id == document.id }
         addActivity(author: FiloCuraSeed.annaID, message: "Documento personale eliminato: \(document.name).", category: .casa, attachmentName: nil)
     }
 
     func addDoctor(name: String, specialty: String, location: String, phone: String, email: String, notes: String, symbol: String = "stethoscope") {
+        guard canManageCurrentArea else { return }
         let doctor = DoctorContact(
             id: UUID(),
             name: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Nuovo medico" : name.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -307,6 +941,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func updateDoctor(doctorID: UUID, name: String, specialty: String, location: String, phone: String, email: String, notes: String, symbol: String) {
+        guard canManageCurrentArea else { return }
         guard let index = doctors.firstIndex(where: { $0.id == doctorID }) else { return }
 
         doctors[index].name = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? doctors[index].name : name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -321,14 +956,18 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func deleteDoctor(_ doctor: DoctorContact) {
+        guard canManageCurrentArea else { return }
         guard doctors.contains(where: { $0.id == doctor.id }) else { return }
+        doctorDocuments.filter { $0.doctorID == doctor.id }.forEach { deleteStoredAttachment(fileURL: $0.fileURL) }
+        visits.filter { $0.doctorID == doctor.id }.flatMap(\.attachments).forEach { deleteStoredAttachment(named: $0) }
         doctors.removeAll { $0.id == doctor.id }
         visits.removeAll { $0.doctorID == doctor.id }
         doctorDocuments.removeAll { $0.doctorID == doctor.id }
         addActivity(author: FiloCuraSeed.annaID, message: "Contatto rimosso dal fascicolo: \(doctor.name).", category: .visita, attachmentName: nil)
     }
 
-    func addMember(name: String, relation: String, role: MemberRole, phone: String, email: String) {
+    func addMember(name: String, relation: String, role: MemberRole, phone: String, email: String, areaAccessRole: CareAreaAccessRole = .canManage) {
+        guard canManageCurrentArea else { return }
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedRelation = relation.trimmingCharacters(in: .whitespacesAndNewlines)
         let newMember = FamilyMember(
@@ -346,12 +985,13 @@ final class FiloCuraStore: ObservableObject {
         } else {
             members.append(newMember)
         }
+        addMembership(memberID: newMember.id, accessRole: areaAccessRole, toAreaID: selectedAreaID)
         notifications.insert(
             NotificationItem(
                 id: UUID(),
                 kind: .task,
                 title: "Nuovo membro invitato",
-                detail: "\(newMember.name) e stato aggiunto alla cerchia di cura.",
+                detail: "\(newMember.name) e stato aggiunto a \(currentArea.name).",
                 timeText: "Ora",
                 isRead: false
             ),
@@ -360,6 +1000,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func updateMember(memberID: UUID, name: String, relation: String, role: MemberRole, phone: String, email: String) {
+        guard canManageCurrentArea else { return }
         guard let index = members.firstIndex(where: { $0.id == memberID }) else { return }
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedRelation = relation.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -372,8 +1013,10 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func deleteMember(_ member: FamilyMember) {
+        guard canManageCurrentArea else { return }
         guard members.count > 1, members.contains(where: { $0.id == member.id }) else { return }
         members.removeAll { $0.id == member.id }
+        removeMembership(memberID: member.id, fromAreaID: selectedAreaID)
         for index in medications.indices {
             medications[index].notifyMembers.removeAll { $0 == member.id }
         }
@@ -381,6 +1024,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func toggleMedication(_ medication: Medication) {
+        guard canManageCurrentArea else { return }
         guard let index = medications.firstIndex(where: { $0.id == medication.id }) else { return }
         switch medications[index].todayStatus {
         case .pending:
@@ -410,6 +1054,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func setMedicationStatus(medicationID: UUID, status: MedicationDoseStatus) {
+        guard canManageCurrentArea else { return }
         guard let index = medications.firstIndex(where: { $0.id == medicationID }),
               medications[index].todayStatus != status else { return }
 
@@ -429,6 +1074,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func markTaskDone(taskID: UUID) {
+        guard canManageCurrentArea else { return }
         guard let index = tasks.firstIndex(where: { $0.id == taskID }),
               tasks[index].status != .done else { return }
 
@@ -442,6 +1088,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func addTaskComment(_ task: CareTask, comment: String, author: UUID = FiloCuraSeed.annaID) {
+        guard canManageCurrentArea else { return }
         guard let index = tasks.firstIndex(where: { $0.id == task.id }) else { return }
         let trimmed = comment.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
@@ -457,6 +1104,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func addQuickTask(title: String, assignee: UUID, dueText: String, dueDate: Date? = nil, relatedCategory: CareCategory = .casa, priority: TaskPriority) {
+        guard canManageCurrentArea else { return }
         let newTask = CareTask(
             id: UUID(),
             title: title,
@@ -485,6 +1133,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func updateCareTask(taskID: UUID, title: String, dueText: String, dueDate: Date? = nil, assignedTo: UUID, priority: TaskPriority, status: TaskStatus, relatedCategory: CareCategory) {
+        guard canManageCurrentArea else { return }
         guard let index = tasks.firstIndex(where: { $0.id == taskID }) else { return }
 
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -503,12 +1152,14 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func deleteCareTask(_ task: CareTask) {
+        guard canManageCurrentArea else { return }
         guard tasks.contains(where: { $0.id == task.id }) else { return }
         tasks.removeAll { $0.id == task.id }
         addActivity(author: task.assignedTo, message: "Compito eliminato: \(task.title).", category: task.relatedCategory, attachmentName: nil)
     }
 
     func addQuickNote(message: String, category: CareCategory, attachmentName: String? = nil, attachmentFileURL: URL? = nil, attachmentImageData: Data? = nil) {
+        guard canManageCurrentArea else { return }
         addActivity(
             author: FiloCuraSeed.annaID,
             message: message,
@@ -531,6 +1182,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func updateCareNote(noteID: UUID, message: String, category: CareCategory, attachmentName: String?) {
+        guard canManageCurrentArea else { return }
         guard let index = notes.firstIndex(where: { $0.id == noteID }) else { return }
 
         let trimmedMessage = message.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -539,12 +1191,15 @@ final class FiloCuraStore: ObservableObject {
         notes[index].category = category
         notes[index].attachmentName = trimmedAttachment?.isEmpty == false ? trimmedAttachment : nil
         if notes[index].attachmentName == nil {
+            deleteStoredAttachment(fileURL: notes[index].attachmentFileURL)
             notes[index].attachmentFileURL = nil
             notes[index].attachmentImageData = nil
         }
     }
 
     func deleteCareNote(_ note: CareNote) {
+        guard canManageCurrentArea else { return }
+        deleteStoredAttachment(fileURL: note.attachmentFileURL)
         notes.removeAll { $0.id == note.id }
     }
 
@@ -554,23 +1209,29 @@ final class FiloCuraStore: ObservableObject {
         paidBy: UUID,
         category: ExpenseCategory = .pharmacy,
         dateText: String = "Oggi",
-        receiptName: String = "scontrino-farmacia.jpg",
-        notes: String = "Caricata dalla famiglia.",
+        receiptName: String = "",
+        notes: String = "",
         splitBetween: [UUID]? = nil,
         receiptFileURL: URL? = nil,
         receiptImageData: Data? = nil
     ) {
+        guard canManageCurrentArea else { return }
+        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedTitle.isEmpty, amount > 0 else { return }
+        let trimmedDate = dateText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedReceipt = receiptName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
         let expenseID = UUID()
         let resolvedSplit = resolvedExpenseSplit(splitBetween, paidBy: paidBy)
         let expense = Expense(
             id: expenseID,
-            title: title,
+            title: trimmedTitle,
             amount: amount,
             category: category,
-            dateText: dateText,
+            dateText: trimmedDate.isEmpty ? "Oggi" : trimmedDate,
             paidBy: paidBy,
-            receiptName: receiptName,
-            notes: notes,
+            receiptName: trimmedReceipt,
+            notes: trimmedNotes,
             splitBetween: resolvedSplit,
             receiptFileURL: receiptFileURL,
             receiptImageData: receiptImageData
@@ -579,9 +1240,9 @@ final class FiloCuraStore: ObservableObject {
         rebuildReimbursements(for: expense)
         addActivity(
             author: paidBy,
-            message: "Nuova spesa caricata: \(title), \(amount.euro).",
+            message: "Nuova spesa caricata: \(trimmedTitle), \(amount.euro).",
             category: .casa,
-            attachmentName: expense.receiptName,
+            attachmentName: expense.receiptName.isEmpty ? nil : expense.receiptName,
             attachmentFileURL: receiptFileURL,
             attachmentImageData: receiptImageData
         )
@@ -613,7 +1274,9 @@ final class FiloCuraStore: ObservableObject {
         receiptImageData: Data? = nil,
         updateReceiptAttachment: Bool = false
     ) {
+        guard canManageCurrentArea else { return }
         guard let index = expenses.firstIndex(where: { $0.id == expenseID }) else { return }
+        let previousReceiptFileURL = expenses[index].receiptFileURL
 
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedDate = dateText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -629,6 +1292,9 @@ final class FiloCuraStore: ObservableObject {
         expenses[index].notes = trimmedNotes.isEmpty ? "Spesa aggiornata dalla famiglia." : trimmedNotes
         expenses[index].splitBetween = resolvedExpenseSplit(splitBetween, paidBy: paidBy)
         if updateReceiptAttachment {
+            if previousReceiptFileURL != receiptFileURL {
+                deleteStoredAttachment(fileURL: previousReceiptFileURL)
+            }
             expenses[index].receiptFileURL = receiptFileURL
             expenses[index].receiptImageData = receiptImageData
         }
@@ -645,7 +1311,9 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func deleteExpense(_ expense: Expense) {
+        guard canManageCurrentArea else { return }
         guard expenses.contains(where: { $0.id == expense.id }) else { return }
+        deleteStoredAttachment(fileURL: expense.receiptFileURL)
         expenses.removeAll { $0.id == expense.id }
         reimbursements.removeAll { $0.sourceExpenseID == expense.id }
         addActivity(author: expense.paidBy, message: "Spesa eliminata: \(expense.title).", category: .casa, attachmentName: nil)
@@ -681,6 +1349,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func toggleReimbursementPaid(_ reimbursement: Reimbursement) {
+        guard canManageCurrentArea else { return }
         guard let index = reimbursements.firstIndex(where: { $0.id == reimbursement.id }) else { return }
         reimbursements[index].isPaid.toggle()
 
@@ -695,6 +1364,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func addQuickAppointment(title: String, date: Date, location: String, assignedTo: UUID, priority: TaskPriority) {
+        guard canManageCurrentArea else { return }
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedLocation = location.trimmingCharacters(in: .whitespacesAndNewlines)
         addCalendarEvent(
@@ -725,6 +1395,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func addMedication(name: String, dosage: String, frequency: String, timeTexts: [String], startDate: String, endDate: String, prescribingDoctorID: UUID, notes: String) {
+        guard canManageCurrentArea else { return }
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let normalizedTimes = timeTexts
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -771,6 +1442,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func updateMedication(medicationID: UUID, name: String, dosage: String, frequency: String, timeText: String, startDate: String, endDate: String, prescribingDoctorID: UUID, notes: String) {
+        guard canManageCurrentArea else { return }
         guard let index = medications.firstIndex(where: { $0.id == medicationID }) else { return }
 
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -794,6 +1466,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func deleteMedication(_ medication: Medication) {
+        guard canManageCurrentArea else { return }
         guard medications.contains(where: { $0.id == medication.id }) else { return }
         medications.removeAll { $0.id == medication.id }
         addActivity(author: FiloCuraSeed.annaID, message: "Terapia rimossa: \(medication.name).", category: .farmaci, attachmentName: nil)
@@ -811,6 +1484,7 @@ final class FiloCuraStore: ObservableObject {
         attachments: [String],
         priority: TaskPriority = .medium
     ) {
+        guard canManageCurrentArea else { return }
         let event = CareEvent(
             id: UUID(),
             title: title,
@@ -830,12 +1504,14 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func updateCalendarEventPriority(_ event: CareEvent, priority: TaskPriority) {
+        guard canManageCurrentArea else { return }
         guard let index = events.firstIndex(where: { $0.id == event.id }) else { return }
         events[index].priority = priority
         addActivity(author: events[index].assignedTo, message: "Priorita aggiornata per \(events[index].title): \(priority.rawValue).", category: .casa, attachmentName: nil)
     }
 
     func markCalendarEventCompleted(_ event: CareEvent) {
+        guard canManageCurrentArea else { return }
         guard let index = events.firstIndex(where: { $0.id == event.id }),
               events[index].status != .completed else { return }
 
@@ -856,7 +1532,9 @@ final class FiloCuraStore: ObservableObject {
         attachments: [String],
         priority: TaskPriority
     ) {
+        guard canManageCurrentArea else { return }
         guard let index = events.firstIndex(where: { $0.id == eventID }) else { return }
+        let previousAttachments = Set(events[index].attachments)
 
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedDate = dateText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -874,11 +1552,14 @@ final class FiloCuraStore: ObservableObject {
         events[index].notes = trimmedNotes
         events[index].attachments = attachments
         events[index].priority = priority
+        previousAttachments.subtracting(Set(attachments)).forEach { deleteStoredAttachment(named: $0) }
         addActivity(author: assignedTo, message: "Appuntamento aggiornato: \(events[index].title).", category: .visita, attachmentName: attachments.first)
     }
 
     func deleteCalendarEvent(_ event: CareEvent) {
+        guard canManageCurrentArea else { return }
         guard events.contains(where: { $0.id == event.id }) else { return }
+        event.attachments.forEach { deleteStoredAttachment(named: $0) }
         events.removeAll { $0.id == event.id }
         addActivity(author: event.assignedTo, message: "Appuntamento rimosso dall'agenda: \(event.title).", category: .visita, attachmentName: nil)
     }
@@ -1014,6 +1695,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func addDoctorDocument(doctorID: UUID, name: String, detail: String, kind: DoctorDocumentKind, isFavorite: Bool = false, fileURL: URL? = nil, imageData: Data? = nil, tags: [DocumentTag] = []) {
+        guard canManageCurrentArea else { return }
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedDetail = detail.trimmingCharacters(in: .whitespacesAndNewlines)
         doctorDocuments.insert(
@@ -1034,6 +1716,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func updateDoctorDocument(documentID: UUID, doctorID: UUID, name: String, detail: String, kind: DoctorDocumentKind, tags: [DocumentTag]? = nil) {
+        guard canManageCurrentArea else { return }
         guard let index = doctorDocuments.firstIndex(where: { $0.id == documentID }) else { return }
 
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1049,12 +1732,15 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func deleteDoctorDocument(_ document: DoctorDocument) {
+        guard canManageCurrentArea else { return }
         guard doctorDocuments.contains(where: { $0.id == document.id }) else { return }
+        deleteStoredAttachment(fileURL: document.fileURL)
         doctorDocuments.removeAll { $0.id == document.id }
         addActivity(author: FiloCuraSeed.annaID, message: "Documento eliminato dal fascicolo: \(document.name).", category: .visita, attachmentName: nil)
     }
 
     func addDoctorNote(doctorID: UUID, note: String, author: UUID = FiloCuraSeed.annaID) {
+        guard canManageCurrentArea else { return }
         guard let index = doctors.firstIndex(where: { $0.id == doctorID }) else { return }
         let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
@@ -1069,6 +1755,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func addClinicalVisit(doctorID: UUID, dateText: String, reason: String, notes: String, diagnosis: String, nextSteps: String, prescribedMedicines: String, attachmentName: String?, isFavorite: Bool = false) {
+        guard canManageCurrentArea else { return }
         let medicines = prescribedMedicines
             .split(separator: ",")
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -1093,7 +1780,9 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func updateClinicalVisit(visitID: UUID, doctorID: UUID, dateText: String, reason: String, notes: String, diagnosis: String, nextSteps: String, prescribedMedicines: String, attachmentsText: String) {
+        guard canManageCurrentArea else { return }
         guard let index = visits.firstIndex(where: { $0.id == visitID }) else { return }
+        let previousAttachments = Set(visits[index].attachments)
 
         let medicines = prescribedMedicines
             .split(separator: ",")
@@ -1117,16 +1806,20 @@ final class FiloCuraStore: ObservableObject {
         visits[index].nextSteps = trimmedNextSteps.isEmpty ? visits[index].nextSteps : trimmedNextSteps
         visits[index].prescribedMedicines = medicines
         visits[index].attachments = attachments
+        previousAttachments.subtracting(Set(attachments)).forEach { deleteStoredAttachment(named: $0) }
         addActivity(author: FiloCuraSeed.annaID, message: "Visita aggiornata: \(visits[index].reason).", category: .visita, attachmentName: visits[index].attachments.first)
     }
 
     func deleteClinicalVisit(_ visit: ClinicalVisit) {
+        guard canManageCurrentArea else { return }
         guard visits.contains(where: { $0.id == visit.id }) else { return }
+        visit.attachments.forEach { deleteStoredAttachment(named: $0) }
         visits.removeAll { $0.id == visit.id }
         addActivity(author: FiloCuraSeed.annaID, message: "Visita rimossa dal fascicolo: \(visit.reason).", category: .visita, attachmentName: nil)
     }
 
     func addSavedPlace(name: String, kind: SavedPlaceKind, address: String, notes: String, addedBy: UUID = FiloCuraSeed.annaID, isFavorite: Bool = false) {
+        guard canManageCurrentArea else { return }
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedAddress = address.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1150,6 +1843,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func updateSavedPlace(placeID: UUID, name: String, kind: SavedPlaceKind, address: String, notes: String) {
+        guard canManageCurrentArea else { return }
         guard let index = places.firstIndex(where: { $0.id == placeID }) else { return }
 
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1163,29 +1857,43 @@ final class FiloCuraStore: ObservableObject {
     }
 
     func deleteSavedPlace(_ place: SavedPlace) {
+        guard canManageCurrentArea else { return }
         guard places.contains(where: { $0.id == place.id }) else { return }
         places.removeAll { $0.id == place.id }
         addActivity(author: place.addedBy, message: "Posto rimosso dal fascicolo: \(place.name).", category: .casa, attachmentName: nil)
     }
 
     func togglePlaceFavorite(_ place: SavedPlace) {
+        guard canManageCurrentArea else { return }
         guard let index = places.firstIndex(where: { $0.id == place.id }) else { return }
         places[index].isFavorite.toggle()
     }
 
     func toggleDoctorFavorite(_ doctor: DoctorContact) {
+        guard canManageCurrentArea else { return }
         guard let index = doctors.firstIndex(where: { $0.id == doctor.id }) else { return }
         doctors[index].isFavorite.toggle()
     }
 
     func toggleVisitFavorite(_ visit: ClinicalVisit) {
+        guard canManageCurrentArea else { return }
         guard let index = visits.firstIndex(where: { $0.id == visit.id }) else { return }
         visits[index].isFavorite.toggle()
     }
 
     func toggleDoctorDocumentFavorite(_ document: DoctorDocument) {
+        guard canManageCurrentArea else { return }
         guard let index = doctorDocuments.firstIndex(where: { $0.id == document.id }) else { return }
         doctorDocuments[index].isFavorite.toggle()
+    }
+
+    private func deleteStoredAttachment(fileURL: URL?) {
+        guard let fileURL else { return }
+        FiloDocumentStorage.deleteStoredFile(at: fileURL)
+    }
+
+    private func deleteStoredAttachment(named fileName: String) {
+        FiloDocumentStorage.deleteStoredFile(named: fileName)
     }
 
     private static func medicationScheduledDate(from timeText: String, on date: Date) -> Date? {
@@ -1213,6 +1921,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     private func addActivity(author: UUID, message: String, category: CareCategory, attachmentName: String?, attachmentFileURL: URL? = nil, attachmentImageData: Data? = nil, relatedTaskID: UUID? = nil) {
+        let cleanAttachmentName = attachmentName?.trimmingCharacters(in: .whitespacesAndNewlines)
         notes.insert(
             CareNote(
                 id: UUID(),
@@ -1220,7 +1929,7 @@ final class FiloCuraStore: ObservableObject {
                 dateText: "Ora",
                 message: message,
                 category: category,
-                attachmentName: attachmentName,
+                attachmentName: cleanAttachmentName?.isEmpty == false ? cleanAttachmentName : nil,
                 attachmentFileURL: attachmentFileURL,
                 attachmentImageData: attachmentImageData,
                 relatedTaskID: relatedTaskID
@@ -1278,6 +1987,7 @@ struct FiloCuraSeed {
         )
     }
 
+    static let primaryCareAreaID = UUID(uuidString: "10000000-0000-0000-0000-000000000010")!
     static let personID = UUID(uuidString: "10000000-0000-0000-0000-000000000001")!
     static let annaID = UUID(uuidString: "10000000-0000-0000-0000-000000000101")!
     static let lucaID = UUID(uuidString: "10000000-0000-0000-0000-000000000102")!

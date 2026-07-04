@@ -9,6 +9,8 @@ private enum FiloCuraWidgetShared {
 
 struct FiloCuraWidgetSnapshot: Codable {
     var generatedAt: Date
+    var areaID: String?
+    var areaName: String?
     var assistedPersonName: String
     var displayDate: String
     var nextMedication: FiloCuraWidgetMedication?
@@ -78,6 +80,7 @@ private struct FiloCuraWidgetAction: Codable, Identifiable {
     var id: UUID
     var createdAt: Date
     var kind: Kind
+    var areaID: String?
     var medicationID: String?
     var medicationName: String?
     var medicationTime: String?
@@ -92,8 +95,6 @@ enum FiloCuraWidgetBridge {
         do {
             let data = try JSONEncoder().encode(snapshot)
             sharedDefaults?.set(data, forKey: FiloCuraWidgetShared.snapshotKey)
-            sharedDefaults?.synchronize()
-            UserDefaults.standard.set(data, forKey: FiloCuraWidgetShared.snapshotKey)
             WidgetCenter.shared.reloadAllTimelines()
         } catch {
             #if DEBUG
@@ -111,7 +112,6 @@ enum FiloCuraWidgetBridge {
         let remaining = loadPendingActions().filter { !ids.contains($0.id) }
         guard let data = try? JSONEncoder().encode(remaining) else { return }
         sharedDefaults?.set(data, forKey: FiloCuraWidgetShared.actionQueueKey)
-        sharedDefaults?.synchronize()
     }
 
     private static var sharedDefaults: UserDefaults? {
@@ -166,6 +166,8 @@ extension FiloCuraStore {
 
         return FiloCuraWidgetSnapshot(
             generatedAt: now,
+            areaID: selectedAreaID.uuidString,
+            areaName: currentArea.name,
             assistedPersonName: person.name,
             displayDate: widgetDisplayDate(for: now),
             nextMedication: nextMedication,
@@ -487,24 +489,11 @@ extension FiloCuraStore {
     }
 
     private func applyWidgetMedicationTaken(_ action: FiloCuraWidgetAction) -> Bool {
-        if let medicationID = action.medicationID,
-           let uuid = UUID(uuidString: medicationID),
-           let index = medications.firstIndex(where: { $0.id == uuid }) {
-            guard medications[index].todayStatus != .taken else { return true }
-            medications[index].todayStatus = .taken
-            return true
-        }
-
-        guard let medicationName = action.medicationName,
-              let medicationTime = action.medicationTime,
-              let index = medications.firstIndex(where: {
-                  $0.name.caseInsensitiveCompare(medicationName) == .orderedSame && $0.timeText == medicationTime
-              }) else {
-            return false
-        }
-
-        guard medications[index].todayStatus != .taken else { return true }
-        medications[index].todayStatus = .taken
-        return true
+        applyWidgetMedicationTakenFromWidget(
+            areaID: action.areaID.flatMap(UUID.init(uuidString:)),
+            medicationID: action.medicationID.flatMap(UUID.init(uuidString:)),
+            medicationName: action.medicationName,
+            medicationTime: action.medicationTime
+        )
     }
 }

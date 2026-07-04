@@ -1,0 +1,98 @@
+[
+  {
+    "typeName": "FiloCuraWidgets.MarkNextMedicationTakenIntent",
+    "mangledTypeName": "15FiloCuraWidgets29MarkNextMedicationTakenIntentV",
+    "kind": "struct",
+    "file": "/Users/giorgioiezzi/Desktop/FiloCura/FiloCuraWidgets/FiloCuraWidgets.swift",
+    "line": 334,
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppIntent",
+        "conformanceDefiningModule": "FiloCuraWidgets"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "FiloCuraWidgets"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "FiloCuraWidgets"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "FiloCuraWidgets"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "FiloCuraWidgets"
+      },
+      {
+        "protocolName": "Swift.BitwiseCopyable",
+        "conformanceDefiningModule": "FiloCuraWidgets"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "PerformResult",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "substitutedMangledTypeName": "15FiloCuraWidgets29MarkNextMedicationTakenIntentV7performQryYaKFQOy_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      },
+      {
+        "typeAliasName": "SummaryContent",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy15FiloCuraWidgets023MarkNextMedicationTakenC0V_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      }
+    ],
+    "properties": [
+      {
+        "label": "title",
+        "type": "Foundation.LocalizedStringResource",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "/Users/giorgioiezzi/Desktop/FiloCura/FiloCuraWidgets/FiloCuraWidgets.swift",
+        "line": 335,
+        "valueKind": "RawLiteral",
+        "value": "Segna farmaco preso"
+      },
+      {
+        "label": "description",
+        "type": "AppIntents.IntentDescription",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "/Users/giorgioiezzi/Desktop/FiloCura/FiloCuraWidgets/FiloCuraWidgets.swift",
+        "line": 336,
+        "valueKind": "RawLiteral",
+        "value": "Segna il prossimo farmaco come preso."
+      },
+      {
+        "label": "openAppWhenRun",
+        "type": "Swift.Bool",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "/Users/giorgioiezzi/Desktop/FiloCura/FiloCuraWidgets/FiloCuraWidgets.swift",
+        "line": 337,
+        "valueKind": "RawLiteral",
+        "value": "true"
+      }
+    ]
+  }
+]

@@ -450,14 +450,14 @@ private let onboardingBodyColor = Color(red: 0.250, green: 0.290, blue: 0.350)
 private enum OnboardingArtworkKind {
     case family
     case medications
-    case agenda
+    case areas
     case updates
 
     var assetName: String {
         switch self {
         case .family: "OnboardingFamily"
         case .medications: "OnboardingMedications"
-        case .agenda: "OnboardingAgenda"
+        case .areas: "OnboardingAreas"
         case .updates: "OnboardingUpdates"
         }
     }
@@ -487,10 +487,10 @@ private struct OnboardingIntroPage: Identifiable {
         ),
         OnboardingIntroPage(
             id: 2,
-            title: "Visite e compiti\nchiari",
-            subtitle: "Agenda, scadenze e responsabilità visibili a tutti.",
-            artwork: .agenda,
-            footer: "Meno messaggi, più coordinamento"
+            title: "Ogni famiglia\nha il suo spazio",
+            subtitle: "Organizza cure, casa e persone care senza mescolare informazioni, promemoria e documenti.",
+            artwork: .areas,
+            footer: "Puoi invitare la famiglia e gestire gli accessi dopo"
         ),
         OnboardingIntroPage(
             id: 3,
@@ -512,19 +512,13 @@ private struct OnboardingProgressDots: View {
                 ZStack {
                     Circle()
                         .fill(dotColor(for: index))
-
-                    if index < current {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 10, weight: .heavy))
-                            .foregroundStyle(.white)
-                    }
                 }
                 .frame(width: dotSize(for: index), height: dotSize(for: index))
                 .animation(.spring(response: 0.28, dampingFraction: 0.82), value: current)
 
                 if index < total - 1 {
                     Rectangle()
-                        .fill(index < current ? FCTheme.teal : Color(red: 0.855, green: 0.865, blue: 0.870))
+                        .fill(Color(red: 0.855, green: 0.865, blue: 0.870))
                         .frame(width: 44, height: 2)
                 }
             }
@@ -535,12 +529,11 @@ private struct OnboardingProgressDots: View {
 
     private func dotSize(for index: Int) -> CGFloat {
         if index == current { return 22 }
-        if index < current { return 18 }
         return 15
     }
 
     private func dotColor(for index: Int) -> Color {
-        if index <= current { return FCTheme.teal }
+        if index == current { return FCTheme.teal }
         return Color(red: 0.855, green: 0.865, blue: 0.870)
     }
 }
@@ -572,7 +565,7 @@ private struct OnboardingIntroSlide: View {
 
             OnboardingHeroArtwork(kind: page.artwork)
                 .frame(maxWidth: .infinity)
-                .frame(height: 338)
+                .frame(height: page.artwork == .areas ? 368 : 338)
                 .padding(.bottom, 10)
 
             Spacer(minLength: 0)
@@ -589,9 +582,11 @@ private struct OnboardingIntroSlide: View {
 
             if let footer = page.footer {
                 Text(footer)
-                    .font(.system(size: 16, weight: .regular))
+                    .font(.system(size: 14, weight: .regular))
                     .foregroundStyle(onboardingBodyColor)
                     .multilineTextAlignment(.center)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.82)
                     .padding(.top, 14)
             }
         }

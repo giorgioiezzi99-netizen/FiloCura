@@ -1,0 +1,675 @@
+[00:00] This week, Anthropic released Opus 4.8,
+[00:03] which they say is the most advanced AI
+[00:05] model in the world. However, others are
+[00:07] saying that we've entered the iPhone era
+[00:10] of AI models where you can't even tell
+[00:12] the difference between each model
+[00:14] upgrade. We're going to discuss this
+[00:15] today. We're also going to talk about
+[00:17] codecs. This week, OpenAI released some
+[00:19] insane updates to their super app,
+[00:22] Codeex, and some of the updates they
+[00:25] didn't even publicly announce. You're
+[00:27] watching AI Native, where we cover the
+[00:29] most important news and updates on the
+[00:32] best AI agent platforms and models. My
+[00:34] name is Riley Brown. Let's not waste any
+[00:37] more time. Let's dive in. So, here we
+[00:39] are. This was the Thursday announcement
+[00:42] by Enthropic introducing Claude Opus
+[00:45] 4.8. It builds on Opus 4.7 with a
+[00:48] sharper judgment, more honesty about its
+[00:50] own progress, and the ability to work
+[00:53] independently for longer than its
+[00:55] predecessors. And here is the model
+[00:57] card. So on the model card, Opus is
+[01:00] apparently better at coding. This
+[01:03] agentic coding SWEBench Pro. It's not as
+[01:06] good as GPT 5.5 at terminal coding, but
+[01:10] it's better than all of the other
+[01:11] models, including Opus 4.7 and 5.5 at
+[01:16] reasoning, controlling your computer,
+[01:18] doing knowledge work like doc, sheets
+[01:20] and presentations, and other finance
+[01:22] tasks. And guys, it was genuinely my
+[01:25] plan to make a full video on Opus 4.8,
+[01:28] but I spent 3 hours comparing the
+[01:30] difference between Opus 4.8 and Opus
+[01:33] 4.7, their previous model that they
+[01:35] released. And guess what? I literally
+[01:37] couldn't tell the difference between the
+[01:39] two models. And I'm not the only one who
+[01:41] thinks this. Uh, Greg Eisenberg, friend
+[01:44] of the show, he said, "I didn't cover
+[01:46] Claude Opus 4.8 on my pod because I
+[01:48] don't think it's meaningfully better
+[01:50] than GPT 5.5." And I'll add that it's
+[01:53] not meaningfully better than 4.7 either.
+[01:56] And he goes, "We are entering the era
+[01:58] where model releases start to feel like
+[02:00] iPhone releases. Remember when every new
+[02:02] iPhone had a genuine leap? Now it's a
+[02:05] slightly better camera and you can't
+[02:06] really tell the difference. That's where
+[02:08] models are heading. 4.6 to 4.7 to 4.8.
+[02:13] Each one is slightly different, but you
+[02:15] can't really tell which one is best. In
+[02:17] fact, I'll tell you from personal
+[02:18] experience. I'm still running AI agents
+[02:20] in iMessage. running an AI agent very
+[02:22] similar to OpenClaw and I'm using Opus
+[02:25] 4.6. I think it is the best for general
+[02:27] agent work, at least based on how I use
+[02:29] it. And I literally can't tell the
+[02:31] difference between these three models.
+[02:33] And it wasn't just Greg. Here's Matt
+[02:34] Wolf agreeing with him. He said, "So
+[02:37] much this. I spent over 1 minute talking
+[02:39] about Opus 4.8 in my recent news
+[02:41] breakdown, and there really wasn't much
+[02:43] to say, honestly. And when there's a big
+[02:46] update, Matt will spend five, sometimes
+[02:48] 10 minutes talking about a huge update,
+[02:50] and he only talked about it for 1
+[02:52] minute. And now we're going to compare
+[02:53] GPT 5.5 to Opus 4.8. And Deep Suite,
+[02:58] which is a company that measures
+[03:00] frontier coding agents on original long
+[03:03] horizon software engineering tasks. They
+[03:06] posted some data that was really
+[03:08] interesting. And so Deep Suite looks at
+[03:10] three things, right? They look at cost,
+[03:12] time, and output tokens. And then
+[03:14] additionally, they plot it against their
+[03:17] score. So you can see here, these are
+[03:19] the GPT models right here. And here's
+[03:21] the Opus models right here. And so the
+[03:24] higher up you are on this chart, the
+[03:26] better your score. Open AAI got a better
+[03:29] score. And you notice here that the cost
+[03:32] goes this way. So the further this
+[03:35] direction you are, the more expensive
+[03:37] your model is. So GPT 5.5, medium, high,
+[03:42] and extra high are scoring higher for
+[03:45] less cost than Anthropics Opus 4.8.
+[03:49] OpenAI is getting a better score for a
+[03:51] lower cost. Here we can see they're
+[03:53] getting a better score at a lower amount
+[03:57] of tokens per task, which is better. And
+[03:59] we're also seeing that the average cost
+[04:02] per task is just lower. Right? you see
+[04:05] that this model is clearly the most
+[04:08] efficient. It takes less time and it
+[04:11] gets a higher score. And also, as of
+[04:14] late, I've also noticed a lot of people
+[04:15] talking about trust and depth of tasks.
+[04:18] This guy said, "I can trust GPT 5.5 with
+[04:21] things I would never trust Opus 4.8 to
+[04:23] handle." Yeah, Opus 4.8 feels good and
+[04:26] can be quite addictive to use,
+[04:27] especially when vibing, but that's
+[04:29] mostly surface level. I'll also add that
+[04:31] the Opus models in general are better at
+[04:33] design. They're better at presentations.
+[04:36] You're going to get a better slide deck,
+[04:37] a better landing page. It looks more
+[04:39] appealing. They put a lot of effort into
+[04:41] claw design. However, when you want to
+[04:43] do really long agentic tasks, if you
+[04:45] want to do deep coding work or have it
+[04:47] control your computer and even control
+[04:49] your text messaging directly from the
+[04:52] app, I highly recommend using GBT 5.5.
+[04:56] And so now I divide these large labs
+[04:58] announcements into two categories,
+[05:00] right? There's model updates and then
+[05:02] there's super app updates. And like 9
+[05:05] months ago, I was way more excited for
+[05:07] model updates because every single model
+[05:09] update felt like a big step change. And
+[05:12] everything was done in the terminal. So
+[05:14] there wasn't really that much innovation
+[05:16] happening at the app level or you know
+[05:18] the app where you use these AI agent
+[05:21] tools. And if you've been watching my
+[05:22] content for the last four months, I've
+[05:24] been obsessed with the super app. And
+[05:27] the super app like claw desktop or
+[05:29] codeex are these apps where you can very
+[05:32] easily talk to AI agents right you can
+[05:35] speak to AI agents where you have your
+[05:37] tasks on the left panel you have your
+[05:39] agent and then whatever your agent is
+[05:41] working on. And there's so much
+[05:43] innovation that needs to be done to make
+[05:45] this a very seamless process so that you
+[05:48] can interact with agents for all of your
+[05:50] work. And this is exactly what OpenAI
+[05:52] did this week. they announced a bunch of
+[05:54] different things for their codeex
+[05:57] application, new updates to their
+[05:59] platform. And so the first update that
+[06:02] they announced is there is now Windows
+[06:05] computer use. So if you go to the codeex
+[06:07] app on Windows, you can now officially
+[06:11] type at uh computer use and you can have
+[06:15] GPT 5.5 inside codeex. It can control
+[06:18] your computer fully. You can say control
+[06:21] canva to do task and you can do this on
+[06:25] Windows. Now another one for those
+[06:28] Windows users out there. They now have
+[06:31] Windows Codeex remote inside Codex. If
+[06:34] you go down to this phone icon right
+[06:36] here, this will give you a QR code. If
+[06:38] you have Chat GBT downloaded on your
+[06:40] phone, you can now type prompts directly
+[06:43] through chat GBT and it will control
+[06:45] codecs which can control your computer.
+[06:48] If you have an iPhone and a Windows
+[06:50] computer, you can connect chat GPT.
+[06:52] Right? This is just the chat GPT app.
+[06:54] And I'm going to the codec section. And
+[06:56] now I can press chat. And now I can
+[06:59] message codecs. And I can even use
+[07:02] computer use inside the iPhone app. And
+[07:05] I can say please uh check my uh desktop
+[07:10] and tell me what's there. And you can
+[07:13] see here, right, it's showing up right
+[07:15] here. You can do this on Mac. And now
+[07:17] you can even do this on Windows and
+[07:18] these are perfectly synced. You can see
+[07:21] here this is the same exact chat thread
+[07:23] and it shows up on the desktop app and
+[07:26] the phone. You can literally control
+[07:28] codecs from your phone, Mac or Windows.
+[07:31] And since codecs can control your
+[07:33] computer, you can basically control your
+[07:35] computer through chatbt which is a
+[07:38] really really underrated and cool
+[07:40] feature. Okay, the second set of updates
+[07:42] that OpenAI released for Codeex. This is
+[07:45] the one that I'm going to use the most
+[07:47] and I think it is just the most useful.
+[07:50] And so when you're inside Codeex, when
+[07:53] you're inside Codeex, you can open up a
+[07:56] browser. Now, as of 2 days ago, these
+[08:00] stay signed in. So, I can go to
+[08:02] twitter.com. And you notice I'm already
+[08:05] signed into my profile. I don't know why
+[08:06] these tweets aren't loading. There we
+[08:08] go. this is my Twitter feed and I'm
+[08:12] automatically signed in. Can also say
+[08:14] something like please get my uh latest
+[08:19] video agent native to link on notion uh
+[08:25] summarize it and give me a link here. So
+[08:31] since my codeex is set up to connect to
+[08:34] notion through the notion plugin, it can
+[08:36] find the exact video I'm talking about.
+[08:38] It's going to give me a link to that
+[08:40] video. Then I can just open it directly
+[08:42] inside the codeex browser. This is
+[08:45] becoming a full browser. And take a look
+[08:47] at that. So it responded. It thought for
+[08:49] 2 minutes. It found the notion document
+[08:52] that I'm working on, which is for this
+[08:54] video. And all I need to do is
+[08:57] rightclick on this and click open in
+[08:59] browser. And take a look at this. We are
+[09:02] automatically signed into Notion. Close
+[09:04] the sidebar. And here's the app open
+[09:07] inside codeex and I'm signed into
+[09:10] notion. So any document that it creates
+[09:13] inside notion for me, I can just open it
+[09:15] up. So now I'm using codeex. I can ask
+[09:18] codeex to change anything inside notion
+[09:21] and it will edit the page and I can see
+[09:23] it live. I can add things to it just
+[09:26] like I'm using notion except I don't
+[09:28] need to leave the AI powered super app
+[09:30] which is codeex. Now, I do anticipate
+[09:34] that Claude Code or the Claude desktop
+[09:36] app will have this feature. It just
+[09:38] feels like they're really far behind and
+[09:40] they're not prioritizing it. This right
+[09:42] here is something that I've been using
+[09:44] every single hour for the past 72 hours
+[09:47] since they released this feature. Now
+[09:49] that you stay signed in, it's really
+[09:51] useful because before you actually had
+[09:53] to sign in every time you opened up a
+[09:55] web browser. And another thing that I
+[09:57] realized, you can open up many browser
+[09:59] tabs. You can't hit plus and open a
+[10:02] browser tab. But if you're in your
+[10:04] browser and you press command open, look
+[10:07] at this. It's opening all of these as
+[10:09] new browser tabs. So I can go from the
+[10:11] main tab to this tab to this tab to this
+[10:16] tab. And so we're starting to see this
+[10:18] become a full browser that you can use
+[10:21] next to your AI agent. So that is two
+[10:25] which is browser tabs stay signed in
+[10:27] when you're using the browser inside
+[10:29] codeex and we also have multiple browser
+[10:32] tabs per task and we're starting to see
+[10:34] it become as if you had Google Chrome
+[10:37] inside codeex and so this third one is a
+[10:41] lot of people's favorites. So now when
+[10:43] you use codeex agents can spin up other
+[10:47] agents. On top of this agents you can
+[10:49] ask codeex about any chat you have open.
+[10:55] Let me show you how this works. So if we
+[10:57] go to codeex I can now type something
+[10:59] like this directly inside codeex. So and
+[11:01] I call this a super prompt. I want you
+[11:04] to spin up new chat sessions inside
+[11:06] codec. So like right now I'm about to
+[11:08] fire off a chat session. And this chat
+[11:10] session will actually create six more
+[11:13] chat sessions. So check this out. So I'm
+[11:15] gonna run this. And so now you can see
+[11:18] here it says I'll set this up as six
+[11:21] separate codeex threads with concrete
+[11:23] task prompts. So it's basically going to
+[11:25] write prompts in new chat sessions and
+[11:28] then they'll show up right here. Okay.
+[11:30] So it it's activating some memory. It's
+[11:34] it's basically trying to figure out how
+[11:35] it wants to prompt the agent. And so it
+[11:38] says I'm creating six background threads
+[11:40] now, each with narrow brief and
+[11:42] completion criteria. And here it goes.
+[11:44] It's created one, two, three,
+[11:48] four,
+[11:49] five, and six. We're going to see AI
+[11:52] rename them. Watch this. So triage.
+[11:56] Boom. Boom. And boom. So AI created
+[11:59] these new chats. And you can see here
+[12:02] the AI basically prompt this. It's sent
+[12:05] by codeex from another thread. That's
+[12:07] how you know Codeex prompted it, which
+[12:10] is really cool. So you can ask Codeex to
+[12:12] create new threads. So you can start up
+[12:15] 10 threads directly inside Codeex. And
+[12:17] here they are all going to work. And so
+[12:19] that's really cool. And I haven't even
+[12:21] fully discovered all of the use cases
+[12:24] that I want to use for this. Maybe I
+[12:25] might do a full video on that specific
+[12:28] feature about using one master agent to
+[12:31] spin up sub agents and then you can
+[12:32] create an automation which checks in on
+[12:35] how those other agent chats went. I
+[12:38] think there's a lot of exploration to do
+[12:39] there but that's out of the scope for
+[12:40] this video. I do want to cover some a
+[12:42] little other updates that they announced
+[12:44] which is there's now better search. So
+[12:46] if we go to codeex, if we go to codeex
+[12:50] and now if you press command G, I
+[12:53] believe I can now search way better,
+[12:56] right? You can press command G and I can
+[12:58] search for a key term like open AAI and
+[13:00] everywhere OpenAI is mentioned. I can
+[13:03] now search not just through the titles
+[13:06] but through all of the chats in general,
+[13:08] right? So it's much easier to search
+[13:10] through all the chats. Let's see where I
+[13:12] mention uh command G, where I mention
+[13:16] chorus. These are all of the scripts or
+[13:18] all of the chat sessions where I mention
+[13:20] chorus. It makes it a lot easier to
+[13:22] search through all of the agent chats
+[13:24] that I create. Another small thing that
+[13:26] they announced was this new GitHub
+[13:28] activity page. So again, if we go to
+[13:30] Codeex and you go to settings, profile,
+[13:35] here we can see all of the days where I
+[13:37] use Codeex. I basically started using
+[13:39] Codex 43 days ago. I've been using it
+[13:41] every day since 43 day streak. My
+[13:43] longest task with 3 hours and 7 minutes
+[13:46] and I've used 4 billion tokens. Pretty
+[13:47] fun new update to the app. Okay, so now
+[13:49] I want to move to another trend that
+[13:51] I've noticed. A lot of people have been
+[13:52] DMing me about their vibe coding
+[13:55] platform that they use whether it's
+[13:56] lovable, Replet, Bolt, etc. Many people
+[13:59] are moving from these dedicated vibe
+[14:01] coding platforms to codeex or claude
+[14:03] code because you know I think we're
+[14:04] about one or two months away from these
+[14:07] platforms being full vibe coding
+[14:09] platforms and many people who use replet
+[14:11] say that like it's just significantly
+[14:13] easier to just vibe code an app get it
+[14:15] on the internet and use it for internal
+[14:17] use or sell it as a SAS. Many people
+[14:20] love these vibe coding platforms because
+[14:21] it makes everything easy because after
+[14:23] all codeex just generates the code and
+[14:25] then it lets you see your app in the
+[14:27] browser whereas something like replet
+[14:29] generates the code. It makes viewing the
+[14:32] app uh visible while you're building
+[14:34] right just like the inapp browser inside
+[14:36] codeex. It also sets up authentication.
+[14:38] It sets up database and it also does one
+[14:40] other thing which is like it has like
+[14:42] some security things but mostly that's
+[14:45] just an AI prompt and then it also hosts
+[14:47] the app on the internet. Well, what
+[14:49] people are realizing now is that all of
+[14:51] these are just like a single prompt
+[14:54] inside codeex right on codeex you can
+[14:56] run a prompt like this you can say
+[14:57] please build an internal tool for my
+[14:59] company to track whatever it is that you
+[15:00] want to track for this example I'm just
+[15:02] using video stats and you can say make
+[15:04] this web app use neon postgress which is
+[15:07] a database service for database as long
+[15:08] as you have an account on neon and you
+[15:10] set up the plugin this just works one
+[15:12] shot and then you can say use google for
+[15:14] signin um and for off and then you could
+[15:16] say use for sale for hosting right and
+[15:19] uh puts the app on the internet and then
+[15:22] you can say use AI gateway for AI
+[15:24] features. So this is another Verscell
+[15:26] app where all you need is to sign in to
+[15:28] Verscell, get one single API key and
+[15:31] once you set that up you can use any AI
+[15:33] model. You can also use something called
+[15:35] Gen Media which is all of the image and
+[15:38] video models and this is by FAL. And so
+[15:40] I've already set this up and made this
+[15:42] skill. So I can build any app with any
+[15:44] AI feature or AI video model directly
+[15:49] inside the app. And then I can just say
+[15:51] like make sure to run many security
+[15:53] checks. GPT 5.5 extra high is incredible
+[15:56] for checking for vulnerabilities. So you
+[15:58] can just fire off this whole entire
+[16:00] prompt and this basically solves for the
+[16:05] entire value prop of tools like replet
+[16:08] and lovable. And soon I believe there's
+[16:11] going to be someone who builds a fully
+[16:14] AI native AI native version of Replet
+[16:18] and lovable. And this is a product that
+[16:20] our team and I we considered building
+[16:22] this tool. Um but we just kind of we
+[16:24] fell out of love with building static
+[16:26] apps. Agents are just way more fun to
+[16:28] work with. But someone could very easily
+[16:30] build an AI native replet and lovable
+[16:33] which acts as a plug-in. And so you
+[16:35] could create a skill which handles all
+[16:40] of this stuff right here for the user
+[16:42] and build it directly inside codec. So
+[16:44] that's one of my big predictions for the
+[16:46] rest of 2026. Someone's going to build a
+[16:49] replet and lovable that makes it as easy
+[16:51] it is to use lovable but inside codecs
+[16:54] because with replet and lovable you use
+[16:57] their tokens and you use uh their agent
+[17:02] and so the replet agent is actually
+[17:04] worse than just using codeex out of the
+[17:06] box and it's more expensive because
+[17:08] openai heavily subsidizes users to use
+[17:11] GPT 5.5 directly in the app and so
+[17:14] someone could build an AI native version
+[17:16] of repletable able where it's just by yo
+[17:20] t and b y y o a which is bring your own
+[17:24] tokens and bring your own agent. So you
+[17:26] can imagine a world where I go to codeex
+[17:30] and I could say build an app and use uh
+[17:35] at use at lava plit and this is my
+[17:38] fictional app that someone could build
+[17:40] where it just handles all of that except
+[17:42] it acts as a plugin and you use it
+[17:44] directly inside codeex and maybe it only
+[17:46] costs $10 a month because this company
+[17:49] that get that creates it doesn't have to
+[17:51] build an agent. they don't have to pay
+[17:52] for tokens, so it's a bigger margin, and
+[17:54] they just host the user's web app
+[17:56] somewhere. And maybe that could cost a
+[17:58] little bit more money. But I genuinely
+[18:00] believe that many people who love to
+[18:02] vibe code are just going to end up
+[18:04] switching over to Codeex and Claude
+[18:07] desktop app over time as they become
+[18:10] full AI agent platforms and vibe coding
+[18:12] will just be a skill that any AI agent
+[18:15] can do. To conclude today's video, I
+[18:17] want to talk about just my biggest
+[18:19] obsession for the past two months. And
+[18:21] it has to do with something called an
+[18:22] agent mini app. And it stems kind of
+[18:26] from the inapp browser inside Codeex and
+[18:29] eventually all agent platforms. Okay.
+[18:32] So, in my previous video, I covered a
+[18:35] topic called an agent native app. And I
+[18:38] used the example of Dan Shipper who
+[18:40] created this app called Proof. And proof
+[18:43] is this document editor that's open-
+[18:45] source that he made to be an agentnative
+[18:48] app or an app that you use with your
+[18:51] agent. So you could say, "Hi agent, I
+[18:53] want to create a document." And the
+[18:55] agent can create the document and then
+[18:57] you can edit the document yourself. You
+[18:59] can have the agent edit the document.
+[19:00] And it basically he made the connection
+[19:03] between the document and the agent
+[19:04] incredibly easy. It's very seamless to
+[19:07] create a document with this agentic
+[19:10] application. And I've been fascinated by
+[19:12] this because we're going to have agents
+[19:14] that will have browsers connected and so
+[19:16] many people are going to make a ton of
+[19:17] money building apps that are just agent
+[19:20] native. They're not meant to be you for
+[19:22] you to go to the app and type a document
+[19:23] on their platform. It's made for you to
+[19:26] ask your agent to create a document and
+[19:27] it just uses this technology and renders
+[19:30] it right here. So this is really really
+[19:32] cool and really interesting and it's
+[19:35] possible right now to create and use
+[19:37] these agent native apps. In fact, Google
+[19:40] Docs now because your agent can fully
+[19:42] control Google Docs, it can fully
+[19:44] control notion. This is an example of an
+[19:47] AI native app, right? It is an app
+[19:49] that's meant to be used by humans, but
+[19:51] they added like an agent native feature,
+[19:53] right? This is just an ai uh agent
+[19:56] native feature of like an app that's
+[19:58] meant to be used by going to the
+[20:00] platform. So, this is all possible, but
+[20:02] there's one thing that's not possible.
+[20:04] So on codeex they have these things
+[20:06] called plugins but within the plugins
+[20:10] right you can actually sign in to all of
+[20:12] your apps and so I have like 30
+[20:13] different plugins like Gmail like Slack
+[20:17] like uh Typefully which uh allows me to
+[20:20] schedule Twitter posts for the future
+[20:22] which I use a lot for our company
+[20:24] account um you know the list goes on
+[20:27] GitHub uh Versel
+[20:30] etc all of these different tools what is
+[20:33] not possible right now inside codeex
+[20:36] that I wish was possible. You cannot
+[20:39] create an AI native app that connects to
+[20:42] these specific integrations. Right? When
+[20:46] I go to plugins and I sign into my
+[20:48] Gmail, I'm authenticating, right? I'm
+[20:50] authenticating to my email. What I can't
+[20:54] do inside Codeex is use this
+[20:57] authentication to create an app that
+[21:00] connects to Gmail. Let me explain what I
+[21:02] mean by this. So, if you think of the
+[21:04] way we were describing vibe coding
+[21:06] earlier where you have your different
+[21:07] agent task, you're chatting with your
+[21:09] agent and you can get it to create
+[21:11] basically any app you want and I'm able
+[21:14] to add Neon's uh database to it by at
+[21:18] mentioning Neon, right? This is just a
+[21:20] database provider and then it can create
+[21:22] an app that has a built-in database
+[21:24] created by Neon. But what if what if
+[21:28] your agent could generate apps here on
+[21:32] the side, which I call a mini app, which
+[21:35] could actually integrate with all of
+[21:38] your plugins. And so you could generate
+[21:41] a email mini app or you wouldn't even
+[21:44] need to consciously generate an uh email
+[21:46] mini app. Your agent would generate it
+[21:48] for you. So, imagine you're using codeex
+[21:50] and you say something like, "I need to
+[21:53] do my email help." And the agent, one
+[21:58] thing the agent could do is just send
+[21:59] you a bunch of drafts to all of your
+[22:02] emails, right? It can go through and
+[22:03] look through your email. It could come
+[22:05] up with drafts to send, but it's really
+[22:07] hard to like give you that information
+[22:09] in a way where you could easily edit
+[22:11] those drafts. What if it created a mini
+[22:14] app? And the mini app was like a Tinder
+[22:19] for uh email. And so it had like it had
+[22:22] like a nice input message which is like
+[22:25] the person who sent you the message and
+[22:27] then it had just like your response. So
+[22:30] like it put your response below it and
+[22:32] then you could either um archive right
+[22:34] if you don't actually want to send the
+[22:36] send the email or you can just send it
+[22:38] as is. And since the agent has context
+[22:41] over all of your different tools, it'll
+[22:43] be really good at understanding your
+[22:45] goals and everything, it'll actually be
+[22:46] able to draft a really good email. Or
+[22:48] there would be like an edit button.
+[22:50] Let's say you just want to edit like a
+[22:52] few parts of it. You could very quickly
+[22:53] edit it. And within the app, you could
+[22:56] just press send. So imagine it created
+[22:59] an app that you could easily press send.
+[23:02] And as you use these apps, right, as you
+[23:05] use these mini apps, you would actually
+[23:07] learn, right? Because every time you
+[23:09] press archive, this data would be stored
+[23:12] somewhere. I'm not sure how this would
+[23:13] technically work, but this would be
+[23:14] stored somewhere. And over time, the
+[23:16] agent would actually not make
+[23:18] suggestions for the types of emails that
+[23:20] you would normally archive and it would
+[23:22] learn from every single message that you
+[23:24] send. It would learn from all the edits
+[23:26] that you make so that every time it
+[23:28] suggests an email, it's one that you
+[23:30] will very likely send at a very high
+[23:32] confidence. So, these can be thought of
+[23:34] as just like generative UIs that connect
+[23:37] with your integrations because right now
+[23:40] you could ask it to do this, but then
+[23:41] you'd have to go back to your agent and
+[23:42] say, "Send the first one. Don't send the
+[23:45] second one. Send the third one. Make an
+[23:47] edit to the fourth one. Please say
+[23:48] this." What if the agent could just send
+[23:50] you the best possible interface that
+[23:53] connect with the tools that allowed you
+[23:54] to just make the final 10% edits and
+[23:57] send it directly in this little mini
+[23:59] app? And users would actually be able to
+[24:01] create their own interfaces, right? You
+[24:03] could create your own mini apps and
+[24:05] maybe even share them with your team
+[24:07] because every person's unique, every
+[24:09] company's unique, and maybe you want to
+[24:12] create your own little mini apps that
+[24:14] are integrated with all of the things
+[24:16] that you've already signed in with. Why
+[24:18] would I want to use someone else's
+[24:20] external platform if my AI agent can
+[24:22] generate a UI for me right when I need
+[24:25] it? And I think this is next, you know,
+[24:28] and this is just something that like
+[24:30] we've been playing around with. And my
+[24:31] company in New York, we I moved my
+[24:34] company to New York and we're actually
+[24:35] trying to figure this out through
+[24:36] iMessage. I'm not going to go into
+[24:39] detail because I'm going to be doing
+[24:40] like a big announcement soon, but you
+[24:42] can actually already use our product.
+[24:44] It's chorus.com.
+[24:45] Uh, and you can create an AI agent and
+[24:47] add like uh an agent like Claude Code or
+[24:50] Codeex directly inside iMessage. and
+[24:52] we're trying to figure out how the agent
+[24:53] can send you a little link which turns
+[24:56] into a mini app and these mini apps will
+[24:58] kind of act as like the operating system
+[25:00] for the agent. I genuinely believe that
+[25:03] all of the major platforms are going to
+[25:05] kind of circle around this idea and this
+[25:07] is what's going to bring out Jarvis,
+[25:08] right? How can the AI agent give you the
+[25:11] best possible interface for any given
+[25:13] task that you can use and and the app
+[25:15] actually connects to the integration?
+[25:17] You can actually send an email. You can
+[25:18] actually post the social media post. You
+[25:21] can actually send the Slack message,
+[25:23] right? It can suggest things for you and
+[25:25] you can properly edit them directly in
+[25:28] the interface. And I think Codeex has a
+[25:31] perfect browser for this. The problem is
+[25:33] if you try to do this, you actually
+[25:35] can't connect your plugins to the apps
+[25:37] that you create. It's just not possible
+[25:40] with the way that they built codecs.
+[25:42] Anyway, that's it for the update today.
+[25:44] Yeah. So, I'm here in my Airbnb in New
+[25:46] York City. We just moved our company
+[25:48] from SF to New York. It's great energy
+[25:51] out here. But unfortunately, I don't
+[25:53] have a studio. So, we're going to
+[25:54] rebuild our office, rebuild our studio,
+[25:58] and I'm going to be 10xing my content
+[26:01] effort. My main goal is just to educate
+[26:04] people so that you become agent native,
+[26:06] which is the new name of this series. I
+[26:08] think people need to become agent native
+[26:10] or agents will just start to use you.
+[26:12] You can think of social media, right? If
+[26:15] you look at the social media trend over
+[26:16] the last 10 years, right? There's
+[26:18] content creators, right, who kind of
+[26:20] take advantage of social media. And then
+[26:23] there's just like the content consumers
+[26:24] who kind of get taken advantage of by
+[26:27] the algorithm. It adds you to the
+[26:28] platform. It sells you ads. And so like
+[26:31] there's kind of this like you're either
+[26:33] a producer or a consumer. I would much
+[26:35] rather be on the producer side of this
+[26:37] AI revolution. I think it's really
+[26:39] important to learn the different
+[26:40] concepts. You should learn the surfaces
+[26:43] that these AI agents will exist on,
+[26:45] which is why I started this series. So,
+[26:47] every week I cover the most important
+[26:49] agent news and I'm I'm loving it right
+[26:51] now and I'll continue to do it every
+[26:53] single week. So, thank you guys for
+[26:54] watching. I'll see you here for the next

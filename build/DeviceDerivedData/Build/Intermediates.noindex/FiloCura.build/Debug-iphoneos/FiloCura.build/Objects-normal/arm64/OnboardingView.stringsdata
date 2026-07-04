@@ -1,0 +1,112 @@
+{
+  "source": "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Screens/OnboardingView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Indietro",
+        "location": {
+          "startingColumn": 37,
+          "startingLine": 159
+        }
+      },
+      {
+        "comment": "",
+        "key": "Relazione",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 201
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ruolo",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 226
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ruolo",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 291
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi persona",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 312
+        }
+      },
+      {
+        "comment": "",
+        "key": "Passaggio %lld di %lld",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 527
+        }
+      },
+      {
+        "comment": "",
+        "key": "Continua",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 574
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ripristina  ·  Termini  ·  Privacy",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 681
+        }
+      },
+      {
+        "comment": "",
+        "key": "Inizia con FiloCura",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 604
+        }
+      },
+      {
+        "comment": "",
+        "key": "Sblocca collaborazione familiare, promemoria e archivio condiviso.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 608
+        }
+      },
+      {
+        "comment": "",
+        "key": "Prova gratis",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 666
+        }
+      },
+      {
+        "comment": "",
+        "key": "G",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 790
+        }
+      },
+      {
+        "comment": "",
+        "key": "Rimuovi %@",
+        "location": {
+          "startingColumn": 33,
+          "startingLine": 882
+        }
+      }
+    ]
+  },
+  "version": 1
+}

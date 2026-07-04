@@ -5,13 +5,15 @@ struct FiloScreen<Content: View>: View {
     var subtitle: String?
     var trailing: AnyView?
     var usesBrandLogo: Bool
+    var showsAreaSwitcher: Bool
     @ViewBuilder var content: Content
 
-    init(title: String, subtitle: String? = nil, trailing: AnyView? = nil, usesBrandLogo: Bool = false, @ViewBuilder content: () -> Content) {
+    init(title: String, subtitle: String? = nil, trailing: AnyView? = nil, usesBrandLogo: Bool = false, showsAreaSwitcher: Bool = false, @ViewBuilder content: () -> Content) {
         self.title = title
         self.subtitle = subtitle
         self.trailing = trailing
         self.usesBrandLogo = usesBrandLogo
+        self.showsAreaSwitcher = showsAreaSwitcher
         self.content = content()
     }
 
@@ -33,6 +35,10 @@ struct FiloScreen<Content: View>: View {
                                     .font(.system(size: 18, weight: .regular))
                                     .foregroundStyle(FCTheme.mutedText)
                             }
+                            if showsAreaSwitcher {
+                                FiloAreaSwitcherPlacement()
+                                    .padding(.top, 8)
+                            }
                         }
                         Spacer()
                         trailing
@@ -47,6 +53,21 @@ struct FiloScreen<Content: View>: View {
             .fcKeyboardDismissal()
             .fcScreenBackground()
             .toolbar(.hidden, for: .navigationBar)
+        }
+    }
+}
+
+struct FiloAreaSwitcherPlacement: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    @State private var showAreaSwitcher = false
+
+    var body: some View {
+        AreaSwitcherButton(area: store.currentArea, canAddHousehold: store.canCreateHouseholdArea) {
+            showAreaSwitcher = true
+        }
+        .sheet(isPresented: $showAreaSwitcher) {
+            AreaSwitcherSheet()
+                .environmentObject(store)
         }
     }
 }
@@ -94,8 +115,14 @@ struct HeaderIconButton: View {
         switch symbol {
         case "bell", "bell.badge":
             "Notifiche"
-        case "plus", "person.badge.plus":
+        case "plus":
             "Aggiungi"
+        case "person.badge.plus":
+            "Invita membro"
+        case "person.2.fill":
+            "Membri"
+        case "line.3.horizontal.decrease.circle":
+            "Filtri"
         default:
             "Azione"
         }

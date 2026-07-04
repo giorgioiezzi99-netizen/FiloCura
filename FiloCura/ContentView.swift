@@ -27,14 +27,18 @@ struct ContentView: View {
         let arguments = ProcessInfo.processInfo.arguments
         let bypassOnboardingForUITests = arguments.contains("-uiTestingSkipOnboarding")
         let previewOnboardingForLaunch = arguments.contains("-debugShowOnboarding")
+        if previewOnboardingForLaunch || arguments.contains("-debugResetSpaceOnboarding") {
+            UserDefaults.standard.set(false, forKey: FiloFirstRunKeys.spaceCreationOnboardingSeen)
+        }
         let didFinishOnboarding = bypassOnboardingForUITests || UserDefaults.standard.bool(forKey: FiloFirstRunKeys.didCompleteOnboarding)
+        let usesTemporaryPreviewState = previewOnboardingForLaunch
         self.bypassOnboardingForUITests = bypassOnboardingForUITests
         self.previewOnboardingForLaunch = previewOnboardingForLaunch
         _store = StateObject(
             wrappedValue: FiloCuraStore(
-                seed: bypassOnboardingForUITests ? .sample : Self.initialSeed(),
-                shouldLoadPersisted: didFinishOnboarding && !bypassOnboardingForUITests,
-                autosaves: didFinishOnboarding && !bypassOnboardingForUITests
+                seed: (bypassOnboardingForUITests || usesTemporaryPreviewState) ? .sample : Self.initialSeed(),
+                shouldLoadPersisted: didFinishOnboarding && !bypassOnboardingForUITests && !usesTemporaryPreviewState,
+                autosaves: didFinishOnboarding && !bypassOnboardingForUITests && !usesTemporaryPreviewState
             )
         )
     }
@@ -109,9 +113,19 @@ enum FiloFirstRunKeys {
     static let userRole = "filocura.onboarding.userRole"
     static let focusAreas = "filocura.onboarding.focusAreas"
     static let homeGuideDismissed = "filocura.homeGuideDismissed"
+    static let spaceCreationOnboardingSeen = "filocura.spaceCreationOnboardingSeen"
 }
 
 private enum FiloCuraDeepLink {
+    static func areaID(for url: URL) -> UUID? {
+        guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              let areaIDText = components.queryItems?.first(where: { $0.name == "area" })?.value else {
+            return nil
+        }
+
+        return UUID(uuidString: areaIDText)
+    }
+
     static func tab(for url: URL) -> AppTab? {
         guard url.scheme?.lowercased() == "filocura" else { return nil }
 
@@ -249,6 +263,10 @@ struct FiloCuraRootView: View {
     private func openDeepLink(_ url: URL) {
         guard let tab = FiloCuraDeepLink.tab(for: url) else { return }
 
+        if let areaID = FiloCuraDeepLink.areaID(for: url) {
+            store.selectArea(id: areaID)
+        }
+
         if tab == .agenda {
             agendaFocusDate = AgendaCalendar.referenceDate
         }
@@ -297,7 +315,7 @@ private struct MoreSectionsView: View {
     }
 
     var body: some View {
-        FiloScreen(title: "Altro", subtitle: "Spese, compiti, bacheca e famiglia") {
+        FiloScreen(title: "Altro", subtitle: "Spese, compiti, bacheca e famiglia", showsAreaSwitcher: true) {
             VStack(spacing: 12) {
                 ForEach(items) { item in
                     Button {

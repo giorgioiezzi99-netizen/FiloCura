@@ -1,0 +1,368 @@
+{
+  "source": "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Screens/MembriView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "%@ e accessibile solo alle persone invitate qui.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 39
+        }
+      },
+      {
+        "comment": "",
+        "key": "Apri contatto %@",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 117
+        }
+      },
+      {
+        "comment": "",
+        "key": "Eliminare %@?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 257
+        }
+      },
+      {
+        "comment": "",
+        "key": "Contatto",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 245
+        }
+      },
+      {
+        "comment": "",
+        "key": "WhatsApp si apre se disponibile sul telefono. In alternativa viene usato WhatsApp Web.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 235
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dettagli contatto",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 194
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 209
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 221
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 249
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina membro",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 258
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 262
+        }
+      },
+      {
+        "comment": "",
+        "key": "Il membro verra rimosso dalla cerchia e dai promemoria farmaci.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 264
+        }
+      },
+      {
+        "comment": "",
+        "key": "Profilo assistito",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 448
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tipo documento",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 353
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 47,
+          "startingLine": 391
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva documento",
+        "location": {
+          "startingColumn": 43,
+          "startingLine": 414
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 452
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 455
+        }
+      },
+      {
+        "comment": "",
+        "key": "Automatici",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 666
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tag",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 661
+        }
+      },
+      {
+        "comment": "",
+        "key": "Eliminare %@?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 851
+        }
+      },
+      {
+        "comment": "",
+        "key": "Documento",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 831
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 804
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 816
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina documento",
+        "location": {
+          "startingColumn": 41,
+          "startingLine": 840
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 843
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina documento",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 852
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 856
+        }
+      },
+      {
+        "comment": "",
+        "key": "Il documento verra rimosso dal profilo assistito.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 858
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica documento",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 914
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 918
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 921
+        }
+      },
+      {
+        "comment": "",
+        "key": "Riepilogo ogni sera alle 19:00",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 1066
+        }
+      },
+      {
+        "comment": "",
+        "key": "Di notte solo urgenze",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 1067
+        }
+      },
+      {
+        "comment": "",
+        "key": "Avvisa per nuove spese da verificare",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 1068
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld notifiche da leggere",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1073
+        }
+      },
+      {
+        "comment": "",
+        "key": "Invita membro",
+        "location": {
+          "startingColumn": 46,
+          "startingLine": 1194
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica membro",
+        "location": {
+          "startingColumn": 64,
+          "startingLine": 1194
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ruolo nella cerchia",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 1160
+        }
+      },
+      {
+        "comment": "",
+        "key": "Permesso",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 1169
+        }
+      },
+      {
+        "comment": "",
+        "key": "Il contatto viene creato subito nella cerchia. L'accesso resta privato e su invito.",
+        "location": {
+          "startingColumn": 50,
+          "startingLine": 1182
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiorna i dati del contatto senza cambiare lo storico condiviso.",
+        "location": {
+          "startingColumn": 138,
+          "startingLine": 1182
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1198
+        }
+      },
+      {
+        "comment": "",
+        "key": "Crea",
+        "location": {
+          "startingColumn": 44,
+          "startingLine": 1201
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 53,
+          "startingLine": 1201
+        }
+      }
+    ]
+  },
+  "version": 1
+}

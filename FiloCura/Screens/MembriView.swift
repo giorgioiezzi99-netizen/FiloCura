@@ -10,8 +10,9 @@ struct MembriView: View {
     var body: some View {
         FiloScreen(
             title: "Membri",
-            subtitle: "Cerchia familiare privata",
-            trailing: AnyView(HeaderIconButton(symbol: "person.badge.plus") { invitePresented = true })
+            subtitle: store.currentArea.name,
+            trailing: AnyView(HeaderIconButton(symbol: "person.badge.plus") { invitePresented = true }),
+            showsAreaSwitcher: true
         ) {
             Button {
                 showPersonProfile = true
@@ -35,7 +36,7 @@ struct MembriView: View {
 
             VStack(alignment: .leading, spacing: 12) {
                 SectionTitle(title: "Cerchia di cura")
-                Text("Spazio condiviso per \(store.person.name). Si entra solo con invito e ogni ruolo vede solo cio che serve.")
+                Text("\(store.currentArea.name) e accessibile solo alle persone invitate qui.")
                     .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(FCTheme.mutedText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -317,6 +318,7 @@ private struct PersonProfileSheet: View {
     @State private var draftImageData: Data?
     @State private var draftTags: Set<DocumentTag> = []
     @State private var hasDraftDocument = false
+    @State private var documentFeedbackMessage: String?
 
     var body: some View {
         NavigationStack {
@@ -375,6 +377,10 @@ private struct PersonProfileSheet: View {
                             ProfileDocumentAction(title: "Carica PDF", detail: "Importa file gia salvato", symbol: "doc.fill", tint: FCTheme.coral) {
                                 showPDFImporter = true
                             }
+                        }
+
+                        if let documentFeedbackMessage {
+                            StatusChip(title: documentFeedbackMessage, tint: FCTheme.amber, symbol: "info.circle")
                         }
 
                         if hasDraftDocument {
@@ -471,7 +477,12 @@ private struct PersonProfileSheet: View {
                 let fileName = "\(documentKind.rawValue).jpg"
                 let detail = "\(Int(image.size.width)) x \(Int(image.size.height)) px"
                 let saved = FiloDocumentStorage.saveImage(image, preferredName: fileName)
-                prepareDraftDocument(name: fileName, detail: detail, sourceKind: .photo, fileURL: saved.fileURL, imageData: saved.imageData)
+                guard let fileURL = saved.fileURL else {
+                    documentFeedbackMessage = "Foto troppo grande o non salvata."
+                    showCamera = false
+                    return
+                }
+                prepareDraftDocument(name: fileName, detail: detail, sourceKind: .photo, fileURL: fileURL, imageData: saved.imageData)
                 showCamera = false
             } onCancel: {
                 showCamera = false
@@ -480,7 +491,10 @@ private struct PersonProfileSheet: View {
         }
         .fileImporter(isPresented: $showPDFImporter, allowedContentTypes: [.pdf], allowsMultipleSelection: false) { result in
             guard case .success(let urls) = result, let url = urls.first else { return }
-            let fileURL = FiloDocumentStorage.copyImportedFile(url, preferredName: url.lastPathComponent)
+            guard let fileURL = FiloDocumentStorage.copyImportedFile(url, preferredName: url.lastPathComponent) else {
+                documentFeedbackMessage = "PDF troppo grande o non salvato."
+                return
+            }
             let detail = "PDF importato da File"
             prepareDraftDocument(name: url.lastPathComponent, detail: detail, sourceKind: .pdf, fileURL: fileURL)
         }
@@ -494,9 +508,14 @@ private struct PersonProfileSheet: View {
         #if canImport(VisionKit)
         if FiloCameraTools.isDocumentScannerAvailable {
             FiloDocumentScannerView { scan in
+                guard let fileURL = scan.fileURL else {
+                    documentFeedbackMessage = "Scansione non salvata."
+                    showScanner = false
+                    return
+                }
                 let fileName = "\(documentKind.rawValue).pdf"
                 let detail = scan.pageCount == 1 ? "1 pagina scansionata" : "\(scan.pageCount) pagine scansionate"
-                prepareDraftDocument(name: fileName, detail: detail, sourceKind: .scan, fileURL: scan.fileURL)
+                prepareDraftDocument(name: fileName, detail: detail, sourceKind: .scan, fileURL: fileURL)
                 showScanner = false
             } onCancel: {
                 showScanner = false
@@ -504,9 +523,7 @@ private struct PersonProfileSheet: View {
             .ignoresSafeArea()
         } else {
             FiloScannerUnavailableSheet {
-                let fileName = "\(documentKind.rawValue) demo.pdf"
-                let detail = "Scanner non disponibile nel simulatore"
-                prepareDraftDocument(name: fileName, detail: detail, sourceKind: .scan)
+                documentFeedbackMessage = "Scanner non disponibile su questo dispositivo."
                 showScanner = false
             } onCancel: {
                 showScanner = false
@@ -514,9 +531,7 @@ private struct PersonProfileSheet: View {
         }
         #else
         FiloScannerUnavailableSheet {
-            let fileName = "\(documentKind.rawValue) demo.pdf"
-            let detail = "Scanner non disponibile"
-            prepareDraftDocument(name: fileName, detail: detail, sourceKind: .scan)
+            documentFeedbackMessage = "Scanner non disponibile su questo dispositivo."
             showScanner = false
         } onCancel: {
             showScanner = false
@@ -532,6 +547,7 @@ private struct PersonProfileSheet: View {
         draftImageData = imageData
         draftTags = Set(documentTags(name: name, detail: detail, sourceKind: sourceKind))
         hasDraftDocument = true
+        documentFeedbackMessage = nil
     }
 
     private func saveDraftDocument() {
@@ -561,6 +577,7 @@ private struct PersonProfileSheet: View {
         draftImageData = nil
         draftTags = []
         hasDraftDocument = false
+        documentFeedbackMessage = nil
     }
 
     private func documentTags(name: String, detail: String, sourceKind: DoctorDocumentKind) -> [DocumentTag] {
@@ -1091,6 +1108,7 @@ private struct InviteMemberSheet: View {
     @State private var phone = ""
     @State private var email = ""
     @State private var role: MemberRole = .familiare
+    @State private var areaAccessRole: CareAreaAccessRole = .canManage
 
     init(member: FamilyMember? = nil) {
         self.member = member
@@ -1123,7 +1141,7 @@ private struct InviteMemberSheet: View {
                         Divider().overlay(FCTheme.border.opacity(0.45))
 
                         InviteTextField(
-                            title: "Relazione con Maria",
+                            title: "Relazione con \(store.person.name)",
                             placeholder: "Figlia, fratello, assistente...",
                             symbol: "heart.text.square",
                             text: $relation
@@ -1154,10 +1172,19 @@ private struct InviteMemberSheet: View {
                         .autocorrectionDisabled()
                     }
 
-                    InviteFormSection(title: "Accesso") {
+                    InviteFormSection(title: "Accesso a \(store.currentArea.name)") {
                         Picker("Ruolo nella cerchia", selection: $role) {
                             ForEach(MemberRole.allCases, id: \.self) { role in
                                 Text(role.rawValue).tag(role)
+                            }
+                        }
+                        .tint(FCTheme.teal)
+
+                        Divider().overlay(FCTheme.border.opacity(0.45))
+
+                        Picker("Permesso", selection: $areaAccessRole) {
+                            ForEach(CareAreaAccessRole.allCases) { accessRole in
+                                Text(accessRole.rawValue).tag(accessRole)
                             }
                         }
                         .tint(FCTheme.teal)
@@ -1190,8 +1217,9 @@ private struct InviteMemberSheet: View {
                     Button(member == nil ? "Crea" : "Salva") {
                         if let member {
                             store.updateMember(memberID: member.id, name: name, relation: relation, role: role, phone: phone, email: email)
+                            store.updateAreaAccess(memberID: member.id, accessRole: areaAccessRole)
                         } else {
-                            store.addMember(name: name, relation: relation, role: role, phone: phone, email: email)
+                            store.addMember(name: name, relation: relation, role: role, phone: phone, email: email, areaAccessRole: areaAccessRole)
                         }
                         dismiss()
                     }
@@ -1204,6 +1232,11 @@ private struct InviteMemberSheet: View {
         .presentationBackground(FCTheme.background)
         .toolbarBackground(FCTheme.background, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
+        .onAppear {
+            if let member {
+                areaAccessRole = store.areaAccessRole(for: member.id)
+            }
+        }
     }
 }
 

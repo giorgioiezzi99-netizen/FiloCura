@@ -25,7 +25,8 @@ struct AgendaView: View {
         FiloScreen(
             title: "Agenda",
             subtitle: "Visite, esami e impegni importanti",
-            trailing: AnyView(HeaderIconButton(symbol: "plus") { showAddEvent = true })
+            trailing: AnyView(HeaderIconButton(symbol: "plus") { showAddEvent = true }),
+            showsAreaSwitcher: true
         ) {
             FiloSegmentedControl(options: AgendaMode.allCases, selection: $mode) { $0.rawValue }
 
@@ -1239,8 +1240,10 @@ struct QuickAgendaForm: View {
     private var notesWithReminders: String {
         let reminders = [firstReminder.displayText(custom: customReminderText), secondReminder.displayText(custom: customReminderText)]
             .compactMap { $0 }
-        guard !reminders.isEmpty else { return notes }
-        return "\(notes)\nPromemoria: \(reminders.joined(separator: ", "))"
+        let reminderSummary = reminders.isEmpty ? "Nessuno" : reminders.joined(separator: ", ")
+        let trimmedNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedNotes.isEmpty else { return "Promemoria: \(reminderSummary)" }
+        return "\(trimmedNotes)\nPromemoria: \(reminderSummary)"
     }
 }
 

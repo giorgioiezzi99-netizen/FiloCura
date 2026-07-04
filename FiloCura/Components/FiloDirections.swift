@@ -99,29 +99,33 @@ enum FiloDirections {
 
     static func isMapURL(_ url: URL) -> Bool {
         let scheme = url.scheme?.lowercased()
-        let host = url.host?.lowercased() ?? ""
 
         return scheme == "maps" ||
             scheme == "comgooglemaps" ||
-            host.contains("maps.apple.com") ||
-            host.contains("google.") ||
-            host.contains("maps.google.") ||
-            host.contains("maps.app.goo.gl") ||
-            host.contains("goo.gl")
+            isAppleMapURL(url) ||
+            isGoogleMapURL(url)
     }
 
     static func isAppleMapURL(_ url: URL) -> Bool {
         let host = url.host?.lowercased() ?? ""
-        return url.scheme?.lowercased() == "maps" || host.contains("maps.apple.com")
+        return url.scheme?.lowercased() == "maps" || host == "maps.apple.com"
     }
 
     static func isGoogleMapURL(_ url: URL) -> Bool {
         let scheme = url.scheme?.lowercased()
         let host = url.host?.lowercased() ?? ""
+        let path = url.path.lowercased()
         return scheme == "comgooglemaps" ||
-            host.contains("google.") ||
-            host.contains("maps.google.") ||
-            host.contains("maps.app.goo.gl") ||
-            host.contains("goo.gl")
+            host == "maps.app.goo.gl" ||
+            (host == "goo.gl" && path.hasPrefix("/maps")) ||
+            isGoogleHost(host)
+    }
+
+    private static func isGoogleHost(_ host: String) -> Bool {
+        guard !host.isEmpty else { return false }
+        return host == "google.com" ||
+            host.hasSuffix(".google.com") ||
+            host == "google.it" ||
+            host.hasSuffix(".google.it")
     }
 }

@@ -20,14 +20,15 @@ struct FascicoloView: View {
             subtitle: "Documenti, medici e visite",
             trailing: AnyView(HeaderIconButton(symbol: "plus") {
                 activeAddSheet = FolderAddSheet(mode: mode)
-            })
+            }),
+            showsAreaSwitcher: true
         ) {
             FolderModePicker(selection: $mode)
 
             if isFascicoloEmpty {
                 FirstUseTipCard(
-                    title: "Costruisci il fascicolo",
-                    detail: "Inizia da un medico, una visita o un documento. Tutto resta cercabile e ordinato per la famiglia.",
+                    title: store.currentArea.kind == .household ? "Raccogli i documenti" : "Costruisci il fascicolo",
+                    detail: store.currentArea.kind == .household ? "Inizia da scuola, casa, salute o documenti personali. Tutto resta separato da altre gestioni." : "Inizia da un medico, una visita o un documento. Tutto resta cercabile e ordinato per la famiglia.",
                     symbol: "folder.badge.plus",
                     tint: FCTheme.blue,
                     actionTitle: "Aggiungi ora",
@@ -853,6 +854,7 @@ private struct AddFolderDocumentSheet: View {
     @State private var draftFileURL: URL?
     @State private var draftImageData: Data?
     @State private var showAdvancedOptions = false
+    @State private var feedbackMessage: String?
 
     var body: some View {
         NavigationStack {
@@ -900,6 +902,10 @@ private struct AddFolderDocumentSheet: View {
                             .buttonStyle(.plain)
                             .disabled(store.doctors.isEmpty)
                         }
+                    }
+
+                    if let feedbackMessage {
+                        StatusChip(title: feedbackMessage, tint: FCTheme.amber, symbol: "info.circle")
                     }
 
                     if hasDraftAttachment {
@@ -977,7 +983,12 @@ private struct AddFolderDocumentSheet: View {
                 let fallbackName = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Foto fascicolo.jpg" : name
                 let fallbackDetail = detail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "\(Int(image.size.width)) x \(Int(image.size.height)) px" : detail
                 let saved = FiloDocumentStorage.saveImage(image, preferredName: fallbackName)
-                prepareDraftAttachment(name: fallbackName, detail: fallbackDetail, kind: .photo, fileURL: saved.fileURL, imageData: saved.imageData)
+                guard let fileURL = saved.fileURL else {
+                    feedbackMessage = "Foto troppo grande o non salvata."
+                    showCamera = false
+                    return
+                }
+                prepareDraftAttachment(name: fallbackName, detail: fallbackDetail, kind: .photo, fileURL: fileURL, imageData: saved.imageData)
                 showCamera = false
             } onCancel: {
                 showCamera = false
@@ -1018,7 +1029,12 @@ private struct AddFolderDocumentSheet: View {
             FiloDocumentScannerView { scan in
                 let fileName = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Scansione fascicolo.pdf" : name
                 let fileDetail = detail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? (scan.pageCount == 1 ? "1 pagina scansionata" : "\(scan.pageCount) pagine scansionate") : detail
-                prepareDraftAttachment(name: fileName, detail: fileDetail, kind: .scan, fileURL: scan.fileURL)
+                guard let fileURL = scan.fileURL else {
+                    feedbackMessage = "Scansione non salvata. Riprova dal telefono."
+                    showScanner = false
+                    return
+                }
+                prepareDraftAttachment(name: fileName, detail: fileDetail, kind: .scan, fileURL: fileURL)
                 showScanner = false
             } onCancel: {
                 showScanner = false
@@ -1026,8 +1042,7 @@ private struct AddFolderDocumentSheet: View {
             .ignoresSafeArea()
         } else {
             FiloScannerUnavailableSheet {
-                let fileName = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Scansione demo fascicolo.pdf" : name
-                prepareDraftAttachment(name: fileName, detail: "Scanner non disponibile nel simulatore", kind: .scan)
+                feedbackMessage = "Scanner disponibile su iPhone reale."
                 showScanner = false
             } onCancel: {
                 showScanner = false
@@ -1035,8 +1050,7 @@ private struct AddFolderDocumentSheet: View {
         }
         #else
         FiloScannerUnavailableSheet {
-            let fileName = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Scansione demo fascicolo.pdf" : name
-            prepareDraftAttachment(name: fileName, detail: "Scanner non disponibile", kind: .scan)
+            feedbackMessage = "Scanner non disponibile su questo dispositivo."
             showScanner = false
         } onCancel: {
             showScanner = false
@@ -1057,11 +1071,21 @@ private struct AddFolderDocumentSheet: View {
 
     @MainActor
     private func importPhoto(_ item: PhotosPickerItem) async {
-        let data = try? await item.loadTransferable(type: Data.self)
+        guard let data = try? await item.loadTransferable(type: Data.self) else {
+            feedbackMessage = "Foto non importata."
+            selectedPhotoItem = nil
+            showPhotoSource = false
+            return
+        }
         let fallbackName = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Foto fascicolo.jpg" : name
-        let fallbackDetail = detail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? (data.map { ByteCountFormatter.string(fromByteCount: Int64($0.count), countStyle: .file) } ?? "Immagine selezionata") : detail
-        let fileURL = data.flatMap { FiloDocumentStorage.saveImageData($0, preferredName: fallbackName) }
-        prepareDraftAttachment(name: fallbackName, detail: fallbackDetail, kind: .photo, fileURL: fileURL, imageData: data)
+        let fallbackDetail = detail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? ByteCountFormatter.string(fromByteCount: Int64(data.count), countStyle: .file) : detail
+        guard let fileURL = FiloDocumentStorage.saveImageData(data, preferredName: fallbackName) else {
+            feedbackMessage = "Foto troppo grande o non salvata."
+            selectedPhotoItem = nil
+            showPhotoSource = false
+            return
+        }
+        prepareDraftAttachment(name: fallbackName, detail: fallbackDetail, kind: .photo, fileURL: fileURL)
         selectedPhotoItem = nil
         showPhotoSource = false
     }
@@ -1070,7 +1094,10 @@ private struct AddFolderDocumentSheet: View {
         guard case .success(let urls) = result, let url = urls.first else { return }
         let fallbackDetail = detail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "PDF importato da File" : detail
         let fileName = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? url.lastPathComponent : name
-        let fileURL = FiloDocumentStorage.copyImportedFile(url, preferredName: fileName)
+        guard let fileURL = FiloDocumentStorage.copyImportedFile(url, preferredName: fileName) else {
+            feedbackMessage = "PDF troppo grande o non salvato."
+            return
+        }
         prepareDraftAttachment(name: fileName, detail: fallbackDetail, kind: .pdf, fileURL: fileURL)
     }
 
@@ -1085,6 +1112,7 @@ private struct AddFolderDocumentSheet: View {
         draftAttachmentKind = kind
         draftFileURL = fileURL
         draftImageData = imageData
+        feedbackMessage = nil
         showAdvancedOptions = false
     }
 
@@ -1096,6 +1124,7 @@ private struct AddFolderDocumentSheet: View {
         draftAttachmentKind = nil
         draftFileURL = nil
         draftImageData = nil
+        feedbackMessage = nil
         showAdvancedOptions = false
     }
 
@@ -1252,73 +1281,31 @@ private struct DoctorDirectionsDestination: View {
     }
 
     private func normalizedURL(from text: String) -> URL? {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return nil }
-
-        if let url = URL(string: trimmed), url.scheme != nil {
-            return url
-        }
-
-        let lowered = trimmed.lowercased()
-        if lowered.hasPrefix("www.") ||
-            lowered.hasPrefix("maps.") ||
-            lowered.contains("google.com/maps") ||
-            lowered.contains("maps.google.") ||
-            lowered.contains("maps.app.goo.gl") ||
-            lowered.contains("goo.gl/maps") {
-            return URL(string: "https://\(trimmed)")
-        }
-
-        return nil
+        FiloDirections.normalizedURL(from: text)
     }
 
     private func isMapURL(_ url: URL) -> Bool {
-        let scheme = url.scheme?.lowercased()
-        let host = url.host?.lowercased() ?? ""
-
-        return scheme == "maps" ||
-            scheme == "comgooglemaps" ||
-            host.contains("maps.apple.com") ||
-            host.contains("google.") ||
-            host.contains("maps.google.") ||
-            host.contains("maps.app.goo.gl") ||
-            host.contains("goo.gl")
+        FiloDirections.isMapURL(url)
     }
 
     private func isAppleMapURL(_ url: URL) -> Bool {
-        let host = url.host?.lowercased() ?? ""
-        return url.scheme?.lowercased() == "maps" || host.contains("maps.apple.com")
+        FiloDirections.isAppleMapURL(url)
     }
 
     private func isGoogleMapURL(_ url: URL) -> Bool {
-        let scheme = url.scheme?.lowercased()
-        let host = url.host?.lowercased() ?? ""
-        return scheme == "comgooglemaps" ||
-            host.contains("google.") ||
-            host.contains("maps.google.") ||
-            host.contains("maps.app.goo.gl") ||
-            host.contains("goo.gl")
+        FiloDirections.isGoogleMapURL(url)
     }
 
     private func appleMapsURL(for query: String) -> URL? {
-        var components = URLComponents(string: "https://maps.apple.com/")
-        components?.queryItems = [URLQueryItem(name: "q", value: query)]
-        return components?.url
+        FiloDirections.appleMapsURL(for: query)
     }
 
     private func googleMapsWebURL(for query: String) -> URL? {
-        var components = URLComponents(string: "https://www.google.com/maps/search/")
-        components?.queryItems = [
-            URLQueryItem(name: "api", value: "1"),
-            URLQueryItem(name: "query", value: query)
-        ]
-        return components?.url
+        FiloDirections.googleMapsWebURL(for: query)
     }
 
     private func googleMapsAppURL(for query: String) -> URL? {
-        let allowed = CharacterSet.urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&=?+"))
-        guard let encoded = query.addingPercentEncoding(withAllowedCharacters: allowed) else { return nil }
-        return URL(string: "comgooglemaps://?q=\(encoded)")
+        FiloDirections.googleMapsAppURL(for: query)
     }
 }
 
@@ -1554,7 +1541,8 @@ private struct DoctorDocumentsDestination: View {
             }
 
             if let feedbackMessage {
-                StatusChip(title: feedbackMessage, tint: FCTheme.green, symbol: "checkmark.circle")
+                let isWarning = feedbackMessage.localizedCaseInsensitiveContains("non") || feedbackMessage.localizedCaseInsensitiveContains("troppo")
+                StatusChip(title: feedbackMessage, tint: isWarning ? FCTheme.amber : FCTheme.green, symbol: isWarning ? "info.circle" : "checkmark.circle")
             }
 
             if !uploadedDocuments.isEmpty {
@@ -1600,7 +1588,12 @@ private struct DoctorDocumentsDestination: View {
                 let detail = "\(Int(image.size.width)) x \(Int(image.size.height)) px"
                 let fileName = "Foto visita - \(doctor.name).jpg"
                 let saved = FiloDocumentStorage.saveImage(image, preferredName: fileName)
-                prepareDraftDocument(name: fileName, detail: detail, option: .photo, fileURL: saved.fileURL, imageData: saved.imageData)
+                guard let fileURL = saved.fileURL else {
+                    feedbackMessage = "Foto troppo grande o non salvata."
+                    showCamera = false
+                    return
+                }
+                prepareDraftDocument(name: fileName, detail: detail, option: .photo, fileURL: fileURL, imageData: saved.imageData)
                 showCamera = false
             } onCancel: {
                 showCamera = false
@@ -1622,7 +1615,7 @@ private struct DoctorDocumentsDestination: View {
     private var scannerSheet: some View {
         #if targetEnvironment(simulator)
         FiloScannerUnavailableSheet {
-            prepareDraftDocument(name: "Scansione demo - \(doctor.name).pdf", detail: "Scanner non disponibile nel simulatore", option: .scan)
+            feedbackMessage = "Scanner disponibile su iPhone reale."
             showScanner = false
         } onCancel: {
             showScanner = false
@@ -1631,11 +1624,16 @@ private struct DoctorDocumentsDestination: View {
         #if canImport(VisionKit)
         if FiloCameraTools.isDocumentScannerAvailable {
             FiloDocumentScannerView { scan in
+                guard let fileURL = scan.fileURL else {
+                    feedbackMessage = "Scansione non salvata. Riprova dal telefono."
+                    showScanner = false
+                    return
+                }
                 prepareDraftDocument(
                     name: "Scansione visita - \(doctor.name).pdf",
                     detail: scan.pageCount == 1 ? "1 pagina scansionata" : "\(scan.pageCount) pagine scansionate",
                     option: .scan,
-                    fileURL: scan.fileURL
+                    fileURL: fileURL
                 )
                 showScanner = false
             } onCancel: {
@@ -1644,7 +1642,7 @@ private struct DoctorDocumentsDestination: View {
             .ignoresSafeArea()
         } else {
             FiloScannerUnavailableSheet {
-                prepareDraftDocument(name: "Scansione demo - \(doctor.name).pdf", detail: "Scanner non disponibile nel simulatore", option: .scan)
+                feedbackMessage = "Scanner disponibile su iPhone reale."
                 showScanner = false
             } onCancel: {
                 showScanner = false
@@ -1652,7 +1650,7 @@ private struct DoctorDocumentsDestination: View {
         }
         #else
         FiloScannerUnavailableSheet {
-            prepareDraftDocument(name: "Scansione demo - \(doctor.name).pdf", detail: "Scanner non disponibile", option: .scan)
+            feedbackMessage = "Scanner non disponibile su questo dispositivo."
             showScanner = false
         } onCancel: {
             showScanner = false
@@ -1675,11 +1673,21 @@ private struct DoctorDocumentsDestination: View {
 
     @MainActor
     private func importPhoto(_ item: PhotosPickerItem) async {
-        let data = try? await item.loadTransferable(type: Data.self)
-        let detail = data.map { ByteCountFormatter.string(fromByteCount: Int64($0.count), countStyle: .file) } ?? "Immagine selezionata"
+        guard let data = try? await item.loadTransferable(type: Data.self) else {
+            feedbackMessage = "Foto non importata."
+            selectedPhotoItem = nil
+            showPhotoSource = false
+            return
+        }
+        let detail = ByteCountFormatter.string(fromByteCount: Int64(data.count), countStyle: .file)
         let fileName = "Foto visita - \(doctor.name).jpg"
-        let fileURL = data.flatMap { FiloDocumentStorage.saveImageData($0, preferredName: fileName) }
-        prepareDraftDocument(name: fileName, detail: detail, option: .photo, fileURL: fileURL, imageData: data)
+        guard let fileURL = FiloDocumentStorage.saveImageData(data, preferredName: fileName) else {
+            feedbackMessage = "Foto troppo grande o non salvata."
+            selectedPhotoItem = nil
+            showPhotoSource = false
+            return
+        }
+        prepareDraftDocument(name: fileName, detail: detail, option: .photo, fileURL: fileURL)
         selectedPhotoItem = nil
         showPhotoSource = false
     }
@@ -1690,7 +1698,10 @@ private struct DoctorDocumentsDestination: View {
             return
         }
 
-        let fileURL = FiloDocumentStorage.copyImportedFile(url, preferredName: url.lastPathComponent)
+        guard let fileURL = FiloDocumentStorage.copyImportedFile(url, preferredName: url.lastPathComponent) else {
+            feedbackMessage = "PDF troppo grande o non salvato."
+            return
+        }
         prepareDraftDocument(name: url.lastPathComponent, detail: "PDF importato da File", option: .pdf, fileURL: fileURL)
     }
 
@@ -3195,14 +3206,6 @@ private struct DocumentsList: View {
     @State private var selectedDocument: FolderDocument?
 
     private var documents: [FolderDocument] {
-        let base = [
-            FolderDocument(id: "seed-referto-ginocchio", uploadedID: nil, name: "Referto ginocchio.pdf", owner: "Dott. Paolo Bianchi", dateText: sampleDateText(daysFromToday: 0), detail: "Documento medico gia presente nel fascicolo.", kind: .pdf, isFavorite: false, tags: [.esame, .documento]),
-            FolderDocument(id: "seed-ricetta-dermatologo", uploadedID: nil, name: "Ricetta dermatologo.pdf", owner: "Anna Rossi", dateText: sampleDateText(daysFromToday: -1), detail: "Ricetta caricata dalla bacheca.", kind: .pdf, isFavorite: false, tags: [.ricetta, .documento]),
-            FolderDocument(id: "seed-esami-sangue", uploadedID: nil, name: "Esami sangue.pdf", owner: "Ospedale San Raffaele", dateText: sampleDateText(daysFromToday: -2), detail: "Referto laboratorio.", kind: .pdf, isFavorite: false, tags: [.esame, .documento]),
-            FolderDocument(id: "seed-tessera-sanitaria", uploadedID: nil, name: "Tessera sanitaria.jpg", owner: "Documento personale", dateText: "Aggiornata", detail: "Foto documento personale.", kind: .photo, isFavorite: false, tags: [.documento, .daRinnovare]),
-            FolderDocument(id: "seed-piano-terapia", uploadedID: nil, name: "Piano terapia.pdf", owner: "Dott.ssa Elena Ferri", dateText: sampleDateText(daysFromToday: -12), detail: "Piano terapia cardiologica.", kind: .pdf, isFavorite: false, tags: [.documento, .importante])
-        ]
-
         let uploaded = store.doctorDocuments.map { document in
             let tags = document.tags.isEmpty ? DocumentTag.suggested(for: "\(document.name) \(document.detail)", kind: document.kind) : document.tags
             return FolderDocument(
@@ -3224,7 +3227,7 @@ private struct DocumentsList: View {
                 id: "person-\(document.id.uuidString)",
                 personDocumentID: document.id,
                 name: document.name,
-                owner: "Profilo assistito",
+                owner: store.currentArea.kind == .household ? "Profilo casa" : "Profilo assistito",
                 dateText: document.kind.rawValue,
                 detail: document.detail,
                 kind: document.sourceKind,
@@ -3233,7 +3236,7 @@ private struct DocumentsList: View {
             )
         }
 
-        return uploaded + personal + base
+        return uploaded + personal
     }
 
     var filtered: [FolderDocument] {
@@ -3254,15 +3257,10 @@ private struct DocumentsList: View {
         return ranked.map { $0.document }
     }
 
-    private func sampleDateText(daysFromToday offset: Int) -> String {
-        let date = Calendar.current.date(byAdding: .day, value: offset, to: Date()) ?? Date()
-        return FiloDateText.dateString(from: date)
-    }
-
     var body: some View {
         VStack(spacing: 12) {
             if filtered.isEmpty {
-                EmptyFolderState(symbol: "doc.text.magnifyingglass", title: "Nessun documento", detail: "Prova con un altro nome o carica un documento da un medico.")
+                EmptyFolderState(symbol: "doc.text.magnifyingglass", title: "Nessun documento", detail: emptyDetail)
             } else {
                 ForEach(filtered) { document in
                     Button {
@@ -3278,6 +3276,14 @@ private struct DocumentsList: View {
             FolderDocumentDetailSheet(document: document)
                 .environmentObject(store)
         }
+    }
+
+    private var emptyDetail: String {
+        if store.currentArea.kind == .household {
+            return "Carica documenti di famiglia, scuola, casa o salute quando servono."
+        }
+
+        return "Prova con un altro nome o carica un documento da un medico."
     }
 }
 

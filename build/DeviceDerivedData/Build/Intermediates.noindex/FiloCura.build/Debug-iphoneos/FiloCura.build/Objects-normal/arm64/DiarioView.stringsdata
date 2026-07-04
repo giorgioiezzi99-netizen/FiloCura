@@ -1,0 +1,584 @@
+{
+  "source": "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Screens/DiarioView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Eliminare questa nota?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 109
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina nota",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 110
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 116
+        }
+      },
+      {
+        "comment": "",
+        "key": "La nota verra rimossa dalla bacheca.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 120
+        }
+      },
+      {
+        "comment": "",
+        "key": "Cosa e successo oggi",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 158
+        }
+      },
+      {
+        "comment": "",
+        "key": "Un posto leggero per lasciare aggiornamenti, foto e cose viste dalla famiglia.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 161
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nessun aggiornamento",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 308
+        }
+      },
+      {
+        "comment": "",
+        "key": "Non ci sono note in questa categoria.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 311
+        }
+      },
+      {
+        "comment": "",
+        "key": "Compito in evidenza",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 338
+        }
+      },
+      {
+        "comment": "",
+        "key": "Apri dettagli compito",
+        "location": {
+          "startingColumn": 41,
+          "startingLine": 351
+        }
+      },
+      {
+        "comment": "",
+        "key": "Assegnato a",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 368
+        }
+      },
+      {
+        "comment": "",
+        "key": "Notifiche attive",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 393
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 394
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld commenti",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 389
+        }
+      },
+      {
+        "comment": "",
+        "key": "Apri dettaglio",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 453
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica nota",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 454
+        }
+      },
+      {
+        "comment": "",
+        "key": "Apri allegato",
+        "location": {
+          "startingColumn": 40,
+          "startingLine": 456
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina nota",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 460
+        }
+      },
+      {
+        "comment": "",
+        "key": "Eliminare questa nota?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 628
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nota di cura",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 611
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica nota",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 541
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina nota",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 553
+        }
+      },
+      {
+        "comment": "",
+        "key": "Allegato",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 568
+        }
+      },
+      {
+        "comment": "",
+        "key": "Compito collegato",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 591
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 615
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina nota",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 629
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 633
+        }
+      },
+      {
+        "comment": "",
+        "key": "La nota verra rimossa dalla bacheca.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 635
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica nota",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 702
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiornamento",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 671
+        }
+      },
+      {
+        "comment": "",
+        "key": "Categoria",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 679
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nome allegato",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 689
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica nota",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 662
+        }
+      },
+      {
+        "comment": "",
+        "key": "Sistema testo, categoria e allegato.",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 665
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 706
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 709
+        }
+      },
+      {
+        "comment": "",
+        "key": "Allegato",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 765
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 769
+        }
+      },
+      {
+        "comment": "",
+        "key": "Eliminare questo compito?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 944
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dettaglio compito",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 928
+        }
+      },
+      {
+        "comment": "",
+        "key": "Notifiche attive",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 825
+        }
+      },
+      {
+        "comment": "",
+        "key": "Compito",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 804
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica compito",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 835
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina compito",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 847
+        }
+      },
+      {
+        "comment": "",
+        "key": "Commenti",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 861
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nessun commento.",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 866
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi commento",
+        "location": {
+          "startingColumn": 43,
+          "startingLine": 881
+        }
+      },
+      {
+        "comment": "",
+        "key": "Completa compito",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 909
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 932
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina compito",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 946
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 951
+        }
+      },
+      {
+        "comment": "",
+        "key": "Il compito verra rimosso dalla bacheca.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 953
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica compito",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1058
+        }
+      },
+      {
+        "comment": "",
+        "key": "Titolo compito",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 995
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica compito",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 986
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiorna responsabile, priorita e stato.",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 989
+        }
+      },
+      {
+        "comment": "",
+        "key": "Priorita",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 1022
+        }
+      },
+      {
+        "comment": "",
+        "key": "Stato",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 1031
+        }
+      },
+      {
+        "comment": "",
+        "key": "Categoria",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 1040
+        }
+      },
+      {
+        "comment": "",
+        "key": "Responsabile",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 1005
+        }
+      },
+      {
+        "comment": "",
+        "key": "Responsabile",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 1007
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1062
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1065
+        }
+      },
+      {
+        "comment": "",
+        "key": "Scrivi aggiornamento...",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 1097
+        }
+      },
+      {
+        "comment": "",
+        "key": "Categoria",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1226
+        }
+      },
+      {
+        "comment": "",
+        "key": "Priorita",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 1257
+        }
+      },
+      {
+        "comment": "",
+        "key": "Categoria",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 1266
+        }
+      },
+      {
+        "comment": "",
+        "key": "Responsabile",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 1240
+        }
+      },
+      {
+        "comment": "",
+        "key": "Responsabile",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 1242
+        }
+      },
+      {
+        "comment": "",
+        "key": "Scatta foto",
+        "location": {
+          "startingColumn": 62,
+          "startingLine": 1284
+        }
+      },
+      {
+        "comment": "",
+        "key": "Rifai foto",
+        "location": {
+          "startingColumn": 78,
+          "startingLine": 1284
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1326
+        }
+      }
+    ]
+  },
+  "version": 1
+}

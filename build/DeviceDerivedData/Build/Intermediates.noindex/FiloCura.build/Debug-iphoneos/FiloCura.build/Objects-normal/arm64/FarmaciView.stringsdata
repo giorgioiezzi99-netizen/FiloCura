@@ -1,0 +1,464 @@
+{
+  "source": "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Screens/FarmaciView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Nessuna dose per oggi",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 148
+        }
+      },
+      {
+        "comment": "",
+        "key": "Quando aggiungi una terapia, le dosi del giorno appariranno qui in ordine di orario.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 151
+        }
+      },
+      {
+        "comment": "",
+        "key": "Terapie",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 194
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 198
+        }
+      },
+      {
+        "comment": "",
+        "key": "Eliminare %@?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 280
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ · %@",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 249
+        }
+      },
+      {
+        "comment": "",
+        "key": "Prescritta da %@",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 254
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 267
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 271
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina terapia",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 281
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 282
+        }
+      },
+      {
+        "comment": "",
+        "key": "Questa dose verra rimossa dalla terapia.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 284
+        }
+      },
+      {
+        "comment": "",
+        "key": "Notifiche farmaci",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 374
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 378
+        }
+      },
+      {
+        "comment": "",
+        "key": "Promemoria utili per la famiglia, senza trasformare ogni dose in un allarme.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 403
+        }
+      },
+      {
+        "comment": "",
+        "key": "Terapia in ordine",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 400
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld dose da seguire",
+        "location": {
+          "startingColumn": 64,
+          "startingLine": 400
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi terapia",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 602
+        }
+      },
+      {
+        "comment": "",
+        "key": "Frequenza",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 521
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi un altro orario",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 560
+        }
+      },
+      {
+        "comment": "",
+        "key": "Prescritta da",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 582
+        }
+      },
+      {
+        "comment": "",
+        "key": "Note per la famiglia",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 591
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 606
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 609
+        }
+      },
+      {
+        "comment": "",
+        "key": "Eliminare %@?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 764
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica terapia",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 739
+        }
+      },
+      {
+        "comment": "",
+        "key": "Prescritta da",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 706
+        }
+      },
+      {
+        "comment": "",
+        "key": "Note",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 715
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina terapia",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 724
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 743
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 746
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina terapia",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 765
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 769
+        }
+      },
+      {
+        "comment": "",
+        "key": "Questa dose verra rimossa dalla terapia.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 771
+        }
+      },
+      {
+        "comment": "",
+        "key": "Rimuovi orario",
+        "location": {
+          "startingColumn": 37,
+          "startingLine": 830
+        }
+      },
+      {
+        "comment": "",
+        "key": "Orario",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 805
+        }
+      },
+      {
+        "comment": "",
+        "key": "Orario %lld",
+        "location": {
+          "startingColumn": 46,
+          "startingLine": 805
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 21,
+          "startingLine": 809
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine terapia",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 904
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 21,
+          "startingLine": 913
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 892
+        }
+      },
+      {
+        "comment": "",
+        "key": "Continuativa",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 905
+        }
+      },
+      {
+        "comment": "",
+        "key": "Data fine",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 906
+        }
+      },
+      {
+        "comment": "",
+        "key": "Eliminare %@?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 1071
+        }
+      },
+      {
+        "comment": "",
+        "key": "Azioni terapia",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 1138
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ · ore %@",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1034
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dose data a %@, tocca per annullare",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 1106
+        }
+      },
+      {
+        "comment": "",
+        "key": "Segna dose presa",
+        "location": {
+          "startingColumn": 97,
+          "startingLine": 1106
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ricevono promemoria",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 1057
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina terapia",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 1072
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 1075
+        }
+      },
+      {
+        "comment": "",
+        "key": "Questa terapia verra rimossa dai farmaci e dalle notifiche.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 1077
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica terapia",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 1123
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina terapia",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 1129
+        }
+      },
+      {
+        "comment": "",
+        "key": "Notifiche attive",
+        "location": {
+          "startingColumn": 67,
+          "startingLine": 1164
+        }
+      },
+      {
+        "comment": "",
+        "key": "Notifiche disattivate",
+        "location": {
+          "startingColumn": 88,
+          "startingLine": 1164
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ · %@",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 1155
+        }
+      }
+    ]
+  },
+  "version": 1
+}

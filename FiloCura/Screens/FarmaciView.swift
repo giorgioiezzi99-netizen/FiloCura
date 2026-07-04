@@ -24,7 +24,8 @@ struct FarmaciView: View {
                     HeaderIconButton(symbol: "bell.badge") { showReminderSettings = true }
                     HeaderIconButton(symbol: "plus") { showAddMedication = true }
                 }
-            )
+            ),
+            showsAreaSwitcher: true
         ) {
             MedicationOverviewHeader(
                 pendingCount: pendingCount,
@@ -1102,7 +1103,7 @@ private struct MedicationCard: View {
         }
         .buttonStyle(.plain)
         .fixedSize(horizontal: true, vertical: false)
-        .accessibilityLabel(isTaken ? "Dose data a Maria, tocca per annullare" : "Segna dose presa")
+        .accessibilityLabel(isTaken ? "Dose data a \(store.person.name), tocca per annullare" : "Segna dose presa")
     }
 
     private func requestToggleMedication() {
@@ -1158,6 +1159,9 @@ private struct NotificationMemberSettings: View {
                     }
                 }
                 .tint(FCTheme.teal)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(accessibilityLabel(for: member))
+                .accessibilityValue(member.notificationsEnabled ? "Notifiche attive" : "Notifiche disattivate")
                 .padding(.vertical, 12)
                 if member.id != store.members.last?.id {
                     Divider().overlay(FCTheme.border.opacity(0.5))
@@ -1166,5 +1170,16 @@ private struct NotificationMemberSettings: View {
         }
         .padding(.horizontal, 16)
         .fcCard()
+    }
+
+    private func accessibilityLabel(for member: FamilyMember) -> String {
+        let relation = member.relation.trimmingCharacters(in: .whitespacesAndNewlines)
+        let role = member.role.rawValue
+
+        if relation.isEmpty || relation == role {
+            return "\(member.name), \(role)"
+        }
+
+        return "\(member.name), \(relation), \(role)"
     }
 }

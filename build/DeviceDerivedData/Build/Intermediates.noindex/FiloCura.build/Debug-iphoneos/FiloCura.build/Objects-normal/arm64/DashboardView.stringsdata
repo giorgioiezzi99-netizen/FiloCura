@@ -1,0 +1,1136 @@
+{
+  "source": "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Screens/DashboardView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Oggi",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 35
+        }
+      },
+      {
+        "comment": "",
+        "key": "Vedi calendario",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 44
+        }
+      },
+      {
+        "comment": "",
+        "key": "Cambia gestione: %@",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 399
+        }
+      },
+      {
+        "comment": "",
+        "key": "Cura e casa",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 504
+        }
+      },
+      {
+        "comment": "",
+        "key": "Cura e casa",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 427
+        }
+      },
+      {
+        "comment": "",
+        "key": "Vedi solo le gestioni a cui partecipi. Ogni nuova gestione resta privata finche non inviti qualcuno.",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 430
+        }
+      },
+      {
+        "comment": "",
+        "key": "Trascina su o giu per cambiare ordine.",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 770
+        }
+      },
+      {
+        "comment": "",
+        "key": "Sposta su",
+        "location": {
+          "startingColumn": 45,
+          "startingLine": 771
+        }
+      },
+      {
+        "comment": "",
+        "key": "Sposta giu",
+        "location": {
+          "startingColumn": 45,
+          "startingLine": 772
+        }
+      },
+      {
+        "comment": "",
+        "key": "Per ora puoi tenere attive fino a 3 gestioni per account.",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 490
+        }
+      },
+      {
+        "comment": "",
+        "key": "Chiudi",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 508
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 40,
+          "startingLine": 511
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica",
+        "location": {
+          "startingColumn": 49,
+          "startingLine": 511
+        }
+      },
+      {
+        "comment": "",
+        "key": "Rinomina %@",
+        "location": {
+          "startingColumn": 45,
+          "startingLine": 719
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ in sola lettura",
+        "location": {
+          "startingColumn": 49,
+          "startingLine": 726
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi gestione",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 805
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi gestione",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 787
+        }
+      },
+      {
+        "comment": "",
+        "key": "Crea La mia casa o un'altra cura privata.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 790
+        }
+      },
+      {
+        "comment": "",
+        "key": "Passaggio %lld di %lld",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 917
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi gestione",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1044
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tipo gestione",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1012
+        }
+      },
+      {
+        "comment": "",
+        "key": "La nuova gestione resta privata finche non inviti qualcuno.",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1033
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1048
+        }
+      },
+      {
+        "comment": "",
+        "key": "Crea",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1051
+        }
+      },
+      {
+        "comment": "",
+        "key": "Rinomina",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1132
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. Mamma, La mia casa",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 1122
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1136
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1139
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nascondi primi passi",
+        "location": {
+          "startingColumn": 41,
+          "startingLine": 1227
+        }
+      },
+      {
+        "comment": "",
+        "key": "Primi passi",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 1209
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld/%lld completati. Una cosa alla volta: salva un dato reale e FiloCura prende forma.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 1212
+        }
+      },
+      {
+        "comment": "",
+        "key": "La mia casa",
+        "location": {
+          "startingColumn": 44,
+          "startingLine": 1339
+        }
+      },
+      {
+        "comment": "",
+        "key": "Profilo base",
+        "location": {
+          "startingColumn": 60,
+          "startingLine": 1339
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. Famiglia Rossi",
+        "location": {
+          "startingColumn": 53,
+          "startingLine": 1291
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. Maria Rossi",
+        "location": {
+          "startingColumn": 76,
+          "startingLine": 1291
+        }
+      },
+      {
+        "comment": "",
+        "key": "Facoltativa",
+        "location": {
+          "startingColumn": 57,
+          "startingLine": 1301
+        }
+      },
+      {
+        "comment": "",
+        "key": "82",
+        "location": {
+          "startingColumn": 73,
+          "startingLine": 1301
+        }
+      },
+      {
+        "comment": "",
+        "key": "Famiglia",
+        "location": {
+          "startingColumn": 57,
+          "startingLine": 1309
+        }
+      },
+      {
+        "comment": "",
+        "key": "Mamma",
+        "location": {
+          "startingColumn": 70,
+          "startingLine": 1309
+        }
+      },
+      {
+        "comment": "",
+        "key": "Milano",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 1319
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. Scuola, sport, documenti e appuntamenti di famiglia.",
+        "location": {
+          "startingColumn": 53,
+          "startingLine": 1328
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. Vive da sola, preferisce chiamate al mattino.",
+        "location": {
+          "startingColumn": 114,
+          "startingLine": 1328
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1343
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1346
+        }
+      },
+      {
+        "comment": "",
+        "key": "Primo farmaco",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1462
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. Cardioaspirina",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 1399
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. 1 compressa",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 1408
+        }
+      },
+      {
+        "comment": "",
+        "key": "Frequenza",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 1415
+        }
+      },
+      {
+        "comment": "",
+        "key": "Orario",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 1426
+        }
+      },
+      {
+        "comment": "",
+        "key": "Orario",
+        "location": {
+          "startingColumn": 40,
+          "startingLine": 1430
+        }
+      },
+      {
+        "comment": "",
+        "key": "Prescritta da",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 1439
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. Dopo colazione.",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 1451
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1466
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1469
+        }
+      },
+      {
+        "comment": "",
+        "key": "Primo documento",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1535
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tipo",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 1504
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. Carta identita",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 1515
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. Scade nel 2028, originale nel cassetto.",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 1524
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1539
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1542
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi persona",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1627
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ruolo",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 1594
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. Luca Rossi",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 1578
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. Figlio",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 1587
+        }
+      },
+      {
+        "comment": "",
+        "key": "+39",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 1605
+        }
+      },
+      {
+        "comment": "",
+        "key": "nome@email.it",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 1615
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1631
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1634
+        }
+      },
+      {
+        "comment": "",
+        "key": "Primo appuntamento",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 1671
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@. %@. %@",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 1729
+        }
+      },
+      {
+        "comment": "",
+        "key": "Farmaci di oggi",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1802
+        }
+      },
+      {
+        "comment": "",
+        "key": "Vedi tutti",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 1806
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@, %@",
+        "location": {
+          "startingColumn": 33,
+          "startingLine": 1975
+        }
+      },
+      {
+        "comment": "",
+        "key": "Da fare oggi",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 2054
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld %@ da completare",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 2057
+        }
+      },
+      {
+        "comment": "",
+        "key": "Completa %@",
+        "location": {
+          "startingColumn": 33,
+          "startingLine": 2143
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ultima nota",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 2173
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bacheca",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 2182
+        }
+      },
+      {
+        "comment": "",
+        "key": "Allegato: %@",
+        "location": {
+          "startingColumn": 49,
+          "startingLine": 2213
+        }
+      },
+      {
+        "comment": "",
+        "key": "Spese del mese",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 2233
+        }
+      },
+      {
+        "comment": "",
+        "key": "Da rimborsare: %@",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 2239
+        }
+      },
+      {
+        "comment": "",
+        "key": "Apri nota di %@",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 2316
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nota di cura",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 2415
+        }
+      },
+      {
+        "comment": "",
+        "key": "Allegato",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 2395
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 2419
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi %@",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 2577
+        }
+      },
+      {
+        "comment": "",
+        "key": "Importo",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 2472
+        }
+      },
+      {
+        "comment": "",
+        "key": "0,00",
+        "location": {
+          "startingColumn": 43,
+          "startingLine": 2476
+        }
+      },
+      {
+        "comment": "",
+        "key": "Categoria",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 2548
+        }
+      },
+      {
+        "comment": "",
+        "key": "Pagato da",
+        "location": {
+          "startingColumn": 56,
+          "startingLine": 2558
+        }
+      },
+      {
+        "comment": "",
+        "key": "Responsabile",
+        "location": {
+          "startingColumn": 70,
+          "startingLine": 2558
+        }
+      },
+      {
+        "comment": "",
+        "key": "Pagato da",
+        "location": {
+          "startingColumn": 57,
+          "startingLine": 2562
+        }
+      },
+      {
+        "comment": "",
+        "key": "Responsabile",
+        "location": {
+          "startingColumn": 71,
+          "startingLine": 2562
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 2581
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 2584
+        }
+      },
+      {
+        "comment": "",
+        "key": "Priorita",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 2811
+        }
+      },
+      {
+        "comment": "",
+        "key": "Priorita %@",
+        "location": {
+          "startingColumn": 41,
+          "startingLine": 2829
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ricevuta",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 2846
+        }
+      },
+      {
+        "comment": "",
+        "key": "Centro avvisi",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 3158
+        }
+      },
+      {
+        "comment": "",
+        "key": "Richiede attenzione",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 3100
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 3104
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 3162
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 3604
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tutto sotto controllo",
+        "location": {
+          "startingColumn": 45,
+          "startingLine": 3614
+        }
+      },
+      {
+        "comment": "",
+        "key": "Richiede attenzione",
+        "location": {
+          "startingColumn": 71,
+          "startingLine": 3614
+        }
+      },
+      {
+        "comment": "",
+        "key": "Azioni vere da gestire oggi: farmaci, agenda, compiti e rimborsi.",
+        "location": {
+          "startingColumn": 51,
+          "startingLine": 3618
+        }
+      },
+      {
+        "comment": "",
+        "key": "Filtro attivo: %@.",
+        "location": {
+          "startingColumn": 121,
+          "startingLine": 3618
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 3701
+        }
+      },
+      {
+        "comment": "",
+        "key": "Conferma",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 3704
+        }
+      },
+      {
+        "comment": "",
+        "key": "Quando qualcosa richiede una scelta o una conferma, apparira qui.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 3749
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nessuna azione aperta",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 3746
+        }
+      },
+      {
+        "comment": "",
+        "key": "Niente in %@",
+        "location": {
+          "startingColumn": 65,
+          "startingLine": 3746
+        }
+      },
+      {
+        "comment": "",
+        "key": "Segna letti",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 3778
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiornamenti",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 3770
+        }
+      },
+      {
+        "comment": "",
+        "key": "Informazioni utili, senza azione urgente.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 3773
+        }
+      },
+      {
+        "comment": "",
+        "key": "Letta",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 3817
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 3842
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tutto sotto controllo",
+        "location": {
+          "startingColumn": 45,
+          "startingLine": 3852
+        }
+      },
+      {
+        "comment": "",
+        "key": "Serve attenzione",
+        "location": {
+          "startingColumn": 71,
+          "startingLine": 3852
+        }
+      },
+      {
+        "comment": "",
+        "key": "Avvisi essenziali per visite, farmaci, compiti e spese.",
+        "location": {
+          "startingColumn": 51,
+          "startingLine": 3856
+        }
+      },
+      {
+        "comment": "",
+        "key": "Filtro attivo: %@.",
+        "location": {
+          "startingColumn": 111,
+          "startingLine": 3856
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 3898
+        }
+      },
+      {
+        "comment": "",
+        "key": "La giornata",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 3936
+        }
+      },
+      {
+        "comment": "",
+        "key": "Cose da seguire oggi.",
+        "location": {
+          "startingColumn": 40,
+          "startingLine": 3939
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nessuna urgenza prevista oggi.",
+        "location": {
+          "startingColumn": 66,
+          "startingLine": 3939
+        }
+      },
+      {
+        "comment": "",
+        "key": "Prossimo: %@",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 3981
+        }
+      },
+      {
+        "comment": "",
+        "key": "Le notifiche già gestite restano sotto, compatte, senza occupare spazio.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 4092
+        }
+      },
+      {
+        "comment": "",
+        "key": "Niente da leggere",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 4089
+        }
+      },
+      {
+        "comment": "",
+        "key": "Niente in %@",
+        "location": {
+          "startingColumn": 61,
+          "startingLine": 4089
+        }
+      },
+      {
+        "comment": "",
+        "key": "Comprimi",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 4125
+        }
+      },
+      {
+        "comment": "",
+        "key": "Mostra",
+        "location": {
+          "startingColumn": 52,
+          "startingLine": 4125
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lette",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 4116
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld archiviate",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 4119
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@, %@",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 4290
+        }
+      },
+      {
+        "comment": "",
+        "key": "FiloCura",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 4222
+        }
+      },
+      {
+        "comment": "",
+        "key": "Confermi presa?",
+        "location": {
+          "startingColumn": 65,
+          "startingLine": 4245
+        }
+      },
+      {
+        "comment": "",
+        "key": "Confermi completato?",
+        "location": {
+          "startingColumn": 85,
+          "startingLine": 4245
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 4251
+        }
+      },
+      {
+        "comment": "",
+        "key": "Conferma",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 4254
+        }
+      },
+      {
+        "comment": "",
+        "key": "Notifiche calme",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 4325
+        }
+      },
+      {
+        "comment": "",
+        "key": "Pensate per coordinarsi senza rumore.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 4328
+        }
+      }
+    ]
+  },
+  "version": 1
+}

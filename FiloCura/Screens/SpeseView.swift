@@ -26,6 +26,8 @@ struct SpeseView: View {
                                 Text("Costi condivisi e rimborsi")
                                     .font(.system(size: 18, weight: .regular))
                                     .foregroundStyle(FCTheme.mutedText)
+                                FiloAreaSwitcherPlacement()
+                                    .padding(.top, 8)
                             }
                             Spacer()
                             HStack(spacing: 10) {
@@ -895,14 +897,14 @@ private struct ReimbursementRow: View {
 private struct AddExpenseSheet: View {
     @EnvironmentObject private var store: FiloCuraStore
     @Environment(\.dismiss) private var dismiss
-    @State private var title = "Farmacia Centrale"
-    @State private var amount = "38,90"
+    @State private var title = ""
+    @State private var amount = ""
     @State private var expenseDate = Date()
     @State private var paidBy = FiloCuraSeed.annaID
     @State private var splitMode: ExpenseSplitMode = .personal
     @State private var splitBetween: Set<UUID> = [FiloCuraSeed.annaID]
     @State private var category: ExpenseCategory = .pharmacy
-    @State private var receiptName = "Scontrino farmacia"
+    @State private var receiptName = ""
     @State private var notes = ""
     @State private var receiptFileURL: URL?
     @State private var receiptImageData: Data?
@@ -911,7 +913,7 @@ private struct AddExpenseSheet: View {
     @State private var showReceiptScanner = false
 
     private var canSave: Bool {
-        !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && parsedAmount > 0
     }
 
     private var parsedAmount: Double {
@@ -977,7 +979,7 @@ private struct AddExpenseSheet: View {
                             removeAttachment: {
                                 receiptFileURL = nil
                                 receiptImageData = nil
-                                receiptName = "Ricevuta spesa"
+                                receiptName = ""
                             }
                         )
                         Divider().overlay(FCTheme.border.opacity(0.45))
@@ -1014,8 +1016,8 @@ private struct AddExpenseSheet: View {
                             paidBy: paidBy,
                             category: category,
                             dateText: FiloDateText.dateString(from: expenseDate),
-                            receiptName: receiptName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Ricevuta spesa" : receiptName,
-                            notes: notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Spesa caricata dalla famiglia." : notes,
+                            receiptName: resolvedReceiptName,
+                            notes: notes,
                             splitBetween: resolvedSplitBetween,
                             receiptFileURL: receiptFileURL,
                             receiptImageData: receiptImageData
@@ -1070,14 +1072,14 @@ private struct AddExpenseSheet: View {
             .ignoresSafeArea()
         } else {
             FiloScannerUnavailableSheet {
-                attachDemoScan()
+                showReceiptScanner = false
             } onCancel: {
                 showReceiptScanner = false
             }
         }
         #else
         FiloScannerUnavailableSheet {
-            attachDemoScan()
+            showReceiptScanner = false
         } onCancel: {
             showReceiptScanner = false
         }
@@ -1089,12 +1091,22 @@ private struct AddExpenseSheet: View {
         return trimmedTitle.isEmpty ? "Ricevuta spesa" : "Ricevuta \(trimmedTitle)"
     }
 
+    private var resolvedReceiptName: String {
+        let trimmed = receiptName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard receiptFileURL != nil || receiptImageData != nil else { return "" }
+        return trimmed.isEmpty ? "Ricevuta spesa" : trimmed
+    }
+
     #if canImport(UIKit)
     private func attachPhotoReceipt(_ image: UIImage) {
         let fileName = "\(receiptBaseName).jpg"
         let saved = FiloDocumentStorage.saveImage(image, preferredName: fileName)
+        guard let fileURL = saved.fileURL else {
+            showReceiptCamera = false
+            return
+        }
         receiptName = fileName
-        receiptFileURL = saved.fileURL
+        receiptFileURL = fileURL
         receiptImageData = saved.imageData
         showReceiptCamera = false
     }
@@ -1102,22 +1114,19 @@ private struct AddExpenseSheet: View {
 
     private func handlePDFImport(_ result: Result<[URL], Error>) {
         guard case .success(let urls) = result, let url = urls.first else { return }
-        let copiedURL = FiloDocumentStorage.copyImportedFile(url)
-        receiptName = copiedURL?.lastPathComponent ?? url.lastPathComponent
-        receiptFileURL = copiedURL ?? url
+        guard let copiedURL = FiloDocumentStorage.copyImportedFile(url) else { return }
+        receiptName = copiedURL.lastPathComponent
+        receiptFileURL = copiedURL
         receiptImageData = nil
     }
 
     private func attachScannedReceipt(_ scan: FiloScannedDocument) {
-        receiptName = scan.fileURL?.lastPathComponent ?? "Scansione ricevuta.pdf"
-        receiptFileURL = scan.fileURL
-        receiptImageData = nil
-        showReceiptScanner = false
-    }
-
-    private func attachDemoScan() {
-        receiptName = "Scansione ricevuta demo.pdf"
-        receiptFileURL = nil
+        guard let fileURL = scan.fileURL else {
+            showReceiptScanner = false
+            return
+        }
+        receiptName = fileURL.lastPathComponent
+        receiptFileURL = fileURL
         receiptImageData = nil
         showReceiptScanner = false
     }
@@ -1321,14 +1330,14 @@ private struct ExpenseEditSheet: View {
             .ignoresSafeArea()
         } else {
             FiloScannerUnavailableSheet {
-                attachDemoScan()
+                showReceiptScanner = false
             } onCancel: {
                 showReceiptScanner = false
             }
         }
         #else
         FiloScannerUnavailableSheet {
-            attachDemoScan()
+            showReceiptScanner = false
         } onCancel: {
             showReceiptScanner = false
         }
@@ -1344,8 +1353,12 @@ private struct ExpenseEditSheet: View {
     private func attachPhotoReceipt(_ image: UIImage) {
         let fileName = "\(receiptBaseName).jpg"
         let saved = FiloDocumentStorage.saveImage(image, preferredName: fileName)
+        guard let fileURL = saved.fileURL else {
+            showReceiptCamera = false
+            return
+        }
         receiptName = fileName
-        receiptFileURL = saved.fileURL
+        receiptFileURL = fileURL
         receiptImageData = saved.imageData
         receiptAttachmentChanged = true
         showReceiptCamera = false
@@ -1354,24 +1367,20 @@ private struct ExpenseEditSheet: View {
 
     private func handlePDFImport(_ result: Result<[URL], Error>) {
         guard case .success(let urls) = result, let url = urls.first else { return }
-        let copiedURL = FiloDocumentStorage.copyImportedFile(url)
-        receiptName = copiedURL?.lastPathComponent ?? url.lastPathComponent
-        receiptFileURL = copiedURL ?? url
+        guard let copiedURL = FiloDocumentStorage.copyImportedFile(url) else { return }
+        receiptName = copiedURL.lastPathComponent
+        receiptFileURL = copiedURL
         receiptImageData = nil
         receiptAttachmentChanged = true
     }
 
     private func attachScannedReceipt(_ scan: FiloScannedDocument) {
-        receiptName = scan.fileURL?.lastPathComponent ?? "Scansione ricevuta.pdf"
-        receiptFileURL = scan.fileURL
-        receiptImageData = nil
-        receiptAttachmentChanged = true
-        showReceiptScanner = false
-    }
-
-    private func attachDemoScan() {
-        receiptName = "Scansione ricevuta demo.pdf"
-        receiptFileURL = nil
+        guard let fileURL = scan.fileURL else {
+            showReceiptScanner = false
+            return
+        }
+        receiptName = fileURL.lastPathComponent
+        receiptFileURL = fileURL
         receiptImageData = nil
         receiptAttachmentChanged = true
         showReceiptScanner = false

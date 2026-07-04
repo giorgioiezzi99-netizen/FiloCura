@@ -7,10 +7,14 @@ struct SpeseView: View {
     @State private var showFilters = false
     @State private var selectedCategory: ExpenseCategory?
     @State private var selectedExpense: Expense?
+    @State private var onlyCurrentMonth = false
 
     private var visibleExpenses: [Expense] {
-        guard let selectedCategory else { return Array(store.expenses.prefix(5)) }
-        return store.expenses.filter { $0.category == selectedCategory }
+        let baseExpenses = onlyCurrentMonth ? store.monthlyExpenses : store.expenses
+        guard let selectedCategory else {
+            return onlyCurrentMonth ? baseExpenses : Array(baseExpenses.prefix(5))
+        }
+        return baseExpenses.filter { $0.category == selectedCategory }
     }
 
     var body: some View {
@@ -59,10 +63,11 @@ struct SpeseView: View {
                         ExpenseBreakdownCard(selectedCategory: $selectedCategory)
 
                         SectionTitle(
-                            title: selectedCategory == nil ? "Ultime spese" : "Spese: \(selectedCategory?.rawValue ?? "")",
-                            actionTitle: selectedCategory == nil ? nil : "Tutte"
+                            title: expenseListTitle,
+                            actionTitle: selectedCategory == nil && !onlyCurrentMonth ? nil : "Tutte"
                         ) {
                             selectedCategory = nil
+                            onlyCurrentMonth = false
                         }
 
                         LazyVStack(spacing: 10) {
@@ -115,8 +120,20 @@ struct SpeseView: View {
                 .environmentObject(store)
         }
         .sheet(isPresented: $showFilters) {
-            ExpenseFiltersSheet()
+            ExpenseFiltersSheet(
+                onlyCurrentMonth: $onlyCurrentMonth,
+                selectedCategory: $selectedCategory
+            )
+            .environmentObject(store)
         }
+    }
+
+    private var expenseListTitle: String {
+        var title = selectedCategory == nil ? "Ultime spese" : "Spese: \(selectedCategory?.rawValue ?? "")"
+        if onlyCurrentMonth {
+            title += " · questo mese"
+        }
+        return title
     }
 }
 
@@ -124,7 +141,8 @@ private struct ExpenseSummaryCard: View {
     @EnvironmentObject private var store: FiloCuraStore
     let openReimbursements: () -> Void
 
-    private let budget: Double = 700
+    @State private var budget: Double = ExpenseBudget.defaultAmount
+    @State private var showBudgetEditor = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -133,9 +151,20 @@ private struct ExpenseSummaryCard: View {
                     Text("Riepilogo mese")
                         .font(.system(size: 19, weight: .bold, design: .rounded))
                         .foregroundStyle(FCTheme.text)
-                    Text("Budget famiglia \(budget.euro)")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(FCTheme.mutedText)
+                    Button {
+                        showBudgetEditor = true
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text("Budget famiglia \(budget.euro)")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(FCTheme.mutedText)
+                            Image(systemName: "pencil")
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundStyle(FCTheme.teal)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Modifica budget mensile")
                 }
                 Spacer()
                 Image(systemName: "chart.pie.fill")
@@ -177,7 +206,7 @@ private struct ExpenseSummaryCard: View {
                     .scaleEffect(x: 1, y: 1.35, anchor: .center)
 
                 HStack(spacing: 8) {
-                    ExpenseSummaryPill(title: "\(store.expenses.count) spese", symbol: "list.bullet.rectangle", tint: FCTheme.teal)
+                    ExpenseSummaryPill(title: "\(store.monthlyExpenses.count) spese nel mese", symbol: "list.bullet.rectangle", tint: FCTheme.teal)
                     Button(action: openReimbursements) {
                         ExpenseSummaryPill(title: "\(store.pendingReimbursementTotal.euro) rimborsi", symbol: "arrow.clockwise", tint: FCTheme.amber)
                     }
@@ -191,6 +220,92 @@ private struct ExpenseSummaryCard: View {
         }
         .padding(16)
         .fcCard()
+        .onAppear {
+            budget = ExpenseBudget.amount(forAreaID: store.selectedAreaID)
+        }
+        .onChange(of: store.selectedAreaID) { _, newAreaID in
+            budget = ExpenseBudget.amount(forAreaID: newAreaID)
+        }
+        .sheet(isPresented: $showBudgetEditor) {
+            ExpenseBudgetEditorSheet(budget: budget) { newBudget in
+                budget = newBudget
+                ExpenseBudget.setAmount(newBudget, forAreaID: store.selectedAreaID)
+            }
+        }
+    }
+}
+
+enum ExpenseBudget {
+    static let defaultAmount: Double = 700
+
+    private static func key(forAreaID areaID: UUID) -> String {
+        "filocura.monthlyBudget.\(areaID.uuidString)"
+    }
+
+    static func amount(forAreaID areaID: UUID, defaults: UserDefaults = .standard) -> Double {
+        let stored = defaults.double(forKey: key(forAreaID: areaID))
+        return stored > 0 ? stored : defaultAmount
+    }
+
+    static func setAmount(_ amount: Double, forAreaID areaID: UUID, defaults: UserDefaults = .standard) {
+        guard amount > 0 else { return }
+        defaults.set(amount, forKey: key(forAreaID: areaID))
+    }
+}
+
+private struct ExpenseBudgetEditorSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let budget: Double
+    let onSave: (Double) -> Void
+    @State private var budgetText = ""
+
+    private var parsedBudget: Double? {
+        let normalized = budgetText.replacingOccurrences(of: ",", with: ".")
+        guard let value = Double(normalized), value > 0 else { return nil }
+        return value
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Budget mensile della gestione") {
+                    HStack {
+                        TextField("700", text: $budgetText)
+                            .keyboardType(.decimalPad)
+                            .font(.system(size: 22, weight: .bold, design: .rounded))
+                        Text("€")
+                            .font(.system(size: 20, weight: .semibold))
+                            .foregroundStyle(FCTheme.mutedText)
+                    }
+                    Text("Serve solo come riferimento per la barra del riepilogo. Ogni gestione ha il suo budget.")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(FCTheme.mutedText)
+                }
+            }
+            .navigationTitle("Budget mese")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Annulla") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Salva") {
+                        if let parsedBudget {
+                            onSave(parsedBudget)
+                        }
+                        dismiss()
+                    }
+                    .fontWeight(.bold)
+                    .disabled(parsedBudget == nil)
+                }
+            }
+            .onAppear {
+                budgetText = budget.truncatingRemainder(dividingBy: 1) == 0
+                    ? String(Int(budget))
+                    : String(budget)
+            }
+        }
+        .presentationDetents([.height(280), .medium])
     }
 }
 
@@ -217,20 +332,45 @@ private struct ExpenseSummaryPill: View {
 }
 
 private struct ExpenseFiltersSheet: View {
+    @EnvironmentObject private var store: FiloCuraStore
     @Environment(\.dismiss) private var dismiss
-    @State private var onlyToReview = true
-    @State private var currentMonth = true
+    @Binding var onlyCurrentMonth: Bool
+    @Binding var selectedCategory: ExpenseCategory?
 
     var body: some View {
         NavigationStack {
             Form {
                 Section("Periodo") {
-                    Toggle("Solo questo mese", isOn: $currentMonth)
-                    Toggle("Mostra spese da rivedere", isOn: $onlyToReview)
+                    Toggle("Solo questo mese", isOn: $onlyCurrentMonth)
                 }
-                Section("Categorie") {
-                    ForEach(ExpenseCategory.allCases) { category in
-                        Label(category.rawValue, systemImage: category.symbol)
+                Section("Categoria") {
+                    Button {
+                        selectedCategory = nil
+                    } label: {
+                        HStack {
+                            Label("Tutte le categorie", systemImage: "square.grid.2x2")
+                                .foregroundStyle(FCTheme.text)
+                            Spacer()
+                            if selectedCategory == nil {
+                                Image(systemName: "checkmark")
+                                    .foregroundStyle(FCTheme.teal)
+                            }
+                        }
+                    }
+                    ForEach(store.spaceProfile.expenseCategories(including: selectedCategory)) { category in
+                        Button {
+                            selectedCategory = category
+                        } label: {
+                            HStack {
+                                Label(category.rawValue, systemImage: category.symbol)
+                                    .foregroundStyle(FCTheme.text)
+                                Spacer()
+                                if selectedCategory == category {
+                                    Image(systemName: "checkmark")
+                                        .foregroundStyle(FCTheme.teal)
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -250,8 +390,9 @@ private struct ExpenseBreakdownCard: View {
     @Binding var selectedCategory: ExpenseCategory?
 
     private var grouped: [(ExpenseCategory, Double)] {
-        ExpenseCategory.allCases.compactMap { category in
-            let total = store.expenses.filter { $0.category == category }.reduce(0) { $0 + $1.amount }
+        let monthlyExpenses = store.monthlyExpenses
+        return ExpenseCategory.allCases.compactMap { category in
+            let total = monthlyExpenses.filter { $0.category == category }.reduce(0) { $0 + $1.amount }
             return total > 0 ? (category, total) : nil
         }
         .sorted { $0.1 > $1.1 }
@@ -1016,6 +1157,7 @@ private struct AddExpenseSheet: View {
                             paidBy: paidBy,
                             category: category,
                             dateText: FiloDateText.dateString(from: expenseDate),
+                            date: expenseDate,
                             receiptName: resolvedReceiptName,
                             notes: notes,
                             splitBetween: resolvedSplitBetween,
@@ -1273,6 +1415,7 @@ private struct ExpenseEditSheet: View {
                             paidBy: paidBy,
                             category: category,
                             dateText: FiloDateText.dateString(from: expenseDate),
+                            date: expenseDate,
                             receiptName: receiptName,
                             notes: notes,
                             splitBetween: resolvedSplitBetween,

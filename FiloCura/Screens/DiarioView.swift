@@ -23,6 +23,9 @@ struct DiarioView: View {
     }
 
     nonisolated private static func isTodayNote(_ note: CareNote) -> Bool {
+        if let createdAt = note.createdAt {
+            return Calendar.current.isDateInToday(createdAt)
+        }
         let dateText = note.dateText.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
         return dateText.contains("oggi") || dateText.contains("ora")
     }
@@ -446,7 +449,7 @@ private struct DiaryTimelineRow: View {
                     .onTapGesture(perform: openNote)
                     Spacer()
                     VStack(alignment: .trailing, spacing: 4) {
-                        Text(note.dateText)
+                        Text(note.displayDateText)
                             .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(FCTheme.mutedText)
                         Menu {
@@ -520,7 +523,7 @@ private struct DiaryNoteDetailSheet: View {
                             Text(store.memberName(for: currentNote.authorID))
                                 .font(.system(size: 24, weight: .bold, design: .rounded))
                                 .foregroundStyle(FCTheme.text)
-                            Text(currentNote.dateText)
+                            Text(currentNote.displayDateText)
                                 .font(.system(size: 15, weight: .medium))
                                 .foregroundStyle(FCTheme.mutedText)
                         }

@@ -870,7 +870,19 @@ final class FiloCuraStore: ObservableObject {
         tasks.filter { $0.status != .done }
     }
 
+    func expenses(inMonthOf referenceDate: Date, calendar: Calendar = .current) -> [Expense] {
+        expenses.filter { calendar.isDate($0.resolvedDate, equalTo: referenceDate, toGranularity: .month) }
+    }
+
+    var monthlyExpenses: [Expense] {
+        expenses(inMonthOf: Date())
+    }
+
     var monthlyTotal: Double {
+        monthlyExpenses.reduce(0) { $0 + $1.amount }
+    }
+
+    var allTimeExpenseTotal: Double {
         expenses.reduce(0) { $0 + $1.amount }
     }
 
@@ -1236,6 +1248,7 @@ final class FiloCuraStore: ObservableObject {
         paidBy: UUID,
         category: ExpenseCategory = .pharmacy,
         dateText: String = "Oggi",
+        date: Date = Date(),
         receiptName: String = "",
         notes: String = "",
         splitBetween: [UUID]? = nil,
@@ -1256,6 +1269,7 @@ final class FiloCuraStore: ObservableObject {
             amount: amount,
             category: category,
             dateText: trimmedDate.isEmpty ? "Oggi" : trimmedDate,
+            date: date,
             paidBy: paidBy,
             receiptName: trimmedReceipt,
             notes: trimmedNotes,
@@ -1294,6 +1308,7 @@ final class FiloCuraStore: ObservableObject {
         paidBy: UUID,
         category: ExpenseCategory,
         dateText: String,
+        date: Date? = nil,
         receiptName: String,
         notes: String,
         splitBetween: [UUID],
@@ -1315,6 +1330,9 @@ final class FiloCuraStore: ObservableObject {
         expenses[index].paidBy = paidBy
         expenses[index].category = category
         expenses[index].dateText = trimmedDate.isEmpty ? "Oggi" : trimmedDate
+        if let date {
+            expenses[index].date = date
+        }
         expenses[index].receiptName = trimmedReceipt.isEmpty ? "Ricevuta spesa" : trimmedReceipt
         expenses[index].notes = trimmedNotes.isEmpty ? "Spesa aggiornata dalla famiglia." : trimmedNotes
         expenses[index].splitBetween = resolvedExpenseSplit(splitBetween, paidBy: paidBy)
@@ -1354,21 +1372,30 @@ final class FiloCuraStore: ObservableObject {
     }
 
     private func rebuildReimbursements(for expense: Expense) {
+        // Conserva id e stato "saldato" delle quote gia esistenti:
+        // modificare una spesa non deve azzerare i rimborsi gia pagati.
+        let previousByDebtor = Dictionary(
+            reimbursements
+                .filter { $0.sourceExpenseID == expense.id }
+                .map { ($0.debtor, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
         reimbursements.removeAll { $0.sourceExpenseID == expense.id }
         let participants = resolvedExpenseSplit(expense.splitBetween, paidBy: expense.paidBy)
         guard participants.count > 1, expense.amount > 0 else { return }
 
-        let share = expense.amount / Double(participants.count)
+        let share = (expense.amount / Double(participants.count) * 100).rounded() / 100
         let generated = participants
             .filter { $0 != expense.paidBy }
             .map { participantID in
-                Reimbursement(
-                    id: UUID(),
+                let previous = previousByDebtor[participantID]
+                return Reimbursement(
+                    id: previous?.id ?? UUID(),
                     debtor: participantID,
                     creditor: expense.paidBy,
                     amount: share,
                     note: "Quota \(expense.title)",
-                    isPaid: false,
+                    isPaid: previous?.isPaid ?? false,
                     sourceExpenseID: expense.id
                 )
             }
@@ -1957,6 +1984,7 @@ final class FiloCuraStore: ObservableObject {
                 id: UUID(),
                 authorID: author,
                 dateText: "Ora",
+                createdAt: Date(),
                 message: message,
                 category: category,
                 attachmentName: cleanAttachmentName?.isEmpty == false ? cleanAttachmentName : nil,
@@ -2179,12 +2207,12 @@ struct FiloCuraSeed {
         ]
 
         expenses = [
-            Expense(id: UUID(), title: "Farmacia Centrale", amount: 38.90, category: .pharmacy, dateText: Self.shortDateText(day: 15), paidBy: Self.annaID, receiptName: "Scontrino farmacia", notes: "Cardioaspirina e integratore.", splitBetween: [Self.annaID, Self.lucaID, Self.marcoID]),
-            Expense(id: Self.expenseVisitID, title: "Visita ortopedica", amount: 120, category: .privateVisit, dateText: Self.shortDateText(day: 14), paidBy: Self.lucaID, receiptName: "Fattura poliambulatorio", notes: "Dott. Bianchi.", splitBetween: [Self.annaID, Self.lucaID, Self.marcoID]),
-            Expense(id: UUID(), title: "Turno Olena", amount: 80, category: .assistance, dateText: Self.shortDateText(day: 13), paidBy: Self.marcoID, receiptName: "Ricevuta turno", notes: "Turno extra serale.", splitBetween: [Self.annaID, Self.lucaID, Self.marcoID]),
-            Expense(id: UUID(), title: "Taxi ospedale", amount: 24, category: .transport, dateText: Self.shortDateText(day: 12), paidBy: Self.annaID, receiptName: "Ricevuta taxi", notes: "Andata visita.", splitBetween: [Self.annaID, Self.lucaID, Self.marcoID]),
-            Expense(id: UUID(), title: "Spesa alimentare", amount: 82.50, category: .groceries, dateText: Self.shortDateText(day: 10), paidBy: Self.annaID, receiptName: "Esselunga", notes: "Spesa casa per Maria.", splitBetween: [Self.annaID, Self.lucaID, Self.marcoID]),
-            Expense(id: UUID(), title: "Esami sangue", amount: 140.60, category: .exams, dateText: Self.shortDateText(day: 8), paidBy: Self.marcoID, receiptName: "Laboratorio Milano", notes: "Esami prescritti dalla cardiologa.", splitBetween: [Self.annaID, Self.lucaID, Self.marcoID])
+            Expense(id: UUID(), title: "Farmacia Centrale", amount: 38.90, category: .pharmacy, dateText: Self.shortDateText(day: 15), date: Self.date(day: 15), paidBy: Self.annaID, receiptName: "Scontrino farmacia", notes: "Cardioaspirina e integratore.", splitBetween: [Self.annaID, Self.lucaID, Self.marcoID]),
+            Expense(id: Self.expenseVisitID, title: "Visita ortopedica", amount: 120, category: .privateVisit, dateText: Self.shortDateText(day: 14), date: Self.date(day: 14), paidBy: Self.lucaID, receiptName: "Fattura poliambulatorio", notes: "Dott. Bianchi.", splitBetween: [Self.annaID, Self.lucaID, Self.marcoID]),
+            Expense(id: UUID(), title: "Turno Olena", amount: 80, category: .assistance, dateText: Self.shortDateText(day: 13), date: Self.date(day: 13), paidBy: Self.marcoID, receiptName: "Ricevuta turno", notes: "Turno extra serale.", splitBetween: [Self.annaID, Self.lucaID, Self.marcoID]),
+            Expense(id: UUID(), title: "Taxi ospedale", amount: 24, category: .transport, dateText: Self.shortDateText(day: 12), date: Self.date(day: 12), paidBy: Self.annaID, receiptName: "Ricevuta taxi", notes: "Andata visita.", splitBetween: [Self.annaID, Self.lucaID, Self.marcoID]),
+            Expense(id: UUID(), title: "Spesa alimentare", amount: 82.50, category: .groceries, dateText: Self.shortDateText(day: 10), date: Self.date(day: 10), paidBy: Self.annaID, receiptName: "Esselunga", notes: "Spesa casa per Maria.", splitBetween: [Self.annaID, Self.lucaID, Self.marcoID]),
+            Expense(id: UUID(), title: "Esami sangue", amount: 140.60, category: .exams, dateText: Self.shortDateText(day: 8), date: Self.date(day: 8), paidBy: Self.marcoID, receiptName: "Laboratorio Milano", notes: "Esami prescritti dalla cardiologa.", splitBetween: [Self.annaID, Self.lucaID, Self.marcoID])
         ]
 
         reimbursements = [
@@ -2201,11 +2229,11 @@ struct FiloCuraSeed {
         ]
 
         notes = [
-            CareNote(id: UUID(), authorID: Self.olenaID, dateText: Self.noteDateText(day: 14, hour: 13, minute: 15), message: "Ha mangiato poco a pranzo.", category: .pasti, attachmentName: nil, relatedTaskID: nil),
-            CareNote(id: UUID(), authorID: Self.lucaID, dateText: Self.noteDateText(day: 14, hour: 11, minute: 8), message: "Pressione ok, 125/78.", category: .salute, attachmentName: nil, relatedTaskID: nil),
-            CareNote(id: UUID(), authorID: Self.annaID, dateText: Self.noteDateText(day: 13, hour: 18, minute: 42), message: "Nuova ricetta caricata.", category: .visita, attachmentName: "Ricetta dermatologo.pdf", relatedTaskID: nil),
-            CareNote(id: UUID(), authorID: Self.marcoID, dateText: Self.noteDateText(day: 13, hour: 9, minute: 21), message: "Farmaco terminato, da comprare.", category: .farmaci, attachmentName: nil, relatedTaskID: nil),
-            CareNote(id: UUID(), authorID: Self.annaID, dateText: Self.noteDateText(day: 12, hour: 9, minute: 15), message: "Esami del sangue caricati nel fascicolo.", category: .visita, attachmentName: "Esami sangue.pdf", relatedTaskID: nil)
+            CareNote(id: UUID(), authorID: Self.olenaID, dateText: Self.noteDateText(day: 14, hour: 13, minute: 15), createdAt: Self.date(day: 14, hour: 13, minute: 15), message: "Ha mangiato poco a pranzo.", category: .pasti, attachmentName: nil, relatedTaskID: nil),
+            CareNote(id: UUID(), authorID: Self.lucaID, dateText: Self.noteDateText(day: 14, hour: 11, minute: 8), createdAt: Self.date(day: 14, hour: 11, minute: 8), message: "Pressione ok, 125/78.", category: .salute, attachmentName: nil, relatedTaskID: nil),
+            CareNote(id: UUID(), authorID: Self.annaID, dateText: Self.noteDateText(day: 13, hour: 18, minute: 42), createdAt: Self.date(day: 13, hour: 18, minute: 42), message: "Nuova ricetta caricata.", category: .visita, attachmentName: "Ricetta dermatologo.pdf", relatedTaskID: nil),
+            CareNote(id: UUID(), authorID: Self.marcoID, dateText: Self.noteDateText(day: 13, hour: 9, minute: 21), createdAt: Self.date(day: 13, hour: 9, minute: 21), message: "Farmaco terminato, da comprare.", category: .farmaci, attachmentName: nil, relatedTaskID: nil),
+            CareNote(id: UUID(), authorID: Self.annaID, dateText: Self.noteDateText(day: 12, hour: 9, minute: 15), createdAt: Self.date(day: 12, hour: 9, minute: 15), message: "Esami del sangue caricati nel fascicolo.", category: .visita, attachmentName: "Esami sangue.pdf", relatedTaskID: nil)
         ]
 
         notifications = [

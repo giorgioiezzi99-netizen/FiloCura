@@ -424,12 +424,19 @@ struct Expense: Identifiable, Codable {
     var amount: Double
     var category: ExpenseCategory
     var dateText: String
+    // Data reale della spesa. Le spese salvate prima di questo campo
+    // hanno solo `dateText`: `resolvedDate` fa da ponte.
+    var date: Date? = nil
     var paidBy: UUID
     var receiptName: String
     var notes: String
     var splitBetween: [UUID]
     var receiptFileURL: URL? = nil
     var receiptImageData: Data? = nil
+
+    var resolvedDate: Date {
+        date ?? FiloDateText.date(from: dateText)
+    }
 
     var hasReceiptPreview: Bool {
         receiptFileURL != nil || receiptImageData != nil
@@ -474,12 +481,20 @@ struct CareNote: Identifiable, Codable {
     let id: UUID
     var authorID: UUID
     var dateText: String
+    // Momento reale di creazione: le note storiche hanno solo `dateText`
+    // (spesso il letterale "Ora", congelato per sempre).
+    var createdAt: Date? = nil
     var message: String
     var category: CareCategory
     var attachmentName: String?
     var attachmentFileURL: URL? = nil
     var attachmentImageData: Data? = nil
     var relatedTaskID: UUID?
+
+    var displayDateText: String {
+        guard let createdAt else { return dateText }
+        return FiloDateText.dateTimeString(from: createdAt)
+    }
 
     var hasAttachmentPreview: Bool {
         attachmentFileURL != nil || attachmentImageData != nil

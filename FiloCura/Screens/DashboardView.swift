@@ -2203,7 +2203,7 @@ private struct DashboardNoteCard: View {
                     Text(store.memberName(for: note.authorID))
                         .font(.system(size: 14, weight: .bold))
                         .foregroundStyle(FCTheme.text)
-                    Text(note.dateText)
+                    Text(note.displayDateText)
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(FCTheme.mutedText)
                     Spacer()
@@ -2280,7 +2280,7 @@ private struct MiniActivityRow: View {
                             Text(store.memberName(for: note.authorID))
                                 .font(.system(size: 15, weight: .bold, design: .rounded))
                                 .foregroundStyle(FCTheme.text)
-                            Text(note.dateText)
+                            Text(note.displayDateText)
                                 .font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(FCTheme.mutedText)
                         }
@@ -2377,7 +2377,7 @@ private struct CareNoteDetailSheet: View {
                             Text(store.memberName(for: note.authorID))
                                 .font(.system(size: 24, weight: .bold, design: .rounded))
                                 .foregroundStyle(FCTheme.text)
-                            Text(note.dateText)
+                            Text(note.displayDateText)
                                 .font(.system(size: 15, weight: .medium))
                                 .foregroundStyle(FCTheme.mutedText)
                         }
@@ -2727,6 +2727,7 @@ struct QuickActionSheet: View {
                 amount: parsedAmount,
                 paidBy: selectedMember,
                 dateText: expenseDateText,
+                date: expenseDate,
                 receiptName: resolvedReceiptName,
                 receiptFileURL: receiptFileURL,
                 receiptImageData: receiptImageData

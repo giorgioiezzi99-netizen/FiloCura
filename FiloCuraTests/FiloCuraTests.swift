@@ -1479,6 +1479,84 @@ struct FiloCuraTests {
         #expect(careSchedule.contains { $0.subtitle.contains("Maria Rossi") })
     }
 
+    @Test func monthlyTotalCountsOnlyCurrentMonthExpenses() async throws {
+        let store = FiloCuraStore(seed: .starter(personName: "Test", relationName: "Mamma", city: "Milano", userName: "Anna", userRole: .referente))
+        let calendar = Calendar.current
+        let today = Date()
+        let twoMonthsAgo = try #require(calendar.date(byAdding: .month, value: -2, to: today))
+
+        store.addQuickExpense(title: "Spesa di oggi", amount: 50, paidBy: FiloCuraSeed.annaID, date: today)
+        store.addQuickExpense(title: "Spesa vecchia", amount: 200, paidBy: FiloCuraSeed.annaID, dateText: FiloDateText.dateString(from: twoMonthsAgo), date: twoMonthsAgo)
+
+        // Le spese salvate prima del campo `date` hanno solo il testo:
+        // se il testo indica oggi devono contare nel mese corrente.
+        store.expenses.append(
+            Expense(id: UUID(), title: "Spesa legacy", amount: 10, category: .other, dateText: "Oggi", paidBy: FiloCuraSeed.annaID, receiptName: "", notes: "", splitBetween: [FiloCuraSeed.annaID])
+        )
+
+        #expect(store.monthlyTotal == 60)
+        #expect(store.allTimeExpenseTotal == 260)
+        #expect(store.monthlyExpenses.count == 2)
+        #expect(store.expenses.count == 3)
+    }
+
+    @Test func editingSharedExpenseKeepsPaidReimbursements() async throws {
+        let store = FiloCuraStore()
+        store.addQuickExpense(
+            title: "Spesa condivisa",
+            amount: 90,
+            paidBy: FiloCuraSeed.annaID,
+            splitBetween: [FiloCuraSeed.annaID, FiloCuraSeed.lucaID, FiloCuraSeed.marcoID]
+        )
+        let expense = try #require(store.expenses.first)
+        let lucaShare = try #require(store.reimbursements.first { $0.sourceExpenseID == expense.id && $0.debtor == FiloCuraSeed.lucaID })
+        store.toggleReimbursementPaid(lucaShare)
+
+        store.updateExpense(
+            expenseID: expense.id,
+            title: "Spesa condivisa aggiornata",
+            amount: 90,
+            paidBy: FiloCuraSeed.annaID,
+            category: expense.category,
+            dateText: expense.dateText,
+            receiptName: expense.receiptName,
+            notes: expense.notes,
+            splitBetween: [FiloCuraSeed.annaID, FiloCuraSeed.lucaID, FiloCuraSeed.marcoID]
+        )
+
+        let updatedLucaShare = try #require(store.reimbursements.first { $0.sourceExpenseID == expense.id && $0.debtor == FiloCuraSeed.lucaID })
+        let updatedMarcoShare = try #require(store.reimbursements.first { $0.sourceExpenseID == expense.id && $0.debtor == FiloCuraSeed.marcoID })
+        #expect(updatedLucaShare.isPaid)
+        #expect(updatedLucaShare.id == lucaShare.id)
+        #expect(updatedMarcoShare.isPaid == false)
+    }
+
+    @Test func reimbursementSharesAreRoundedToCents() async throws {
+        let store = FiloCuraStore()
+        store.addQuickExpense(
+            title: "Spesa non divisibile",
+            amount: 10,
+            paidBy: FiloCuraSeed.annaID,
+            splitBetween: [FiloCuraSeed.annaID, FiloCuraSeed.lucaID, FiloCuraSeed.marcoID]
+        )
+        let expense = try #require(store.expenses.first { $0.title == "Spesa non divisibile" })
+        let shares = store.reimbursements.filter { $0.sourceExpenseID == expense.id }
+
+        #expect(shares.count == 2)
+        #expect(shares.allSatisfy { $0.amount == 3.33 })
+    }
+
+    @Test func activityNotesCarryCreationDate() async throws {
+        let store = FiloCuraStore()
+        store.addQuickNote(message: "Nota con orario reale", category: .salute)
+
+        let note = try #require(store.notes.first)
+        let createdAt = try #require(note.createdAt)
+        #expect(Calendar.current.isDateInToday(createdAt))
+        #expect(note.displayDateText != "Ora")
+        #expect(note.displayDateText.contains("Oggi"))
+    }
+
     @Test func snoozeNotificationsSurviveSchedulerResync() async throws {
         let pending = [
             "filocura.medication.ABC.2026-7-4-8-0",

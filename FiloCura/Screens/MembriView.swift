@@ -53,9 +53,6 @@ struct MembriView: View {
             SectionTitle(title: "Permessi")
             PermissionsCard()
 
-            SectionTitle(title: "Notifiche calme")
-            CalmNotificationsCard()
-
             PrivacyDisclaimer()
         }
         .sheet(isPresented: $invitePresented) {
@@ -1075,34 +1072,6 @@ private struct PermissionsCard: View {
             }
         }
         .padding(.horizontal, 16)
-        .fcCard()
-    }
-}
-
-private struct CalmNotificationsCard: View {
-    @EnvironmentObject private var store: FiloCuraStore
-    @State private var digestEnabled = true
-    @State private var urgentOnlyNight = true
-    @State private var expenseReview = true
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Toggle("Riepilogo ogni sera alle 19:00", isOn: $digestEnabled)
-            Toggle("Di notte solo urgenze", isOn: $urgentOnlyNight)
-            Toggle("Avvisa per nuove spese da verificare", isOn: $expenseReview)
-            Divider().overlay(FCTheme.border.opacity(0.45))
-            HStack {
-                Image(systemName: "bell.badge")
-                    .foregroundStyle(FCTheme.teal)
-                Text("\(store.unreadNotificationCount) notifiche da leggere")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(FCTheme.text)
-                Spacer()
-            }
-        }
-        .font(.system(size: 16, weight: .medium))
-        .tint(FCTheme.teal)
-        .padding(16)
         .fcCard()
     }
 }

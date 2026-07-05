@@ -870,6 +870,40 @@ final class FiloCuraStore: ObservableObject {
         tasks.filter { $0.status != .done }
     }
 
+    // MARK: Da fare adesso
+    // Sostituisce il vecchio centro notifiche in-app: invece di un inbox
+    // parallelo alle notifiche di sistema, il campanello mostra le cose
+    // ancora aperte oggi, derivate direttamente dai dati.
+
+    var actionNowMedications: [Medication] {
+        todayMedications.filter { $0.todayStatus != .taken }
+    }
+
+    func actionNowEvents(now: Date = Date(), calendar: Calendar = .current) -> [CareEvent] {
+        events.filter { event in
+            guard event.status != .completed else { return false }
+            if let scheduledDate = event.scheduledDate {
+                return calendar.isDate(scheduledDate, inSameDayAs: now)
+            }
+            return event.dateText.localizedCaseInsensitiveContains("oggi")
+        }
+    }
+
+    func actionNowTasks(now: Date = Date(), calendar: Calendar = .current) -> [CareTask] {
+        let endOfToday = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
+        return tasks.filter { task in
+            guard task.status != .done else { return false }
+            if let dueDate = task.dueDate {
+                return dueDate < endOfToday
+            }
+            return task.dueText.localizedCaseInsensitiveContains("oggi")
+        }
+    }
+
+    func actionNowCount(now: Date = Date()) -> Int {
+        actionNowMedications.count + actionNowEvents(now: now).count + actionNowTasks(now: now).count
+    }
+
     func expenses(inMonthOf referenceDate: Date, calendar: Calendar = .current) -> [Expense] {
         expenses.filter { calendar.isDate($0.resolvedDate, equalTo: referenceDate, toGranularity: .month) }
     }

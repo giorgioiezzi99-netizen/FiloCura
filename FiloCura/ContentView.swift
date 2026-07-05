@@ -241,7 +241,12 @@ struct FiloCuraRootView: View {
             FiloLocalNotificationScheduler.shared.syncNow(store: store)
         }
         .onChange(of: scenePhase) { _, newPhase in
-            guard newPhase == .active else { return }
+            guard newPhase == .active else {
+                // Il salvataggio e coalescente: uscendo dall'app va scritto
+                // subito quello che e ancora in attesa.
+                store.flushPendingPersistence()
+                return
+            }
             store.refreshForCurrentDay()
             store.applyPendingWidgetActions()
             store.syncWidgetSnapshot()

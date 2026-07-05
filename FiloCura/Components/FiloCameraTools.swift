@@ -66,6 +66,16 @@ enum FiloDocumentStorage {
         return try? Data(contentsOf: fileURL)
     }
 
+    /// Carica i byte di un'immagine gestita a partire dal suo URL.
+    /// Serve alle anteprime: dopo la migrazione i modelli hanno solo il
+    /// riferimento al file, non piu i byte embedded.
+    static func imageData(at fileURL: URL?) -> Data? {
+        guard let fileURL,
+              isManagedUploadURL(fileURL.standardizedFileURL),
+              isImageFile(fileURL) else { return nil }
+        return try? Data(contentsOf: fileURL)
+    }
+
     static func copyImportedFile(_ sourceURL: URL, preferredName: String? = nil) -> URL? {
         let didAccess = sourceURL.startAccessingSecurityScopedResource()
         defer {
@@ -237,6 +247,7 @@ struct FiloDocumentPreviewCard: View {
     let imageData: Data?
     let tint: Color
     @State private var showPreview = false
+    @State private var loadedImageData: Data?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -300,8 +311,13 @@ struct FiloDocumentPreviewCard: View {
         }
         .padding(18)
         .fcCard()
+        .onAppear {
+            if imageData == nil, loadedImageData == nil {
+                loadedImageData = FiloDocumentStorage.imageData(at: fileURL)
+            }
+        }
         .sheet(isPresented: $showPreview) {
-            FiloDocumentPreviewSheet(name: name, fileURL: fileURL, imageData: imageData)
+            FiloDocumentPreviewSheet(name: name, fileURL: fileURL, imageData: imageData ?? loadedImageData)
         }
     }
 
@@ -311,8 +327,14 @@ struct FiloDocumentPreviewCard: View {
 
     #if canImport(UIKit)
     private var image: UIImage? {
-        guard let imageData else { return nil }
-        return UIImage(data: imageData)
+        if let imageData {
+            return UIImage(data: imageData)
+        }
+        // Dopo la migrazione i byte vivono solo su file: caricali una volta.
+        if let loadedImageData {
+            return UIImage(data: loadedImageData)
+        }
+        return nil
     }
     #else
     private var image: Never? { nil }

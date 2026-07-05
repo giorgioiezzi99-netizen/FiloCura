@@ -1479,6 +1479,61 @@ struct FiloCuraTests {
         #expect(careSchedule.contains { $0.subtitle.contains("Maria Rossi") })
     }
 
+    @Test func imageBytesAreDroppedFromEncodingOnceFileExists() async throws {
+        let expense = Expense(
+            id: UUID(), title: "Con ricevuta", amount: 10, category: .other, dateText: "Oggi",
+            paidBy: FiloCuraSeed.annaID, receiptName: "Ricevuta", notes: "", splitBetween: [FiloCuraSeed.annaID],
+            receiptFileURL: URL(fileURLWithPath: "/tmp/ricevuta.jpg"), receiptImageData: Data("bytes".utf8)
+        )
+        let decoded = try JSONDecoder().decode(Expense.self, from: JSONEncoder().encode(expense))
+
+        #expect(decoded.receiptFileURL != nil)
+        #expect(decoded.receiptImageData == nil)
+    }
+
+    @Test func legacyEmbeddedImageBytesSurviveEncodingUntilMigrated() async throws {
+        let expense = Expense(
+            id: UUID(), title: "Solo bytes", amount: 10, category: .other, dateText: "Oggi",
+            paidBy: FiloCuraSeed.annaID, receiptName: "Ricevuta", notes: "", splitBetween: [FiloCuraSeed.annaID],
+            receiptFileURL: nil, receiptImageData: Data("bytes".utf8)
+        )
+        let decoded = try JSONDecoder().decode(Expense.self, from: JSONEncoder().encode(expense))
+
+        #expect(decoded.receiptImageData == Data("bytes".utf8))
+    }
+
+    @Test func migrationMovesEmbeddedImagesToFiles() async throws {
+        var content = CareAreaContent(seed: .sample)
+        content.expenses.append(
+            Expense(id: UUID(), title: "Da migrare", amount: 5, category: .other, dateText: "Oggi", paidBy: FiloCuraSeed.annaID, receiptName: "R", notes: "", splitBetween: [FiloCuraSeed.annaID], receiptImageData: Data("ricevuta".utf8))
+        )
+        content.notes.append(
+            CareNote(id: UUID(), authorID: FiloCuraSeed.annaID, dateText: "Ora", message: "Foto", category: .casa, attachmentName: "foto.jpg", attachmentImageData: Data("nota".utf8), relatedTaskID: nil)
+        )
+        content.personDocuments.append(
+            PersonDocument(id: UUID(), name: "Tessera", detail: "", kind: .identity, sourceKind: .photo, imageData: Data("doc".utf8))
+        )
+
+        let didChange = FiloCuraStore.migrateEmbeddedImages(in: &content)
+        defer {
+            for url in [content.expenses.last?.receiptFileURL, content.notes.last?.attachmentFileURL, content.personDocuments.last?.fileURL].compactMap({ $0 }) {
+                FiloDocumentStorage.deleteStoredFile(at: url)
+            }
+        }
+
+        #expect(didChange)
+        let migratedExpenseURL = try #require(content.expenses.last?.receiptFileURL)
+        let migratedNoteURL = try #require(content.notes.last?.attachmentFileURL)
+        let migratedDocumentURL = try #require(content.personDocuments.last?.fileURL)
+        #expect(FileManager.default.fileExists(atPath: migratedExpenseURL.path))
+        #expect(FileManager.default.fileExists(atPath: migratedNoteURL.path))
+        #expect(FileManager.default.fileExists(atPath: migratedDocumentURL.path))
+        // I byte restano disponibili in memoria per le anteprime correnti.
+        #expect(content.expenses.last?.receiptImageData != nil)
+        // E una seconda passata non deve duplicare i file.
+        #expect(FiloCuraStore.migrateEmbeddedImages(in: &content) == false)
+    }
+
     @Test func monthlyTotalCountsOnlyCurrentMonthExpenses() async throws {
         let store = FiloCuraStore(seed: .starter(personName: "Test", relationName: "Mamma", city: "Milano", userName: "Anna", userRole: .referente))
         let calendar = Calendar.current

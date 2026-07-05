@@ -236,9 +236,7 @@ enum FiloCuraPersistence {
         do {
             let directoryURL = fileURL.deletingLastPathComponent()
             try FileManager.default.createProtectedDirectory(at: directoryURL)
-            let encoder = JSONEncoder()
-            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-            let data = try encoder.encode(snapshot)
+            let data = try JSONEncoder().encode(snapshot)
             try data.write(to: fileURL, options: .filoProtectedWrite)
             try FileManager.default.applyFiloCompleteProtection(to: fileURL)
         } catch {
@@ -312,6 +310,7 @@ final class FiloCuraStore: ObservableObject {
     private var autosaves: Bool
     private var isReadyToPersist = false
     private var isApplyingArea = false
+    private var pendingPersistWork: DispatchWorkItem?
     var areaContentsByID: [UUID: CareAreaContent]
 
     init(seed: FiloCuraSeed = .sample, shouldLoadPersisted: Bool = false, autosaves: Bool = false, currentUserID: UUID = FiloCuraSeed.annaID) {
@@ -340,6 +339,8 @@ final class FiloCuraStore: ObservableObject {
             doctorDocuments = selectedSnapshot.content.doctorDocuments
             places = selectedSnapshot.content.places
             personDocuments = selectedSnapshot.content.personDocuments
+
+            migrateEmbeddedImagesIfNeeded()
         } else {
             let primarySnapshot = Self.primaryAreaSnapshot(for: seed, currentUserID: currentUserID)
             careAreas = [primarySnapshot.area]
@@ -412,7 +413,7 @@ final class FiloCuraStore: ObservableObject {
             }
             areaContentsByID[areaID] = content
         }
-        persistIfReady()
+        flushPendingPersistence()
     }
 
     var currentArea: CareArea {
@@ -838,6 +839,26 @@ final class FiloCuraStore: ObservableObject {
 
     func persistIfReady() {
         guard isReadyToPersist, autosaves, !isApplyingArea else { return }
+        schedulePersist()
+    }
+
+    // Ogni modifica di un @Published passa da qui: senza coalescing un solo
+    // form salvato riscriveva il file una volta per campo. Il flush su
+    // background (FiloCuraRootView) evita di perdere l'ultima finestra.
+    private func schedulePersist() {
+        pendingPersistWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            self?.pendingPersistWork = nil
+            self?.persistNow()
+        }
+        pendingPersistWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: work)
+    }
+
+    func flushPendingPersistence() {
+        guard isReadyToPersist, autosaves else { return }
+        pendingPersistWork?.cancel()
+        pendingPersistWork = nil
         persistNow()
     }
 
@@ -1976,6 +1997,66 @@ final class FiloCuraStore: ObservableObject {
         guard canManageCurrentArea else { return }
         guard let index = doctorDocuments.firstIndex(where: { $0.id == document.id }) else { return }
         doctorDocuments[index].isFavorite.toggle()
+    }
+
+    // MARK: Migrazione immagini embedded -> file
+    // Le versioni precedenti salvavano i byte delle immagini dentro il JSON
+    // dello store (base64), riscritto per intero a ogni modifica. Al primo
+    // caricamento spostiamo i byte su file; l'encoding dei modelli smette di
+    // scrivere i byte solo quando esiste il file, quindi non si perde nulla
+    // nemmeno se il salvataggio del file fallisce.
+
+    private func migrateEmbeddedImagesIfNeeded() {
+        var liveContent = CareAreaContent(store: self)
+        if Self.migrateEmbeddedImages(in: &liveContent) {
+            apply(content: liveContent)
+        }
+
+        for areaID in areaContentsByID.keys where areaID != selectedAreaID {
+            guard var content = areaContentsByID[areaID] else { continue }
+            if Self.migrateEmbeddedImages(in: &content) {
+                areaContentsByID[areaID] = content
+            }
+        }
+    }
+
+    @discardableResult
+    static func migrateEmbeddedImages(in content: inout CareAreaContent) -> Bool {
+        var didChange = false
+
+        for index in content.expenses.indices {
+            guard content.expenses[index].receiptFileURL == nil,
+                  let data = content.expenses[index].receiptImageData,
+                  let url = FiloDocumentStorage.saveImageData(data, preferredName: "ricevuta-\(content.expenses[index].id.uuidString).jpg") else { continue }
+            content.expenses[index].receiptFileURL = url
+            didChange = true
+        }
+
+        for index in content.notes.indices {
+            guard content.notes[index].attachmentFileURL == nil,
+                  let data = content.notes[index].attachmentImageData,
+                  let url = FiloDocumentStorage.saveImageData(data, preferredName: "nota-\(content.notes[index].id.uuidString).jpg") else { continue }
+            content.notes[index].attachmentFileURL = url
+            didChange = true
+        }
+
+        for index in content.doctorDocuments.indices {
+            guard content.doctorDocuments[index].fileURL == nil,
+                  let data = content.doctorDocuments[index].imageData,
+                  let url = FiloDocumentStorage.saveImageData(data, preferredName: "documento-\(content.doctorDocuments[index].id.uuidString).jpg") else { continue }
+            content.doctorDocuments[index].fileURL = url
+            didChange = true
+        }
+
+        for index in content.personDocuments.indices {
+            guard content.personDocuments[index].fileURL == nil,
+                  let data = content.personDocuments[index].imageData,
+                  let url = FiloDocumentStorage.saveImageData(data, preferredName: "documento-personale-\(content.personDocuments[index].id.uuidString).jpg") else { continue }
+            content.personDocuments[index].fileURL = url
+            didChange = true
+        }
+
+        return didChange
     }
 
     private func deleteStoredAttachment(fileURL: URL?) {

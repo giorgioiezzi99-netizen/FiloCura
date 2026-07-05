@@ -279,6 +279,25 @@ struct DoctorDocument: Identifiable, Codable {
     var hasPreviewContent: Bool {
         fileURL != nil || imageData != nil
     }
+
+    enum CodingKeys: String, CodingKey {
+        case id, doctorID, name, detail, kind, fileURL, imageData, isFavorite, tags
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(doctorID, forKey: .doctorID)
+        try container.encode(name, forKey: .name)
+        try container.encode(detail, forKey: .detail)
+        try container.encode(kind, forKey: .kind)
+        try container.encodeIfPresent(fileURL, forKey: .fileURL)
+        if fileURL == nil {
+            try container.encodeIfPresent(imageData, forKey: .imageData)
+        }
+        try container.encode(isFavorite, forKey: .isFavorite)
+        try container.encode(tags, forKey: .tags)
+    }
 }
 
 enum PersonDocumentKind: String, CaseIterable, Identifiable, Codable {
@@ -313,6 +332,24 @@ struct PersonDocument: Identifiable, Codable {
 
     var hasPreviewContent: Bool {
         fileURL != nil || imageData != nil
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, detail, kind, sourceKind, fileURL, imageData, tags
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(name, forKey: .name)
+        try container.encode(detail, forKey: .detail)
+        try container.encode(kind, forKey: .kind)
+        try container.encode(sourceKind, forKey: .sourceKind)
+        try container.encodeIfPresent(fileURL, forKey: .fileURL)
+        if fileURL == nil {
+            try container.encodeIfPresent(imageData, forKey: .imageData)
+        }
+        try container.encode(tags, forKey: .tags)
     }
 }
 
@@ -441,6 +478,30 @@ struct Expense: Identifiable, Codable {
     var hasReceiptPreview: Bool {
         receiptFileURL != nil || receiptImageData != nil
     }
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, amount, category, dateText, date, paidBy, receiptName, notes, splitBetween, receiptFileURL, receiptImageData
+    }
+
+    // I byte dell'immagine vengono persistiti solo finche la ricevuta non ha
+    // un file su disco: una volta migrata, nel JSON resta solo il riferimento.
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(title, forKey: .title)
+        try container.encode(amount, forKey: .amount)
+        try container.encode(category, forKey: .category)
+        try container.encode(dateText, forKey: .dateText)
+        try container.encodeIfPresent(date, forKey: .date)
+        try container.encode(paidBy, forKey: .paidBy)
+        try container.encode(receiptName, forKey: .receiptName)
+        try container.encode(notes, forKey: .notes)
+        try container.encode(splitBetween, forKey: .splitBetween)
+        try container.encodeIfPresent(receiptFileURL, forKey: .receiptFileURL)
+        if receiptFileURL == nil {
+            try container.encodeIfPresent(receiptImageData, forKey: .receiptImageData)
+        }
+    }
 }
 
 struct Reimbursement: Identifiable, Codable {
@@ -498,6 +559,26 @@ struct CareNote: Identifiable, Codable {
 
     var hasAttachmentPreview: Bool {
         attachmentFileURL != nil || attachmentImageData != nil
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, authorID, dateText, createdAt, message, category, attachmentName, attachmentFileURL, attachmentImageData, relatedTaskID
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(authorID, forKey: .authorID)
+        try container.encode(dateText, forKey: .dateText)
+        try container.encodeIfPresent(createdAt, forKey: .createdAt)
+        try container.encode(message, forKey: .message)
+        try container.encode(category, forKey: .category)
+        try container.encodeIfPresent(attachmentName, forKey: .attachmentName)
+        try container.encodeIfPresent(attachmentFileURL, forKey: .attachmentFileURL)
+        if attachmentFileURL == nil {
+            try container.encodeIfPresent(attachmentImageData, forKey: .attachmentImageData)
+        }
+        try container.encodeIfPresent(relatedTaskID, forKey: .relatedTaskID)
     }
 }
 

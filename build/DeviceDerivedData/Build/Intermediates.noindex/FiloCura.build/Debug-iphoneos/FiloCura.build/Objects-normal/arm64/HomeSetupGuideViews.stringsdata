@@ -1,0 +1,328 @@
+{
+  "source": "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Screens/HomeSetupGuideViews.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Nascondi primi passi",
+        "location": {
+          "startingColumn": 41,
+          "startingLine": 77
+        }
+      },
+      {
+        "comment": "",
+        "key": "Primi passi",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 59
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld/%lld completati. Una cosa alla volta: salva un dato reale e FiloCura prende forma.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 62
+        }
+      },
+      {
+        "comment": "",
+        "key": "La mia casa",
+        "location": {
+          "startingColumn": 44,
+          "startingLine": 189
+        }
+      },
+      {
+        "comment": "",
+        "key": "Profilo base",
+        "location": {
+          "startingColumn": 60,
+          "startingLine": 189
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. Famiglia Rossi",
+        "location": {
+          "startingColumn": 53,
+          "startingLine": 141
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. Maria Rossi",
+        "location": {
+          "startingColumn": 76,
+          "startingLine": 141
+        }
+      },
+      {
+        "comment": "",
+        "key": "Facoltativa",
+        "location": {
+          "startingColumn": 57,
+          "startingLine": 151
+        }
+      },
+      {
+        "comment": "",
+        "key": "82",
+        "location": {
+          "startingColumn": 73,
+          "startingLine": 151
+        }
+      },
+      {
+        "comment": "",
+        "key": "Famiglia",
+        "location": {
+          "startingColumn": 57,
+          "startingLine": 159
+        }
+      },
+      {
+        "comment": "",
+        "key": "Mamma",
+        "location": {
+          "startingColumn": 70,
+          "startingLine": 159
+        }
+      },
+      {
+        "comment": "",
+        "key": "Milano",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 169
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. Scuola, sport, documenti e appuntamenti di famiglia.",
+        "location": {
+          "startingColumn": 53,
+          "startingLine": 178
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. Vive da sola, preferisce chiamate al mattino.",
+        "location": {
+          "startingColumn": 114,
+          "startingLine": 178
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 193
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 196
+        }
+      },
+      {
+        "comment": "",
+        "key": "Primo farmaco",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 312
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. Cardioaspirina",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 249
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. 1 compressa",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 258
+        }
+      },
+      {
+        "comment": "",
+        "key": "Frequenza",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 265
+        }
+      },
+      {
+        "comment": "",
+        "key": "Orario",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 276
+        }
+      },
+      {
+        "comment": "",
+        "key": "Orario",
+        "location": {
+          "startingColumn": 40,
+          "startingLine": 280
+        }
+      },
+      {
+        "comment": "",
+        "key": "Prescritta da",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 289
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. Dopo colazione.",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 301
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 316
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 319
+        }
+      },
+      {
+        "comment": "",
+        "key": "Primo documento",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 385
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tipo",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 354
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. Carta identita",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 365
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. Scade nel 2028, originale nel cassetto.",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 374
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 389
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 392
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi persona",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 477
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ruolo",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 444
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. Luca Rossi",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 428
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. Figlio",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 437
+        }
+      },
+      {
+        "comment": "",
+        "key": "+39",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 455
+        }
+      },
+      {
+        "comment": "",
+        "key": "nome@email.it",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 465
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 481
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 484
+        }
+      }
+    ]
+  },
+  "version": 1
+}

@@ -1,0 +1,216 @@
+{
+  "source": "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Screens/AreaSwitcherViews.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Cambia gestione: %@",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 42
+        }
+      },
+      {
+        "comment": "",
+        "key": "Cura e casa",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 147
+        }
+      },
+      {
+        "comment": "",
+        "key": "Cura e casa",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 70
+        }
+      },
+      {
+        "comment": "",
+        "key": "Vedi solo le gestioni a cui partecipi. Ogni nuova gestione resta privata finche non inviti qualcuno.",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 73
+        }
+      },
+      {
+        "comment": "",
+        "key": "Trascina su o giu per cambiare ordine.",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 413
+        }
+      },
+      {
+        "comment": "",
+        "key": "Sposta su",
+        "location": {
+          "startingColumn": 45,
+          "startingLine": 414
+        }
+      },
+      {
+        "comment": "",
+        "key": "Sposta giu",
+        "location": {
+          "startingColumn": 45,
+          "startingLine": 415
+        }
+      },
+      {
+        "comment": "",
+        "key": "Per ora puoi tenere attive fino a 3 gestioni per account.",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 133
+        }
+      },
+      {
+        "comment": "",
+        "key": "Chiudi",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 151
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 40,
+          "startingLine": 154
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica",
+        "location": {
+          "startingColumn": 49,
+          "startingLine": 154
+        }
+      },
+      {
+        "comment": "",
+        "key": "Rinomina %@",
+        "location": {
+          "startingColumn": 45,
+          "startingLine": 362
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ in sola lettura",
+        "location": {
+          "startingColumn": 49,
+          "startingLine": 369
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi gestione",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 448
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi gestione",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 430
+        }
+      },
+      {
+        "comment": "",
+        "key": "Crea La mia casa o un'altra cura privata.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 433
+        }
+      },
+      {
+        "comment": "",
+        "key": "Passaggio %lld di %lld",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 560
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi gestione",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 687
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tipo gestione",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 655
+        }
+      },
+      {
+        "comment": "",
+        "key": "La nuova gestione resta privata finche non inviti qualcuno.",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 676
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 691
+        }
+      },
+      {
+        "comment": "",
+        "key": "Crea",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 694
+        }
+      },
+      {
+        "comment": "",
+        "key": "Rinomina",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 775
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es. Mamma, La mia casa",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 765
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 779
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 782
+        }
+      }
+    ]
+  },
+  "version": 1
+}

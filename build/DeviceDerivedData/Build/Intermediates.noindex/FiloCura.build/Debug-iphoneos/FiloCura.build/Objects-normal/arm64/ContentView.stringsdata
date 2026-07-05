@@ -7,7 +7,7 @@
         "key": "Aggiungi",
         "location": {
           "startingColumn": 30,
-          "startingLine": 418
+          "startingLine": 423
         }
       },
       {
@@ -15,7 +15,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 28,
-          "startingLine": 422
+          "startingLine": 427
         }
       }
     ]

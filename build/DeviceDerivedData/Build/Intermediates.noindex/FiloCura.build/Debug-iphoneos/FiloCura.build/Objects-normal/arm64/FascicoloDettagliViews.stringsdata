@@ -1,0 +1,296 @@
+{
+  "source": "/Users/giorgioiezzi/Desktop/FiloCura/FiloCura/Screens/FascicoloDettagliViews.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "FiloCura usa il link incollato quando presente. Se scrivi un indirizzo, apre la mappa scelta con la ricerca gia pronta.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 91
+        }
+      },
+      {
+        "comment": "",
+        "key": "Indicazioni",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 31
+        }
+      },
+      {
+        "comment": "",
+        "key": "Incolla link Google Maps o scrivi la via esatta",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 49
+        }
+      },
+      {
+        "comment": "",
+        "key": "Indirizzo o link",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 42
+        }
+      },
+      {
+        "comment": "",
+        "key": "Apri con",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 59
+        }
+      },
+      {
+        "comment": "",
+        "key": "Apri indicazioni",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 81
+        }
+      },
+      {
+        "comment": "",
+        "key": "Incolla",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 109
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi nota clinica",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 288
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva nota",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 302
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi documento",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 347
+        }
+      },
+      {
+        "comment": "",
+        "key": "Collega referti, ricette o PDF a %@.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 350
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 377
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva documento",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 404
+        }
+      },
+      {
+        "comment": "",
+        "key": "Documenti collegati",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 425
+        }
+      },
+      {
+        "comment": "",
+        "key": "Eliminare %@?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 786
+        }
+      },
+      {
+        "comment": "",
+        "key": "Documento",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 766
+        }
+      },
+      {
+        "comment": "",
+        "key": "Rimuovi dai preferiti",
+        "location": {
+          "startingColumn": 60,
+          "startingLine": 725
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi ai preferiti",
+        "location": {
+          "startingColumn": 86,
+          "startingLine": 725
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 739
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 751
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina documento",
+        "location": {
+          "startingColumn": 41,
+          "startingLine": 775
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 778
+        }
+      },
+      {
+        "comment": "",
+        "key": "Elimina documento",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 787
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 791
+        }
+      },
+      {
+        "comment": "",
+        "key": "Il documento verra rimosso dal fascicolo.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 793
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica documento",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 865
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modifica documento",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 824
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiorna nome, tipo e medico collegato.",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 827
+        }
+      },
+      {
+        "comment": "",
+        "key": "Collega a",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 834
+        }
+      },
+      {
+        "comment": "",
+        "key": "Medico",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 837
+        }
+      },
+      {
+        "comment": "",
+        "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 869
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 872
+        }
+      },
+      {
+        "comment": "",
+        "key": "Foto documento",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1022
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aggiungi foto",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 983
+        }
+      },
+      {
+        "comment": "",
+        "key": "Scatta una foto o scegli un'immagine gia salvata.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 986
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fine",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1026
+        }
+      }
+    ]
+  },
+  "version": 1
+}

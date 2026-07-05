@@ -16,6 +16,9 @@ struct CareAreaContent: Codable {
     var doctorDocuments: [DoctorDocument]
     var places: [SavedPlace]
     var personDocuments: [PersonDocument]
+    // Opzionali per compatibilita con gli store salvati prima di questi campi.
+    var doseLog: [MedicationDoseLogEntry]?
+    var measurements: [CareMeasurement]?
 
     init(
         person: CarePerson,
@@ -31,7 +34,9 @@ struct CareAreaContent: Codable {
         notifications: [NotificationItem],
         doctorDocuments: [DoctorDocument],
         places: [SavedPlace],
-        personDocuments: [PersonDocument]
+        personDocuments: [PersonDocument],
+        doseLog: [MedicationDoseLogEntry]? = nil,
+        measurements: [CareMeasurement]? = nil
     ) {
         self.person = person
         self.members = members
@@ -47,6 +52,8 @@ struct CareAreaContent: Codable {
         self.doctorDocuments = doctorDocuments
         self.places = places
         self.personDocuments = personDocuments
+        self.doseLog = doseLog
+        self.measurements = measurements
     }
 
     init(seed: FiloCuraSeed) {
@@ -83,7 +90,9 @@ struct CareAreaContent: Codable {
             notifications: store.notifications,
             doctorDocuments: store.doctorDocuments,
             places: store.places,
-            personDocuments: store.personDocuments
+            personDocuments: store.personDocuments,
+            doseLog: store.doseLog,
+            measurements: store.measurements
         )
     }
 }
@@ -306,6 +315,8 @@ final class FiloCuraStore: ObservableObject {
     @Published var doctorDocuments: [DoctorDocument] { didSet { persistIfReady() } }
     @Published var places: [SavedPlace] { didSet { persistIfReady() } }
     @Published var personDocuments: [PersonDocument] { didSet { persistIfReady() } }
+    @Published var doseLog: [MedicationDoseLogEntry] { didSet { persistIfReady() } }
+    @Published var measurements: [CareMeasurement] { didSet { persistIfReady() } }
 
     private var autosaves: Bool
     private var isReadyToPersist = false
@@ -339,6 +350,8 @@ final class FiloCuraStore: ObservableObject {
             doctorDocuments = selectedSnapshot.content.doctorDocuments
             places = selectedSnapshot.content.places
             personDocuments = selectedSnapshot.content.personDocuments
+            doseLog = selectedSnapshot.content.doseLog ?? []
+            measurements = selectedSnapshot.content.measurements ?? []
 
             migrateEmbeddedImagesIfNeeded()
         } else {
@@ -361,6 +374,8 @@ final class FiloCuraStore: ObservableObject {
             doctorDocuments = primarySnapshot.content.doctorDocuments
             places = primarySnapshot.content.places
             personDocuments = primarySnapshot.content.personDocuments
+            doseLog = primarySnapshot.content.doseLog ?? []
+            measurements = primarySnapshot.content.measurements ?? []
         }
 
         isReadyToPersist = true
@@ -400,6 +415,10 @@ final class FiloCuraStore: ObservableObject {
 
         guard let lastKey, lastKey != todayKey else { return }
 
+        // Prima del reset, il giorno precedente viene chiuso nel registro:
+        // le dosi rimaste non prese diventano "saltate" (aderenza).
+        Self.closePreviousDayInLog(&doseLog, medications: medications, previousDayKey: lastKey, recordedAt: now)
+
         // Il nuovo giorno riguarda tutte le aree, non solo quella selezionata:
         // uno stato "presa" rimasto da ieri in un'altra area sopprimerebbe
         // anche le notifiche farmaco di oggi per quell'area.
@@ -408,6 +427,11 @@ final class FiloCuraStore: ObservableObject {
         }
         for areaID in areaContentsByID.keys {
             guard var content = areaContentsByID[areaID] else { continue }
+            if areaID != selectedAreaID {
+                var areaLog = content.doseLog ?? []
+                Self.closePreviousDayInLog(&areaLog, medications: content.medications, previousDayKey: lastKey, recordedAt: now)
+                content.doseLog = areaLog
+            }
             for index in content.medications.indices {
                 content.medications[index].todayStatus = .pending
             }
@@ -640,6 +664,8 @@ final class FiloCuraStore: ObservableObject {
         doctorDocuments = content.doctorDocuments
         places = content.places
         personDocuments = content.personDocuments
+        doseLog = content.doseLog ?? []
+        measurements = content.measurements ?? []
     }
 
     private func captureActiveAreaContent() {
@@ -1153,6 +1179,7 @@ final class FiloCuraStore: ObservableObject {
               medications[index].todayStatus != status else { return }
 
         medications[index].todayStatus = status
+        logDose(medications[index], status: status)
         if status == .taken {
             addActivity(
                 author: FiloCuraSeed.annaID,
@@ -2112,6 +2139,108 @@ final class FiloCuraStore: ObservableObject {
     }
 
     private static let earlyDoseConfirmationThreshold: TimeInterval = 60 * 60
+
+    // MARK: Storico dosi e aderenza
+
+    /// Una voce per farmaco e giorno: registrare di nuovo sovrascrive,
+    /// tornare a "da prendere" cancella la voce del giorno.
+    private func logDose(_ medication: Medication, status: MedicationDoseStatus, on date: Date = Date()) {
+        let dayKey = Self.dayKey(for: date)
+        doseLog.removeAll { $0.medicationID == medication.id && $0.dayKey == dayKey }
+        guard status != .pending else { return }
+        doseLog.insert(
+            MedicationDoseLogEntry(
+                id: UUID(),
+                medicationID: medication.id,
+                medicationName: medication.name,
+                timeText: medication.timeText,
+                dayKey: dayKey,
+                status: status,
+                recordedAt: date
+            ),
+            at: 0
+        )
+    }
+
+    /// Al cambio giorno, i farmaci rimasti non presi vengono registrati
+    /// come saltati per il giorno precedente (se non gia registrati).
+    static func closePreviousDayInLog(_ log: inout [MedicationDoseLogEntry], medications: [Medication], previousDayKey: String, recordedAt: Date) {
+        for medication in medications where medication.todayStatus != .taken {
+            let alreadyLogged = log.contains { $0.medicationID == medication.id && $0.dayKey == previousDayKey }
+            guard !alreadyLogged else { continue }
+            log.insert(
+                MedicationDoseLogEntry(
+                    id: UUID(),
+                    medicationID: medication.id,
+                    medicationName: medication.name,
+                    timeText: medication.timeText,
+                    dayKey: previousDayKey,
+                    status: .missed,
+                    recordedAt: recordedAt
+                ),
+                at: 0
+            )
+        }
+    }
+
+    struct DoseDayAdherence: Identifiable {
+        let dayKey: String
+        let date: Date
+        let taken: Int
+        let total: Int
+
+        var id: String { dayKey }
+    }
+
+    /// Aderenza degli ultimi giorni: i giorni passati vengono dal registro,
+    /// oggi dallo stato vivo dei farmaci.
+    func doseAdherence(lastDays: Int = 7, now: Date = Date(), calendar: Calendar = .current) -> [DoseDayAdherence] {
+        (0..<max(lastDays, 1)).compactMap { offset -> DoseDayAdherence? in
+            guard let day = calendar.date(byAdding: .day, value: -offset, to: calendar.startOfDay(for: now)) else { return nil }
+            let dayKey = Self.dayKey(for: day)
+
+            if offset == 0 {
+                let taken = medications.filter { $0.todayStatus == .taken }.count
+                return DoseDayAdherence(dayKey: dayKey, date: day, taken: taken, total: medications.count)
+            }
+
+            let entries = doseLog.filter { $0.dayKey == dayKey }
+            let taken = entries.filter { $0.status == .taken }.count
+            return DoseDayAdherence(dayKey: dayKey, date: day, taken: taken, total: entries.count)
+        }
+        .reversed()
+    }
+
+    // MARK: Misure ricorrenti
+
+    func addMeasurement(kind: CareMeasurement.Kind, value: Double, secondaryValue: Double? = nil, note: String = "", authorID: UUID? = nil, recordedAt: Date = Date()) {
+        guard canManageCurrentArea, value > 0 else { return }
+        let measurement = CareMeasurement(
+            id: UUID(),
+            kind: kind,
+            value: value,
+            secondaryValue: kind.usesSecondaryValue ? secondaryValue : nil,
+            recordedAt: recordedAt,
+            authorID: authorID ?? currentUserID,
+            note: note.trimmingCharacters(in: .whitespacesAndNewlines)
+        )
+        measurements.insert(measurement, at: 0)
+        addActivity(
+            author: measurement.authorID,
+            message: "\(kind.rawValue): \(measurement.displayValue) \(kind.unit)",
+            category: .salute,
+            attachmentName: nil
+        )
+    }
+
+    func deleteMeasurement(_ measurement: CareMeasurement) {
+        guard canManageCurrentArea else { return }
+        measurements.removeAll { $0.id == measurement.id }
+    }
+
+    func measurements(of kind: CareMeasurement.Kind, limit: Int = 7) -> [CareMeasurement] {
+        Array(measurements.filter { $0.kind == kind }.prefix(limit))
+    }
 }
 
 struct FiloCuraSeed {

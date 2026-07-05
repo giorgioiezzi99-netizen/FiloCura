@@ -403,6 +403,73 @@ struct Medication: Identifiable, Codable {
     var todayStatus: MedicationDoseStatus
 }
 
+/// Registro storico delle dosi: una voce per farmaco e giorno.
+/// `todayStatus` sul farmaco resta lo stato "vivo" di oggi; qui si accumula
+/// cio che e successo nei giorni passati (aderenza).
+struct MedicationDoseLogEntry: Identifiable, Codable, Equatable {
+    let id: UUID
+    var medicationID: UUID
+    var medicationName: String
+    var timeText: String
+    var dayKey: String
+    var status: MedicationDoseStatus
+    var recordedAt: Date
+}
+
+/// Misura ricorrente (pressione, peso, ...) registrata dalla famiglia.
+struct CareMeasurement: Identifiable, Codable, Equatable {
+    enum Kind: String, CaseIterable, Codable, Identifiable {
+        case pressure = "Pressione"
+        case weight = "Peso"
+        case glucose = "Glicemia"
+        case temperature = "Temperatura"
+
+        var id: String { rawValue }
+
+        var symbol: String {
+            switch self {
+            case .pressure: "heart.fill"
+            case .weight: "scalemass.fill"
+            case .glucose: "drop.fill"
+            case .temperature: "thermometer.medium"
+            }
+        }
+
+        var unit: String {
+            switch self {
+            case .pressure: "mmHg"
+            case .weight: "kg"
+            case .glucose: "mg/dl"
+            case .temperature: "°C"
+            }
+        }
+
+        var usesSecondaryValue: Bool {
+            self == .pressure
+        }
+    }
+
+    let id: UUID
+    var kind: Kind
+    var value: Double
+    var secondaryValue: Double?
+    var recordedAt: Date
+    var authorID: UUID
+    var note: String
+
+    var displayValue: String {
+        let primary = Self.format(value)
+        if kind.usesSecondaryValue, let secondaryValue {
+            return "\(primary)/\(Self.format(secondaryValue))"
+        }
+        return primary
+    }
+
+    private static func format(_ value: Double) -> String {
+        value.truncatingRemainder(dividingBy: 1) == 0 ? String(Int(value)) : String(format: "%.1f", value)
+    }
+}
+
 struct MedicationEarlyDoseWarning: Identifiable, Equatable {
     let medicationID: UUID
     let medicationName: String

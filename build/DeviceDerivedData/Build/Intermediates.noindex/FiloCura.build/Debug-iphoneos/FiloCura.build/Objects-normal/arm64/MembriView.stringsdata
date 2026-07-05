@@ -15,7 +15,7 @@
         "key": "Apri contatto %@",
         "location": {
           "startingColumn": 29,
-          "startingLine": 117
+          "startingLine": 114
         }
       },
       {
@@ -23,7 +23,7 @@
         "key": "Eliminare %@?",
         "location": {
           "startingColumn": 29,
-          "startingLine": 257
+          "startingLine": 254
         }
       },
       {
@@ -31,7 +31,7 @@
         "key": "Contatto",
         "location": {
           "startingColumn": 30,
-          "startingLine": 245
+          "startingLine": 242
         }
       },
       {
@@ -39,7 +39,7 @@
         "key": "WhatsApp si apre se disponibile sul telefono. In alternativa viene usato WhatsApp Web.",
         "location": {
           "startingColumn": 26,
-          "startingLine": 235
+          "startingLine": 232
         }
       },
       {
@@ -47,7 +47,7 @@
         "key": "Dettagli contatto",
         "location": {
           "startingColumn": 30,
-          "startingLine": 194
+          "startingLine": 191
         }
       },
       {
@@ -55,7 +55,7 @@
         "key": "Modifica",
         "location": {
           "startingColumn": 35,
-          "startingLine": 209
+          "startingLine": 206
         }
       },
       {
@@ -63,7 +63,7 @@
         "key": "Elimina",
         "location": {
           "startingColumn": 35,
-          "startingLine": 221
+          "startingLine": 218
         }
       },
       {
@@ -71,7 +71,7 @@
         "key": "Fine",
         "location": {
           "startingColumn": 28,
-          "startingLine": 249
+          "startingLine": 246
         }
       },
       {
@@ -79,7 +79,7 @@
         "key": "Elimina membro",
         "location": {
           "startingColumn": 20,
-          "startingLine": 258
+          "startingLine": 255
         }
       },
       {
@@ -87,7 +87,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 20,
-          "startingLine": 262
+          "startingLine": 259
         }
       },
       {
@@ -95,7 +95,7 @@
         "key": "Il membro verra rimosso dalla cerchia e dai promemoria farmaci.",
         "location": {
           "startingColumn": 18,
-          "startingLine": 264
+          "startingLine": 261
         }
       },
       {
@@ -103,7 +103,7 @@
         "key": "Profilo assistito",
         "location": {
           "startingColumn": 30,
-          "startingLine": 461
+          "startingLine": 458
         }
       },
       {
@@ -111,7 +111,7 @@
         "key": "Tipo documento",
         "location": {
           "startingColumn": 34,
-          "startingLine": 362
+          "startingLine": 359
         }
       },
       {
@@ -119,7 +119,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 47,
-          "startingLine": 404
+          "startingLine": 401
         }
       },
       {
@@ -127,12 +127,20 @@
         "key": "Salva documento",
         "location": {
           "startingColumn": 43,
-          "startingLine": 427
+          "startingLine": 424
         }
       },
       {
         "comment": "",
         "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 462
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
         "location": {
           "startingColumn": 28,
           "startingLine": 465
@@ -140,18 +148,10 @@
       },
       {
         "comment": "",
-        "key": "Salva",
-        "location": {
-          "startingColumn": 28,
-          "startingLine": 468
-        }
-      },
-      {
-        "comment": "",
         "key": "Automatici",
         "location": {
           "startingColumn": 26,
-          "startingLine": 690
+          "startingLine": 687
         }
       },
       {
@@ -159,7 +159,7 @@
         "key": "Tag",
         "location": {
           "startingColumn": 23,
-          "startingLine": 685
+          "startingLine": 682
         }
       },
       {
@@ -167,7 +167,7 @@
         "key": "Eliminare %@?",
         "location": {
           "startingColumn": 29,
-          "startingLine": 875
+          "startingLine": 872
         }
       },
       {
@@ -175,7 +175,7 @@
         "key": "Documento",
         "location": {
           "startingColumn": 30,
-          "startingLine": 855
+          "startingLine": 852
         }
       },
       {
@@ -183,7 +183,7 @@
         "key": "Modifica",
         "location": {
           "startingColumn": 35,
-          "startingLine": 828
+          "startingLine": 825
         }
       },
       {
@@ -191,7 +191,7 @@
         "key": "Elimina",
         "location": {
           "startingColumn": 35,
-          "startingLine": 840
+          "startingLine": 837
         }
       },
       {
@@ -199,7 +199,7 @@
         "key": "Elimina documento",
         "location": {
           "startingColumn": 41,
-          "startingLine": 864
+          "startingLine": 861
         }
       },
       {
@@ -207,7 +207,7 @@
         "key": "Fine",
         "location": {
           "startingColumn": 28,
-          "startingLine": 867
+          "startingLine": 864
         }
       },
       {
@@ -215,7 +215,7 @@
         "key": "Elimina documento",
         "location": {
           "startingColumn": 20,
-          "startingLine": 876
+          "startingLine": 873
         }
       },
       {
@@ -223,7 +223,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 20,
-          "startingLine": 880
+          "startingLine": 877
         }
       },
       {
@@ -231,7 +231,7 @@
         "key": "Il documento verra rimosso dal profilo assistito.",
         "location": {
           "startingColumn": 18,
-          "startingLine": 882
+          "startingLine": 879
         }
       },
       {
@@ -239,12 +239,20 @@
         "key": "Modifica documento",
         "location": {
           "startingColumn": 30,
-          "startingLine": 938
+          "startingLine": 935
         }
       },
       {
         "comment": "",
         "key": "Annulla",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 939
+        }
+      },
+      {
+        "comment": "",
+        "key": "Salva",
         "location": {
           "startingColumn": 28,
           "startingLine": 942
@@ -252,50 +260,10 @@
       },
       {
         "comment": "",
-        "key": "Salva",
-        "location": {
-          "startingColumn": 28,
-          "startingLine": 945
-        }
-      },
-      {
-        "comment": "",
-        "key": "Riepilogo ogni sera alle 19:00",
-        "location": {
-          "startingColumn": 20,
-          "startingLine": 1090
-        }
-      },
-      {
-        "comment": "",
-        "key": "Di notte solo urgenze",
-        "location": {
-          "startingColumn": 20,
-          "startingLine": 1091
-        }
-      },
-      {
-        "comment": "",
-        "key": "Avvisa per nuove spese da verificare",
-        "location": {
-          "startingColumn": 20,
-          "startingLine": 1092
-        }
-      },
-      {
-        "comment": "",
-        "key": "%lld notifiche da leggere",
-        "location": {
-          "startingColumn": 22,
-          "startingLine": 1097
-        }
-      },
-      {
-        "comment": "",
         "key": "Invita membro",
         "location": {
           "startingColumn": 46,
-          "startingLine": 1218
+          "startingLine": 1169
         }
       },
       {
@@ -303,7 +271,7 @@
         "key": "Modifica membro",
         "location": {
           "startingColumn": 64,
-          "startingLine": 1218
+          "startingLine": 1169
         }
       },
       {
@@ -311,7 +279,7 @@
         "key": "Ruolo nella cerchia",
         "location": {
           "startingColumn": 32,
-          "startingLine": 1184
+          "startingLine": 1135
         }
       },
       {
@@ -319,7 +287,7 @@
         "key": "Permesso",
         "location": {
           "startingColumn": 32,
-          "startingLine": 1193
+          "startingLine": 1144
         }
       },
       {
@@ -327,7 +295,7 @@
         "key": "Il contatto viene creato subito nella cerchia. L'accesso resta privato e su invito.",
         "location": {
           "startingColumn": 50,
-          "startingLine": 1206
+          "startingLine": 1157
         }
       },
       {
@@ -335,7 +303,7 @@
         "key": "Aggiorna i dati del contatto senza cambiare lo storico condiviso.",
         "location": {
           "startingColumn": 138,
-          "startingLine": 1206
+          "startingLine": 1157
         }
       },
       {
@@ -343,7 +311,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 28,
-          "startingLine": 1222
+          "startingLine": 1173
         }
       },
       {
@@ -351,7 +319,7 @@
         "key": "Crea",
         "location": {
           "startingColumn": 44,
-          "startingLine": 1225
+          "startingLine": 1176
         }
       },
       {
@@ -359,7 +327,7 @@
         "key": "Salva",
         "location": {
           "startingColumn": 53,
-          "startingLine": 1225
+          "startingLine": 1176
         }
       }
     ]

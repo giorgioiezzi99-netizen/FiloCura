@@ -55,6 +55,8 @@ struct DiarioView: View {
                 unreadCount: store.unreadNotificationCount
             )
 
+            MeasurementsCard()
+
             if store.notes.isEmpty {
                 FirstUseTipCard(
                     title: "Lascia il primo aggiornamento",

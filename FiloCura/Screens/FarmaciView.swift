@@ -59,6 +59,11 @@ struct FarmaciView: View {
                 }
             }
 
+            if !store.medications.isEmpty {
+                SectionTitle(title: "Ultimi 7 giorni")
+                MedicationAdherenceCard(days: store.doseAdherence())
+            }
+
             SectionTitle(title: "Notifiche famiglia")
             NotificationMemberSettings()
         }
@@ -1136,6 +1141,73 @@ private struct MedicationCard: View {
                 .background(Circle().fill(FCTheme.surface))
         }
         .accessibilityLabel("Azioni terapia")
+    }
+}
+
+private struct MedicationAdherenceCard: View {
+    let days: [FiloCuraStore.DoseDayAdherence]
+
+    private static let dayFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "it_IT")
+        formatter.dateFormat = "EEEEE"
+        return formatter
+    }()
+
+    private var trackedDays: [FiloCuraStore.DoseDayAdherence] {
+        days.filter { $0.total > 0 }
+    }
+
+    private var takenTotal: Int { trackedDays.reduce(0) { $0 + $1.taken } }
+    private var doseTotal: Int { trackedDays.reduce(0) { $0 + $1.total } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Aderenza terapia")
+                        .font(.system(size: 18, weight: .bold, design: .rounded))
+                        .foregroundStyle(FCTheme.text)
+                    Text(doseTotal > 0 ? "\(takenTotal) su \(doseTotal) dosi registrate" : "Il registro inizia da oggi.")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(FCTheme.mutedText)
+                }
+                Spacer()
+                if doseTotal > 0 {
+                    Text("\(Int((Double(takenTotal) / Double(doseTotal) * 100).rounded()))%")
+                        .font(.system(size: 24, weight: .bold, design: .rounded))
+                        .foregroundStyle(takenTotal == doseTotal ? FCTheme.green : FCTheme.amber)
+                }
+            }
+
+            HStack(spacing: 8) {
+                ForEach(days) { day in
+                    VStack(spacing: 6) {
+                        Circle()
+                            .fill(color(for: day))
+                            .frame(width: 14, height: 14)
+                        Text(Self.dayFormatter.string(from: day.date).uppercased())
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .foregroundStyle(FCTheme.mutedText)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityLabel(accessibilityText(for: day))
+                }
+            }
+        }
+        .padding(16)
+        .fcCard()
+    }
+
+    private func color(for day: FiloCuraStore.DoseDayAdherence) -> Color {
+        guard day.total > 0 else { return FCTheme.border.opacity(0.6) }
+        if day.taken == day.total { return FCTheme.green }
+        return day.taken == 0 ? FCTheme.coral : FCTheme.amber
+    }
+
+    private func accessibilityText(for day: FiloCuraStore.DoseDayAdherence) -> String {
+        guard day.total > 0 else { return "Nessuna dose registrata" }
+        return "\(day.taken) dosi prese su \(day.total)"
     }
 }
 

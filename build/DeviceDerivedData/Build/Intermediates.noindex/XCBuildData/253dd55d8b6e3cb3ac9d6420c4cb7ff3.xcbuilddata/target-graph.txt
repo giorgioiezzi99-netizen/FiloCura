@@ -1,0 +1,6 @@
+Target dependency graph (3 targets)
+Target 'FiloCura' in project 'FiloCura'
+➜ Explicit dependency on target 'FiloCuraNotificationContent' in project 'FiloCura'
+➜ Explicit dependency on target 'FiloCuraWidgets' in project 'FiloCura'
+Target 'FiloCuraWidgets' in project 'FiloCura' (no dependencies)
+Target 'FiloCuraNotificationContent' in project 'FiloCura' (no dependencies)

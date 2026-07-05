@@ -7,7 +7,7 @@
         "key": "Eliminare questa nota?",
         "location": {
           "startingColumn": 29,
-          "startingLine": 109
+          "startingLine": 112
         }
       },
       {
@@ -15,7 +15,7 @@
         "key": "Elimina nota",
         "location": {
           "startingColumn": 20,
-          "startingLine": 110
+          "startingLine": 113
         }
       },
       {
@@ -23,7 +23,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 20,
-          "startingLine": 116
+          "startingLine": 119
         }
       },
       {
@@ -31,7 +31,7 @@
         "key": "La nota verra rimossa dalla bacheca.",
         "location": {
           "startingColumn": 18,
-          "startingLine": 120
+          "startingLine": 123
         }
       },
       {
@@ -39,7 +39,7 @@
         "key": "Cosa e successo oggi",
         "location": {
           "startingColumn": 26,
-          "startingLine": 158
+          "startingLine": 161
         }
       },
       {
@@ -47,7 +47,7 @@
         "key": "Un posto leggero per lasciare aggiornamenti, foto e cose viste dalla famiglia.",
         "location": {
           "startingColumn": 26,
-          "startingLine": 161
+          "startingLine": 164
         }
       },
       {
@@ -55,7 +55,7 @@
         "key": "Nessun aggiornamento",
         "location": {
           "startingColumn": 22,
-          "startingLine": 308
+          "startingLine": 311
         }
       },
       {
@@ -63,7 +63,7 @@
         "key": "Non ci sono note in questa categoria.",
         "location": {
           "startingColumn": 22,
-          "startingLine": 311
+          "startingLine": 314
         }
       },
       {
@@ -71,7 +71,7 @@
         "key": "Compito in evidenza",
         "location": {
           "startingColumn": 27,
-          "startingLine": 338
+          "startingLine": 341
         }
       },
       {
@@ -79,7 +79,7 @@
         "key": "Apri dettagli compito",
         "location": {
           "startingColumn": 41,
-          "startingLine": 351
+          "startingLine": 354
         }
       },
       {
@@ -87,7 +87,7 @@
         "key": "Assegnato a",
         "location": {
           "startingColumn": 30,
-          "startingLine": 368
+          "startingLine": 371
         }
       },
       {
@@ -95,7 +95,7 @@
         "key": "Notifiche attive",
         "location": {
           "startingColumn": 22,
-          "startingLine": 393
+          "startingLine": 396
         }
       },
       {
@@ -103,7 +103,7 @@
         "key": "",
         "location": {
           "startingColumn": 24,
-          "startingLine": 394
+          "startingLine": 397
         }
       },
       {
@@ -111,7 +111,7 @@
         "key": "%lld commenti",
         "location": {
           "startingColumn": 27,
-          "startingLine": 389
+          "startingLine": 392
         }
       },
       {
@@ -119,7 +119,7 @@
         "key": "Apri dettaglio",
         "location": {
           "startingColumn": 36,
-          "startingLine": 453
+          "startingLine": 456
         }
       },
       {
@@ -127,7 +127,7 @@
         "key": "Modifica nota",
         "location": {
           "startingColumn": 36,
-          "startingLine": 454
+          "startingLine": 457
         }
       },
       {
@@ -135,7 +135,7 @@
         "key": "Apri allegato",
         "location": {
           "startingColumn": 40,
-          "startingLine": 456
+          "startingLine": 459
         }
       },
       {
@@ -143,7 +143,7 @@
         "key": "Elimina nota",
         "location": {
           "startingColumn": 36,
-          "startingLine": 460
+          "startingLine": 463
         }
       },
       {
@@ -151,7 +151,7 @@
         "key": "Eliminare questa nota?",
         "location": {
           "startingColumn": 29,
-          "startingLine": 628
+          "startingLine": 631
         }
       },
       {
@@ -159,7 +159,7 @@
         "key": "Nota di cura",
         "location": {
           "startingColumn": 30,
-          "startingLine": 611
+          "startingLine": 614
         }
       },
       {
@@ -167,7 +167,7 @@
         "key": "Modifica nota",
         "location": {
           "startingColumn": 35,
-          "startingLine": 541
+          "startingLine": 544
         }
       },
       {
@@ -175,7 +175,7 @@
         "key": "Elimina nota",
         "location": {
           "startingColumn": 35,
-          "startingLine": 553
+          "startingLine": 556
         }
       },
       {
@@ -183,7 +183,7 @@
         "key": "Allegato",
         "location": {
           "startingColumn": 34,
-          "startingLine": 568
+          "startingLine": 571
         }
       },
       {
@@ -191,7 +191,7 @@
         "key": "Compito collegato",
         "location": {
           "startingColumn": 34,
-          "startingLine": 591
+          "startingLine": 594
         }
       },
       {
@@ -199,7 +199,7 @@
         "key": "Fine",
         "location": {
           "startingColumn": 28,
-          "startingLine": 615
+          "startingLine": 618
         }
       },
       {
@@ -207,7 +207,7 @@
         "key": "Elimina nota",
         "location": {
           "startingColumn": 20,
-          "startingLine": 629
+          "startingLine": 632
         }
       },
       {
@@ -215,7 +215,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 20,
-          "startingLine": 633
+          "startingLine": 636
         }
       },
       {
@@ -223,7 +223,7 @@
         "key": "La nota verra rimossa dalla bacheca.",
         "location": {
           "startingColumn": 18,
-          "startingLine": 635
+          "startingLine": 638
         }
       },
       {
@@ -231,7 +231,7 @@
         "key": "Modifica nota",
         "location": {
           "startingColumn": 30,
-          "startingLine": 702
+          "startingLine": 705
         }
       },
       {
@@ -239,7 +239,7 @@
         "key": "Aggiornamento",
         "location": {
           "startingColumn": 31,
-          "startingLine": 671
+          "startingLine": 674
         }
       },
       {
@@ -247,7 +247,7 @@
         "key": "Categoria",
         "location": {
           "startingColumn": 28,
-          "startingLine": 679
+          "startingLine": 682
         }
       },
       {
@@ -255,7 +255,7 @@
         "key": "Nome allegato",
         "location": {
           "startingColumn": 31,
-          "startingLine": 689
+          "startingLine": 692
         }
       },
       {
@@ -263,7 +263,7 @@
         "key": "Modifica nota",
         "location": {
           "startingColumn": 34,
-          "startingLine": 662
+          "startingLine": 665
         }
       },
       {
@@ -271,20 +271,12 @@
         "key": "Sistema testo, categoria e allegato.",
         "location": {
           "startingColumn": 34,
-          "startingLine": 665
+          "startingLine": 668
         }
       },
       {
         "comment": "",
         "key": "Annulla",
-        "location": {
-          "startingColumn": 28,
-          "startingLine": 706
-        }
-      },
-      {
-        "comment": "",
-        "key": "Salva",
         "location": {
           "startingColumn": 28,
           "startingLine": 709
@@ -292,10 +284,18 @@
       },
       {
         "comment": "",
+        "key": "Salva",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 712
+        }
+      },
+      {
+        "comment": "",
         "key": "Allegato",
         "location": {
           "startingColumn": 30,
-          "startingLine": 765
+          "startingLine": 768
         }
       },
       {
@@ -303,7 +303,7 @@
         "key": "Fine",
         "location": {
           "startingColumn": 28,
-          "startingLine": 769
+          "startingLine": 772
         }
       },
       {
@@ -311,7 +311,7 @@
         "key": "Eliminare questo compito?",
         "location": {
           "startingColumn": 29,
-          "startingLine": 944
+          "startingLine": 947
         }
       },
       {
@@ -319,7 +319,7 @@
         "key": "Dettaglio compito",
         "location": {
           "startingColumn": 30,
-          "startingLine": 928
+          "startingLine": 931
         }
       },
       {
@@ -327,7 +327,7 @@
         "key": "Notifiche attive",
         "location": {
           "startingColumn": 32,
-          "startingLine": 825
+          "startingLine": 828
         }
       },
       {
@@ -335,7 +335,7 @@
         "key": "Compito",
         "location": {
           "startingColumn": 38,
-          "startingLine": 804
+          "startingLine": 807
         }
       },
       {
@@ -343,7 +343,7 @@
         "key": "Modifica compito",
         "location": {
           "startingColumn": 39,
-          "startingLine": 835
+          "startingLine": 838
         }
       },
       {
@@ -351,7 +351,7 @@
         "key": "Elimina compito",
         "location": {
           "startingColumn": 39,
-          "startingLine": 847
+          "startingLine": 850
         }
       },
       {
@@ -359,7 +359,7 @@
         "key": "Commenti",
         "location": {
           "startingColumn": 34,
-          "startingLine": 861
+          "startingLine": 864
         }
       },
       {
@@ -367,7 +367,7 @@
         "key": "Nessun commento.",
         "location": {
           "startingColumn": 38,
-          "startingLine": 866
+          "startingLine": 869
         }
       },
       {
@@ -375,7 +375,7 @@
         "key": "Aggiungi commento",
         "location": {
           "startingColumn": 43,
-          "startingLine": 881
+          "startingLine": 884
         }
       },
       {
@@ -383,7 +383,7 @@
         "key": "Completa compito",
         "location": {
           "startingColumn": 39,
-          "startingLine": 909
+          "startingLine": 912
         }
       },
       {
@@ -391,7 +391,7 @@
         "key": "Fine",
         "location": {
           "startingColumn": 28,
-          "startingLine": 932
+          "startingLine": 935
         }
       },
       {
@@ -399,7 +399,7 @@
         "key": "Elimina compito",
         "location": {
           "startingColumn": 24,
-          "startingLine": 946
+          "startingLine": 949
         }
       },
       {
@@ -407,7 +407,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 20,
-          "startingLine": 951
+          "startingLine": 954
         }
       },
       {
@@ -415,7 +415,7 @@
         "key": "Il compito verra rimosso dalla bacheca.",
         "location": {
           "startingColumn": 18,
-          "startingLine": 953
+          "startingLine": 956
         }
       },
       {
@@ -423,7 +423,7 @@
         "key": "Modifica compito",
         "location": {
           "startingColumn": 30,
-          "startingLine": 1058
+          "startingLine": 1061
         }
       },
       {
@@ -431,7 +431,7 @@
         "key": "Titolo compito",
         "location": {
           "startingColumn": 31,
-          "startingLine": 995
+          "startingLine": 998
         }
       },
       {
@@ -439,7 +439,7 @@
         "key": "Modifica compito",
         "location": {
           "startingColumn": 34,
-          "startingLine": 986
+          "startingLine": 989
         }
       },
       {
@@ -447,7 +447,7 @@
         "key": "Aggiorna responsabile, priorita e stato.",
         "location": {
           "startingColumn": 34,
-          "startingLine": 989
+          "startingLine": 992
         }
       },
       {
@@ -455,7 +455,7 @@
         "key": "Priorita",
         "location": {
           "startingColumn": 32,
-          "startingLine": 1022
+          "startingLine": 1025
         }
       },
       {
@@ -463,7 +463,7 @@
         "key": "Stato",
         "location": {
           "startingColumn": 32,
-          "startingLine": 1031
+          "startingLine": 1034
         }
       },
       {
@@ -471,7 +471,7 @@
         "key": "Categoria",
         "location": {
           "startingColumn": 32,
-          "startingLine": 1040
+          "startingLine": 1043
         }
       },
       {
@@ -479,7 +479,7 @@
         "key": "Responsabile",
         "location": {
           "startingColumn": 35,
-          "startingLine": 1005
+          "startingLine": 1008
         }
       },
       {
@@ -487,7 +487,7 @@
         "key": "Responsabile",
         "location": {
           "startingColumn": 36,
-          "startingLine": 1007
+          "startingLine": 1010
         }
       },
       {
@@ -495,7 +495,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 28,
-          "startingLine": 1062
+          "startingLine": 1065
         }
       },
       {
@@ -503,7 +503,7 @@
         "key": "Salva",
         "location": {
           "startingColumn": 28,
-          "startingLine": 1065
+          "startingLine": 1068
         }
       },
       {
@@ -511,7 +511,7 @@
         "key": "Scrivi aggiornamento...",
         "location": {
           "startingColumn": 27,
-          "startingLine": 1097
+          "startingLine": 1100
         }
       },
       {
@@ -519,7 +519,7 @@
         "key": "Categoria",
         "location": {
           "startingColumn": 28,
-          "startingLine": 1228
+          "startingLine": 1231
         }
       },
       {
@@ -527,7 +527,7 @@
         "key": "Priorita",
         "location": {
           "startingColumn": 32,
-          "startingLine": 1259
+          "startingLine": 1262
         }
       },
       {
@@ -535,7 +535,7 @@
         "key": "Categoria",
         "location": {
           "startingColumn": 32,
-          "startingLine": 1268
+          "startingLine": 1271
         }
       },
       {
@@ -543,7 +543,7 @@
         "key": "Responsabile",
         "location": {
           "startingColumn": 35,
-          "startingLine": 1242
+          "startingLine": 1245
         }
       },
       {
@@ -551,7 +551,7 @@
         "key": "Responsabile",
         "location": {
           "startingColumn": 36,
-          "startingLine": 1244
+          "startingLine": 1247
         }
       },
       {
@@ -559,7 +559,7 @@
         "key": "Scatta foto",
         "location": {
           "startingColumn": 62,
-          "startingLine": 1286
+          "startingLine": 1289
         }
       },
       {
@@ -567,7 +567,7 @@
         "key": "Rifai foto",
         "location": {
           "startingColumn": 78,
-          "startingLine": 1286
+          "startingLine": 1289
         }
       },
       {
@@ -575,7 +575,7 @@
         "key": "Fine",
         "location": {
           "startingColumn": 28,
-          "startingLine": 1328
+          "startingLine": 1331
         }
       }
     ]

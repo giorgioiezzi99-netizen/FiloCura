@@ -1479,6 +1479,74 @@ struct FiloCuraTests {
         #expect(careSchedule.contains { $0.subtitle.contains("Maria Rossi") })
     }
 
+    @Test func doseLogRecordsTakenAndClearsOnRevert() async throws {
+        let store = FiloCuraStore()
+        let medication = try #require(store.medications.first { $0.todayStatus == .pending })
+
+        store.setMedicationStatus(medicationID: medication.id, status: .taken)
+        #expect(store.doseLog.contains { $0.medicationID == medication.id && $0.status == .taken })
+
+        store.setMedicationStatus(medicationID: medication.id, status: .pending)
+        #expect(store.doseLog.contains { $0.medicationID == medication.id } == false)
+
+        store.setMedicationStatus(medicationID: medication.id, status: .missed)
+        let entries = store.doseLog.filter { $0.medicationID == medication.id }
+        #expect(entries.count == 1)
+        #expect(entries.first?.status == .missed)
+    }
+
+    @Test func dailyRolloverLogsUntakenDosesAsMissed() async throws {
+        let suiteName = "FiloCuraTests.rolloverLog.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let calendar = Calendar(identifier: .gregorian)
+        let firstDay = calendar.date(from: DateComponents(year: 2026, month: 5, day: 18, hour: 8))!
+        let secondDay = calendar.date(from: DateComponents(year: 2026, month: 5, day: 19, hour: 8))!
+
+        let store = FiloCuraStore()
+        let untakenCount = store.medications.filter { $0.todayStatus != .taken }.count
+        #expect(untakenCount > 0)
+
+        store.refreshForCurrentDay(now: firstDay, defaults: defaults)
+        store.refreshForCurrentDay(now: secondDay, defaults: defaults)
+
+        let missedEntries = store.doseLog.filter { $0.dayKey == "2026-5-18" && $0.status == .missed }
+        #expect(missedEntries.count == untakenCount)
+
+        // Il rollover non deve duplicare le voci gia registrate.
+        let thirdDay = calendar.date(from: DateComponents(year: 2026, month: 5, day: 20, hour: 8))!
+        store.refreshForCurrentDay(now: thirdDay, defaults: defaults)
+        #expect(store.doseLog.filter { $0.dayKey == "2026-5-18" }.count == missedEntries.count)
+    }
+
+    @Test func doseAdherenceCombinesLogAndToday() async throws {
+        let store = FiloCuraStore()
+        let medication = try #require(store.medications.first { $0.todayStatus == .pending })
+        store.setMedicationStatus(medicationID: medication.id, status: .taken)
+
+        let days = store.doseAdherence(lastDays: 7)
+        #expect(days.count == 7)
+        let today = try #require(days.last)
+        #expect(today.total == store.medications.count)
+        #expect(today.taken == store.medications.filter { $0.todayStatus == .taken }.count)
+    }
+
+    @Test func measurementsAreRecordedAndListedByKind() async throws {
+        let store = FiloCuraStore()
+        store.addMeasurement(kind: .pressure, value: 125, secondaryValue: 78)
+        store.addMeasurement(kind: .weight, value: 63.5)
+        store.addMeasurement(kind: .weight, value: 0) // invalida: ignorata
+
+        #expect(store.measurements.count == 2)
+        let pressure = try #require(store.measurements(of: .pressure).first)
+        #expect(pressure.displayValue == "125/78")
+        let weight = try #require(store.measurements(of: .weight).first)
+        #expect(weight.displayValue == "63.5")
+        #expect(weight.secondaryValue == nil)
+        #expect(store.notes.first?.message.contains("Pressione") == false || store.notes.count >= 2)
+    }
+
     @Test func imageBytesAreDroppedFromEncodingOnceFileExists() async throws {
         let expense = Expense(
             id: UUID(), title: "Con ricevuta", amount: 10, category: .other, dateText: "Oggi",

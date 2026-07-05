@@ -7,7 +7,7 @@
         "key": "Questo elemento e stato creato prima del salvataggio dei file reali, quindi contiene solo nome e note.",
         "location": {
           "startingColumn": 22,
-          "startingLine": 295
+          "startingLine": 306
         }
       },
       {
@@ -15,7 +15,7 @@
         "key": "Anteprima",
         "location": {
           "startingColumn": 23,
-          "startingLine": 244
+          "startingLine": 255
         }
       },
       {
@@ -23,7 +23,7 @@
         "key": "Anteprima non disponibile",
         "location": {
           "startingColumn": 30,
-          "startingLine": 342
+          "startingLine": 364
         }
       },
       {
@@ -31,7 +31,7 @@
         "key": "Il file reale non e collegato a questa scheda.",
         "location": {
           "startingColumn": 30,
-          "startingLine": 345
+          "startingLine": 367
         }
       },
       {
@@ -39,7 +39,7 @@
         "key": "Fine",
         "location": {
           "startingColumn": 28,
-          "startingLine": 361
+          "startingLine": 383
         }
       },
       {
@@ -47,7 +47,7 @@
         "key": "Scansione",
         "location": {
           "startingColumn": 30,
-          "startingLine": 749
+          "startingLine": 771
         }
       },
       {
@@ -55,7 +55,7 @@
         "key": "Scanner non disponibile",
         "location": {
           "startingColumn": 26,
-          "startingLine": 724
+          "startingLine": 746
         }
       },
       {
@@ -63,7 +63,7 @@
         "key": "Sul simulatore iOS lo scanner documenti non sempre e disponibile. Su iPhone reale si apre la scansione con fotocamera.",
         "location": {
           "startingColumn": 26,
-          "startingLine": 727
+          "startingLine": 749
         }
       },
       {
@@ -71,7 +71,7 @@
         "key": "Ho capito",
         "location": {
           "startingColumn": 27,
-          "startingLine": 736
+          "startingLine": 758
         }
       },
       {
@@ -79,7 +79,7 @@
         "key": "Annulla",
         "location": {
           "startingColumn": 28,
-          "startingLine": 753
+          "startingLine": 775
         }
       }
     ]

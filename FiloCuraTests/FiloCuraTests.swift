@@ -1479,6 +1479,60 @@ struct FiloCuraTests {
         #expect(careSchedule.contains { $0.subtitle.contains("Maria Rossi") })
     }
 
+    @Test func documentExpiryGeneratesRemindersBeforeDeadline() async throws {
+        let calendar = Calendar.current
+        let now = calendar.date(bySettingHour: 8, minute: 0, second: 0, of: Date())!
+        let expiry = calendar.date(byAdding: .day, value: 40, to: now)!
+        let document = PersonDocument(id: UUID(), name: "Contrassegno", detail: "N. 123", kind: .parkingPermit, sourceKind: .photo, expiryDate: expiry)
+        let documentWithoutExpiry = PersonDocument(id: UUID(), name: "Tessera", detail: "", kind: .identity, sourceKind: .photo)
+
+        let schedule = FiloLocalNotificationScheduler.makeSchedule(
+            medications: [], events: [], tasks: [], members: [],
+            personDocuments: [document, documentWithoutExpiry],
+            now: now, calendar: calendar
+        )
+
+        let documentItems = schedule.filter { $0.id.contains("document.") }
+        #expect(documentItems.count == 3) // 30 e 7 giorni prima + giorno stesso
+        #expect(documentItems.allSatisfy { $0.id.contains(document.id.uuidString) })
+        #expect(documentItems.contains { $0.body.contains("scade tra 30 giorni") })
+        #expect(documentItems.contains { $0.body.contains("scade oggi") })
+    }
+
+    @Test func secondaryAreasCanBeDeletedWithTheirContent() async throws {
+        let store = FiloCuraStore()
+        #expect(store.createHouseholdArea())
+        let householdID = store.selectedAreaID
+        store.addQuickExpense(title: "Spesa casa", amount: 12, paidBy: FiloCuraSeed.annaID)
+
+        #expect(store.canDeleteArea(id: FiloCuraSeed.primaryCareAreaID) == false)
+        #expect(store.canDeleteArea(id: householdID))
+        #expect(store.deleteArea(id: householdID))
+
+        #expect(store.careAreas.contains { $0.id == householdID } == false)
+        #expect(store.areaContentsByID[householdID] == nil)
+        #expect(store.selectedAreaID == FiloCuraSeed.primaryCareAreaID)
+        // L'unica area rimasta non deve essere eliminabile.
+        #expect(store.canDeleteArea(id: FiloCuraSeed.primaryCareAreaID) == false)
+    }
+
+    @Test func expensesCSVUsesItalianFormat() async throws {
+        let date = Calendar.current.date(from: DateComponents(year: 2026, month: 3, day: 9))!
+        let expenses = [
+            Expense(id: UUID(), title: "Farmacia; sciroppo", amount: 12.5, category: .pharmacy, dateText: "9 mar", date: date, paidBy: FiloCuraSeed.annaID, receiptName: "", notes: "Nota \"tra virgolette\"", splitBetween: [FiloCuraSeed.annaID])
+        ]
+
+        let csv = FiloExport.expensesCSV(expenses) { _ in "Anna Rossi" }
+        let lines = csv.split(separator: "\n").map(String.init)
+
+        #expect(lines.first == "Data;Titolo;Categoria;Importo;Pagato da;Note")
+        #expect(lines.count == 2)
+        #expect(lines[1].contains("09/03/2026"))
+        #expect(lines[1].contains("12,50"))
+        #expect(lines[1].contains("\"Farmacia; sciroppo\""))
+        #expect(lines[1].contains("Anna Rossi"))
+    }
+
     @Test func doseLogRecordsTakenAndClearsOnRevert() async throws {
         let store = FiloCuraStore()
         let medication = try #require(store.medications.first { $0.todayStatus == .pending })

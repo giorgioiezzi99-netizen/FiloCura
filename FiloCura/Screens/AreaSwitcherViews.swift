@@ -52,6 +52,7 @@ struct AreaSwitcherSheet: View {
     @State private var showSpaceCreationOnboarding = false
     @State private var openAddAreaAfterOnboarding = false
     @State private var areaToRename: CareArea?
+    @State private var areaToDelete: CareArea?
     @State private var draggedAreaID: UUID?
     @State private var dragTranslation: CGFloat = 0
     @State private var rowFrames: [UUID: CGRect] = [:]
@@ -85,6 +86,7 @@ struct AreaSwitcherSheet: View {
                                 isSelected: area.id == store.selectedAreaID,
                                 isEditing: isEditing,
                                 canRename: store.canManageArea(id: area.id),
+                                canDelete: store.canDeleteArea(id: area.id),
                                 isBeingDragged: draggedAreaID == area.id,
                                 select: {
                                     guard !isEditing else { return }
@@ -93,6 +95,9 @@ struct AreaSwitcherSheet: View {
                                 },
                                 rename: {
                                     areaToRename = area
+                                },
+                                delete: {
+                                    areaToDelete = area
                                 }
                             )
                             .background(rowFrameReader(for: area.id))
@@ -180,6 +185,26 @@ struct AreaSwitcherSheet: View {
             .sheet(item: $areaToRename) { area in
                 RenameAreaSheet(area: area)
                     .environmentObject(store)
+            }
+            .confirmationDialog(
+                "Eliminare \(areaToDelete?.name ?? "questa gestione")?",
+                isPresented: Binding(
+                    get: { areaToDelete != nil },
+                    set: { if !$0 { areaToDelete = nil } }
+                ),
+                titleVisibility: .visible
+            ) {
+                Button("Elimina definitivamente", role: .destructive) {
+                    if let areaToDelete {
+                        store.deleteArea(id: areaToDelete.id)
+                    }
+                    areaToDelete = nil
+                }
+                Button("Annulla", role: .cancel) {
+                    areaToDelete = nil
+                }
+            } message: {
+                Text("Verranno eliminati appuntamenti, documenti, spese, note e allegati di questa gestione. L'operazione non si puo annullare.")
             }
         }
         .presentationDetents([.medium, .large])
@@ -301,9 +326,11 @@ struct AreaRow: View {
     let isSelected: Bool
     let isEditing: Bool
     let canRename: Bool
+    var canDelete: Bool = false
     let isBeingDragged: Bool
     let select: () -> Void
     let rename: () -> Void
+    var delete: () -> Void = {}
 
     var body: some View {
         if isEditing {
@@ -360,6 +387,18 @@ struct AreaRow: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Rinomina \(area.name)")
+
+                        if canDelete {
+                            Button(action: delete) {
+                                Image(systemName: "trash")
+                                    .font(.system(size: 15, weight: .bold))
+                                    .foregroundStyle(FCTheme.coral)
+                                    .frame(width: 34, height: 34)
+                                    .background(Circle().fill(FCTheme.coralSoft))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Elimina \(area.name)")
+                        }
                     } else {
                         Image(systemName: "lock.fill")
                             .font(.system(size: 15, weight: .bold))

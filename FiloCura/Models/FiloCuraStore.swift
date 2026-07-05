@@ -537,6 +537,56 @@ final class FiloCuraStore: ObservableObject {
         return true
     }
 
+    var canDeleteCurrentArea: Bool {
+        canDeleteArea(id: selectedAreaID)
+    }
+
+    func canDeleteArea(id areaID: UUID) -> Bool {
+        guard let area = careAreas.first(where: { $0.id == areaID }) else { return false }
+        return area.kind != .primaryCare
+            && canManageArea(id: areaID)
+            && visibleCareAreas.count > 1
+    }
+
+    /// Elimina una gestione secondaria (casa o cerchia) con tutti i suoi
+    /// contenuti, inclusi gli allegati su disco. La cura principale non si
+    /// puo eliminare.
+    @discardableResult
+    func deleteArea(id areaID: UUID) -> Bool {
+        guard canDeleteArea(id: areaID) else { return false }
+
+        captureActiveAreaContent()
+        if let content = areaContentsByID[areaID] {
+            Self.deleteStoredAttachments(in: content)
+        }
+        areaContentsByID.removeValue(forKey: areaID)
+        careAreas.removeAll { $0.id == areaID }
+
+        if selectedAreaID == areaID {
+            let fallback = visibleCareAreas.first ?? careAreas[0]
+            isApplyingArea = true
+            selectedAreaID = fallback.id
+            if let content = areaContentsByID[fallback.id] {
+                apply(content: content)
+            }
+            isApplyingArea = false
+        }
+
+        UserDefaults.standard.removeObject(forKey: "filocura.monthlyBudget.\(areaID.uuidString)")
+        persistIfReady()
+        syncWidgetSnapshot()
+        return true
+    }
+
+    private static func deleteStoredAttachments(in content: CareAreaContent) {
+        content.expenses.compactMap(\.receiptFileURL).forEach { FiloDocumentStorage.deleteStoredFile(at: $0) }
+        content.notes.compactMap(\.attachmentFileURL).forEach { FiloDocumentStorage.deleteStoredFile(at: $0) }
+        content.doctorDocuments.compactMap(\.fileURL).forEach { FiloDocumentStorage.deleteStoredFile(at: $0) }
+        content.personDocuments.compactMap(\.fileURL).forEach { FiloDocumentStorage.deleteStoredFile(at: $0) }
+        content.events.flatMap(\.attachments).forEach { FiloDocumentStorage.deleteStoredFile(named: $0) }
+        content.visits.flatMap(\.attachments).forEach { FiloDocumentStorage.deleteStoredFile(named: $0) }
+    }
+
     func visibleCareAreas(for memberID: UUID) -> [CareArea] {
         careAreas.filter { $0.hasAccess(for: memberID) }
     }
@@ -1001,7 +1051,7 @@ final class FiloCuraStore: ObservableObject {
         addActivity(author: FiloCuraSeed.annaID, message: "Profilo assistito aggiornato: \(person.name).", category: .casa, attachmentName: nil)
     }
 
-    func addPersonDocument(name: String, detail: String, kind: PersonDocumentKind, sourceKind: DoctorDocumentKind, fileURL: URL? = nil, imageData: Data? = nil, tags: [DocumentTag] = []) {
+    func addPersonDocument(name: String, detail: String, kind: PersonDocumentKind, sourceKind: DoctorDocumentKind, fileURL: URL? = nil, imageData: Data? = nil, tags: [DocumentTag] = [], expiryDate: Date? = nil) {
         guard canManageCurrentArea else { return }
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedDetail = detail.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1013,14 +1063,15 @@ final class FiloCuraStore: ObservableObject {
             sourceKind: sourceKind,
             fileURL: fileURL,
             imageData: imageData,
-            tags: tags
+            tags: tags,
+            expiryDate: expiryDate
         )
 
         personDocuments.insert(document, at: 0)
         addActivity(author: FiloCuraSeed.annaID, message: "Documento personale caricato: \(document.name).", category: .casa, attachmentName: document.name)
     }
 
-    func updatePersonDocument(documentID: UUID, name: String, detail: String, kind: PersonDocumentKind, tags: [DocumentTag]? = nil) {
+    func updatePersonDocument(documentID: UUID, name: String, detail: String, kind: PersonDocumentKind, tags: [DocumentTag]? = nil, expiryDate: Date?? = nil) {
         guard canManageCurrentArea else { return }
         guard let index = personDocuments.firstIndex(where: { $0.id == documentID }) else { return }
 
@@ -1031,6 +1082,9 @@ final class FiloCuraStore: ObservableObject {
         personDocuments[index].kind = kind
         if let tags {
             personDocuments[index].tags = tags
+        }
+        if let expiryDate {
+            personDocuments[index].expiryDate = expiryDate
         }
         addActivity(author: FiloCuraSeed.annaID, message: "Documento personale aggiornato: \(personDocuments[index].name).", category: .casa, attachmentName: personDocuments[index].name)
     }

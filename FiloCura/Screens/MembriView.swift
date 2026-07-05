@@ -53,6 +53,14 @@ struct MembriView: View {
             SectionTitle(title: "Permessi")
             PermissionsCard()
 
+            SectionTitle(title: "Privacy")
+            AppLockCard()
+
+            if !store.spaceProfile.isHousehold {
+                SectionTitle(title: "Per la visita")
+                DoctorReportCard()
+            }
+
             PrivacyDisclaimer()
         }
         .sheet(isPresented: $invitePresented) {
@@ -314,6 +322,8 @@ private struct PersonProfileSheet: View {
     @State private var draftFileURL: URL?
     @State private var draftImageData: Data?
     @State private var draftTags: Set<DocumentTag> = []
+    @State private var draftHasExpiry = false
+    @State private var draftExpiryDate = Date()
     @State private var hasDraftDocument = false
     @State private var documentFeedbackMessage: String?
 
@@ -409,6 +419,18 @@ private struct PersonProfileSheet: View {
                                 Divider().overlay(FCTheme.border.opacity(0.45))
                                 ProfileTextArea(title: "Dettaglio", placeholder: "Numero, scadenza o note utili", symbol: "note.text", text: $draftDocumentDetail)
                                 ProfileDocumentTagEditor(selectedTags: $draftTags)
+
+                                Toggle("Ha una scadenza", isOn: $draftHasExpiry)
+                                    .font(.system(size: 15, weight: .semibold))
+                                    .tint(FCTheme.teal)
+                                if draftHasExpiry {
+                                    DatePicker("Scade il", selection: $draftExpiryDate, displayedComponents: [.date])
+                                        .font(.system(size: 15, weight: .semibold))
+                                        .environment(\.locale, Locale(identifier: "it_IT"))
+                                    Text("Riceverai un promemoria 30 e 7 giorni prima della scadenza.")
+                                        .font(.system(size: 12, weight: .medium))
+                                        .foregroundStyle(FCTheme.mutedText)
+                                }
 
                                 FiloDocumentPreviewCard(
                                     name: draftDocumentName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? documentKind.rawValue : draftDocumentName,
@@ -570,7 +592,8 @@ private struct PersonProfileSheet: View {
             sourceKind: draftSourceKind,
             fileURL: draftFileURL,
             imageData: draftImageData,
-            tags: tags
+            tags: tags,
+            expiryDate: draftHasExpiry ? draftExpiryDate : nil
         )
     }
 
@@ -581,6 +604,8 @@ private struct PersonProfileSheet: View {
         draftFileURL = nil
         draftImageData = nil
         draftTags = []
+        draftHasExpiry = false
+        draftExpiryDate = Date()
         hasDraftDocument = false
         documentFeedbackMessage = nil
     }
@@ -764,6 +789,11 @@ private struct PersonDocumentRow: View {
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(FCTheme.mutedText)
                     .lineLimit(1)
+                if let expiryDate = document.expiryDate {
+                    Text(expiryBadgeText(for: expiryDate))
+                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .foregroundStyle(expiryColor(for: expiryDate))
+                }
             }
             Spacer()
             Image(systemName: document.sourceKind.symbol)
@@ -772,6 +802,18 @@ private struct PersonDocumentRow: View {
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(FCTheme.background))
+    }
+
+    private func expiryBadgeText(for date: Date) -> String {
+        date < Calendar.current.startOfDay(for: Date())
+            ? "Scaduto il \(FiloDateText.dateString(from: date))"
+            : "Scade: \(FiloDateText.dateString(from: date))"
+    }
+
+    private func expiryColor(for date: Date) -> Color {
+        let daysLeft = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: Date()), to: date).day ?? 0
+        if daysLeft < 0 { return FCTheme.coral }
+        return daysLeft <= 30 ? FCTheme.amber : FCTheme.mutedText
     }
 }
 
@@ -1055,6 +1097,101 @@ private struct PermissionsCard: View {
         }
         .padding(.horizontal, 16)
         .fcCard()
+    }
+}
+
+private struct DoctorReportCard: View {
+    @EnvironmentObject private var store: FiloCuraStore
+    @State private var exportItem: FiloExportItem?
+
+    var body: some View {
+        Button {
+            exportReport()
+        } label: {
+            HStack(spacing: 12) {
+                FCIconBubble(symbol: "doc.text.fill", tint: FCTheme.blue, softTint: FCTheme.blueSoft, size: 42)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Prepara PDF per il medico")
+                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                        .foregroundStyle(FCTheme.text)
+                    Text("Terapie, aderenza, misure e ultime visite in una pagina.")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(FCTheme.mutedText)
+                }
+                Spacer()
+                Image(systemName: "square.and.arrow.up")
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(FCTheme.blue)
+            }
+            .padding(16)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .fcCard()
+        .sheet(item: $exportItem) { item in
+            FiloShareSheet(items: [item.url])
+        }
+    }
+
+    private func exportReport() {
+        guard let url = FiloExport.doctorReportPDF(
+            person: store.person,
+            medications: store.medications,
+            adherence: store.doseAdherence(),
+            measurements: store.measurements,
+            visits: store.visits,
+            doctorName: { store.doctorName(for: $0) }
+        ) else { return }
+        exportItem = FiloExportItem(url: url)
+    }
+}
+
+private struct AppLockCard: View {
+    @EnvironmentObject private var appLock: FiloAppLock
+    @State private var isEnabled = false
+    @State private var showUnavailableAlert = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Toggle(isOn: toggleBinding) {
+                HStack(spacing: 12) {
+                    FCIconBubble(symbol: "faceid", tint: FCTheme.teal, softTint: FCTheme.tealSoft, size: 42)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Blocca con Face ID")
+                            .font(.system(size: 16, weight: .bold, design: .rounded))
+                            .foregroundStyle(FCTheme.text)
+                        Text("Richiede Face ID o codice all'apertura dell'app.")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(FCTheme.mutedText)
+                    }
+                }
+            }
+            .tint(FCTheme.teal)
+        }
+        .padding(16)
+        .fcCard()
+        .onAppear {
+            isEnabled = appLock.isEnabled
+        }
+        .alert("Face ID non disponibile", isPresented: $showUnavailableAlert) {
+            Button("Ok", role: .cancel) {}
+        } message: {
+            Text("Configura Face ID o un codice di sblocco nelle impostazioni del dispositivo per attivare il blocco.")
+        }
+    }
+
+    private var toggleBinding: Binding<Bool> {
+        Binding(
+            get: { isEnabled },
+            set: { newValue in
+                appLock.setEnabled(newValue) { success in
+                    isEnabled = success ? newValue : appLock.isEnabled
+                    if !success && newValue {
+                        showUnavailableAlert = !FiloAppLock.isAuthenticationAvailable
+                    }
+                }
+            }
+        )
     }
 }
 

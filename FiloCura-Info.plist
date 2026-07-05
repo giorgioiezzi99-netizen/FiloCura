@@ -35,6 +35,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>FiloCura usa la fotocamera per scansionare documenti, ricevute e foto del diario.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>FiloCura usa Face ID per proteggere i dati sanitari e i documenti della famiglia.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>FiloCura usa la libreria foto per importare immagini di documenti, ricevute e note.</string>
 	<key>UIApplicationSceneManifest</key>

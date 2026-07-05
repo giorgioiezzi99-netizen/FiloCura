@@ -163,6 +163,7 @@ final class FiloLocalNotificationScheduler {
             events: store.events,
             tasks: store.tasks,
             members: store.members,
+            personDocuments: store.personDocuments,
             assistedPersonName: store.person.name,
             spaceProfile: store.spaceProfile,
             now: Date(),
@@ -193,6 +194,7 @@ final class FiloLocalNotificationScheduler {
         events: [CareEvent],
         tasks: [CareTask],
         members: [FamilyMember],
+        personDocuments: [PersonDocument] = [],
         assistedPersonName: String = "",
         spaceProfile: SpaceProfile = SpaceProfile(mode: .care),
         now: Date,
@@ -206,8 +208,9 @@ final class FiloLocalNotificationScheduler {
         let taskItems = tasks
             .filter { $0.status != .done }
             .compactMap { taskSchedule(for: $0, memberNames: memberNames, now: now, calendar: calendar) }
+        let documentItems = personDocuments.flatMap { documentExpirySchedule(for: $0, now: now, calendar: calendar) }
 
-        return Array((medicationItems + eventItems + taskItems)
+        return Array((medicationItems + eventItems + taskItems + documentItems)
             .sorted { notificationSortDate($0, calendar: calendar) < notificationSortDate($1, calendar: calendar) }
             .prefix(60))
     }
@@ -517,6 +520,38 @@ final class FiloLocalNotificationScheduler {
             primaryActionTitle: "Completa",
             secondaryActionTitle: "Apri"
         )
+    }
+
+    /// Promemoria di scadenza documento: 30 e 7 giorni prima, piu il giorno
+    /// stesso, sempre alle 9:00.
+    private static func documentExpirySchedule(for document: PersonDocument, now: Date, calendar: Calendar) -> [FiloScheduledNotification] {
+        guard let expiryDate = document.expiryDate else { return [] }
+
+        return [30, 7, 0].compactMap { daysBefore -> FiloScheduledNotification? in
+            guard let reminderDay = calendar.date(byAdding: .day, value: -daysBefore, to: calendar.startOfDay(for: expiryDate)),
+                  let reminderDate = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: reminderDay),
+                  reminderDate > now else {
+                return nil
+            }
+
+            let whenText = daysBefore == 0 ? "scade oggi" : "scade tra \(daysBefore) giorni"
+            return oneTimeNotification(
+                id: "\(identifierPrefix)document.\(document.id.uuidString).expiry\(daysBefore)",
+                title: "Documento in scadenza",
+                subtitle: document.kind.rawValue,
+                body: "\(document.name) \(whenText).",
+                date: reminderDate,
+                calendar: calendar,
+                kind: .task,
+                priority: daysBefore == 0 ? .high : .medium,
+                threadIdentifier: "filocura.documents",
+                relatedItemID: document.id,
+                memberName: "Famiglia",
+                meta: document.detail,
+                primaryActionTitle: "Apri",
+                secondaryActionTitle: nil
+            )
+        }
     }
 
     private static func oneTimeNotification(

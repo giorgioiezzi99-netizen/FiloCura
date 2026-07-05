@@ -329,13 +329,16 @@ struct PersonDocument: Identifiable, Codable {
     var fileURL: URL? = nil
     var imageData: Data? = nil
     var tags: [DocumentTag] = []
+    // Scadenza (contrassegno, esenzioni, assicurazioni...): opzionale,
+    // genera promemoria 30 e 7 giorni prima e il giorno stesso.
+    var expiryDate: Date? = nil
 
     var hasPreviewContent: Bool {
         fileURL != nil || imageData != nil
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, name, detail, kind, sourceKind, fileURL, imageData, tags
+        case id, name, detail, kind, sourceKind, fileURL, imageData, tags, expiryDate
     }
 
     func encode(to encoder: Encoder) throws {
@@ -350,6 +353,7 @@ struct PersonDocument: Identifiable, Codable {
             try container.encodeIfPresent(imageData, forKey: .imageData)
         }
         try container.encode(tags, forKey: .tags)
+        try container.encodeIfPresent(expiryDate, forKey: .expiryDate)
     }
 }
 

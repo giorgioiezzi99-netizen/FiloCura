@@ -8,6 +8,7 @@ struct SpeseView: View {
     @State private var selectedCategory: ExpenseCategory?
     @State private var selectedExpense: Expense?
     @State private var onlyCurrentMonth = false
+    @State private var exportItem: FiloExportItem?
 
     private var visibleExpenses: [Expense] {
         let baseExpenses = onlyCurrentMonth ? store.monthlyExpenses : store.expenses
@@ -37,6 +38,7 @@ struct SpeseView: View {
                             HStack(spacing: 10) {
                                 HeaderIconButton(symbol: "plus") { showAddExpense = true }
                                 HeaderIconButton(symbol: "line.3.horizontal.decrease.circle") { showFilters = true }
+                                HeaderIconButton(symbol: "square.and.arrow.up") { exportCSV() }
                             }
                         }
                         .padding(.top, 10)
@@ -126,6 +128,9 @@ struct SpeseView: View {
             )
             .environmentObject(store)
         }
+        .sheet(item: $exportItem) { item in
+            FiloShareSheet(items: [item.url])
+        }
     }
 
     private var expenseListTitle: String {
@@ -134,6 +139,13 @@ struct SpeseView: View {
             title += " · questo mese"
         }
         return title
+    }
+
+    /// Esporta tutte le spese della gestione in CSV (per 730/commercialista).
+    private func exportCSV() {
+        let csv = FiloExport.expensesCSV(store.expenses) { store.memberName(for: $0) }
+        guard let url = FiloExport.writeTemporaryFile(named: "filocura-spese.csv", contents: Data(csv.utf8)) else { return }
+        exportItem = FiloExportItem(url: url)
     }
 }
 

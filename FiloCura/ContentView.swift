@@ -19,6 +19,8 @@ struct ContentView: View {
     @AppStorage(FiloFirstRunKeys.focusAreas) private var savedFocusAreas = ""
     @AppStorage(FiloFirstRunKeys.homeGuideDismissed) private var homeGuideDismissed = false
     @StateObject private var store: FiloCuraStore
+    @StateObject private var appLock = FiloAppLock()
+    @Environment(\.scenePhase) private var scenePhase
     @State private var didDismissOnboardingPreview = false
     private let bypassOnboardingForUITests: Bool
     private let previewOnboardingForLaunch: Bool
@@ -53,6 +55,22 @@ struct ContentView: View {
             } else if bypassOnboardingForUITests || didCompleteOnboarding {
                 FiloCuraRootView()
                     .environmentObject(store)
+                    .environmentObject(appLock)
+                    .overlay {
+                        if !appLock.isUnlocked {
+                            FiloAppLockScreen(appLock: appLock)
+                        }
+                    }
+                    .onAppear {
+                        if !appLock.isUnlocked {
+                            appLock.unlock()
+                        }
+                    }
+                    .onChange(of: scenePhase) { _, newPhase in
+                        if newPhase == .background {
+                            appLock.lockIfEnabled()
+                        }
+                    }
             } else {
                 FirstRunOnboardingView { configuration in
                     completeOnboarding(configuration)

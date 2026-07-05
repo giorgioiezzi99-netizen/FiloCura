@@ -989,24 +989,6 @@ private extension DocumentTag {
     }
 }
 
-private extension DoctorDocumentKind {
-    var symbol: String {
-        switch self {
-        case .scan: "doc.viewfinder"
-        case .photo: "photo.fill"
-        case .pdf: "doc.richtext.fill"
-        }
-    }
-
-    var tint: Color {
-        switch self {
-        case .scan: FCTheme.teal
-        case .photo: FCTheme.green
-        case .pdf: FCTheme.coral
-        }
-    }
-}
-
 private struct MemberActionButton: View {
     let title: String
     let detail: String

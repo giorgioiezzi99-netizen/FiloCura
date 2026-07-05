@@ -175,7 +175,7 @@ private struct MedicationEarlyDoseConfirmationModifier: ViewModifier {
                    let warning = store.earlyDoseWarning(for: medication) {
                     Text(warning.message)
                 } else {
-                    Text("La dose e programmata piu tardi. Confermi che e gia stata data?")
+                    Text("La dose e programmata più tardi. Confermi che e già stata data?")
                 }
             }
     }

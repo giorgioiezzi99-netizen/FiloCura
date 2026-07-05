@@ -821,7 +821,7 @@ private struct DiaryTaskDetailSheet: View {
                             DetailLine(symbol: "person", text: "Assegnato a \(store.memberName(for: task.assignedTo))")
                             HStack(spacing: 8) {
                                 StatusChip(title: task.status.rawValue, tint: task.status == .done ? FCTheme.green : FCTheme.taskTint(task.priority), symbol: task.status == .done ? "checkmark.circle" : "clock")
-                                StatusChip(title: "\(task.priority.rawValue) priorita", tint: FCTheme.taskTint(task.priority), symbol: "flag")
+                                StatusChip(title: "\(task.priority.rawValue) priorità", tint: FCTheme.taskTint(task.priority), symbol: "flag")
                             }
                         }
                         .padding(16)
@@ -991,7 +991,7 @@ private struct DiaryTaskEditorSheet: View {
                             Text("Modifica compito")
                                 .font(.system(size: 24, weight: .bold, design: .rounded))
                                 .foregroundStyle(FCTheme.text)
-                            Text("Aggiorna responsabile, priorita e stato.")
+                            Text("Aggiorna responsabile, priorità e stato.")
                                 .font(.system(size: 15, weight: .medium))
                                 .foregroundStyle(FCTheme.mutedText)
                         }
@@ -1024,7 +1024,7 @@ private struct DiaryTaskEditorSheet: View {
 
                         Divider().overlay(FCTheme.border.opacity(0.45))
 
-                        Picker("Priorita", selection: $priority) {
+                        Picker("Priorità", selection: $priority) {
                             ForEach(TaskPriority.allCases, id: \.self) { priority in
                                 Text(priority.rawValue).tag(priority)
                             }
@@ -1261,7 +1261,7 @@ private struct ComposerDestinationSheet: View {
 
                         Divider().overlay(FCTheme.border.opacity(0.45))
 
-                        Picker("Priorita", selection: $priority) {
+                        Picker("Priorità", selection: $priority) {
                             ForEach(TaskPriority.allCases, id: \.self) { priority in
                                 Text(priority.rawValue).tag(priority)
                             }
@@ -1339,6 +1339,7 @@ private struct ComposerDestinationSheet: View {
                     if !didPickCategory {
                         category = store.spaceProfile.defaultNoteCategory
                     }
+                    assignee = store.members.first { $0.id == store.currentUserID }?.id ?? store.members.first?.id ?? assignee
                 }
             }
         }

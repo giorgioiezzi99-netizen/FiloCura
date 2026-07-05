@@ -331,7 +331,7 @@ private struct MoreSectionsView: View {
             MoreSectionItem(
                 tab: .tasks,
                 title: "Compiti",
-                subtitle: "Cose da fare e responsabilita",
+                subtitle: "Cose da fare e responsabilità",
                 symbol: AppTab.tasks.symbol,
                 tint: FCTheme.amber
             ),

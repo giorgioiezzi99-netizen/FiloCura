@@ -13,7 +13,7 @@ struct CompitiView: View {
         case .open:
             store.tasks.filter { $0.status != .done }
         case .mine:
-            store.tasks.filter { $0.assignedTo == FiloCuraSeed.annaID && $0.status != .done }
+            store.tasks.filter { $0.assignedTo == store.currentUserID && $0.status != .done }
         case .done:
             store.tasks.filter { $0.status == .done }
         }
@@ -29,13 +29,13 @@ struct CompitiView: View {
             HStack(spacing: 12) {
                 MetricCard(title: "Oggi", value: "\(store.openTasks.filter { TaskDueDateText.isDueToday($0) }.count)", symbol: "calendar.badge.clock", tint: FCTheme.teal)
                 MetricCard(title: "Aperti", value: "\(store.openTasks.count)", symbol: "checklist", tint: FCTheme.coral)
-                MetricCard(title: "Alta priorita", value: "\(store.openTasks.filter { $0.priority == .high }.count)", symbol: "flag.fill", tint: FCTheme.amber)
+                MetricCard(title: "Alta priorità", value: "\(store.openTasks.filter { $0.priority == .high }.count)", symbol: "flag.fill", tint: FCTheme.amber)
             }
 
             if store.tasks.isEmpty {
                 FirstUseTipCard(
                     title: "Crea il primo compito",
-                    detail: "Assegna cosa fare, a chi, entro quando e con quale priorita. Home mostrera solo quelli di oggi.",
+                    detail: "Assegna cosa fare, a chi, entro quando e con quale priorità. Home mostrera solo quelli di oggi.",
                     symbol: "checklist",
                     tint: FCTheme.amber,
                     actionTitle: "Aggiungi compito",
@@ -59,7 +59,7 @@ struct CompitiView: View {
                 }
             }
 
-            SectionTitle(title: "Attivita sui compiti")
+            SectionTitle(title: "Attività sui compiti")
             VStack(spacing: 12) {
                 if taskActivityNotes.isEmpty {
                     EmptyTaskActivity()
@@ -112,7 +112,7 @@ private struct EmptyTaskList: View {
         case .today:
             "I compiti di domani o dei prossimi giorni restano nella lista Aperti."
         default:
-            "Quando aggiungi un compito, puoi seguirlo per priorita, responsabile e scadenza."
+            "Quando aggiungi un compito, puoi seguirlo per priorità, responsabile e scadenza."
         }
     }
 
@@ -138,7 +138,7 @@ private struct EmptyTaskActivity: View {
         HStack(alignment: .top, spacing: 13) {
             FCIconBubble(symbol: "bubble.left.and.text.bubble.right", tint: FCTheme.mutedText, softTint: FCTheme.surface, size: 46)
             VStack(alignment: .leading, spacing: 5) {
-                Text("Nessuna attivita sui compiti")
+                Text("Nessuna attività sui compiti")
                     .font(.system(size: 17, weight: .bold, design: .rounded))
                     .foregroundStyle(FCTheme.text)
                 Text("Quando crei, commenti o completi un compito, gli aggiornamenti appariranno qui.")
@@ -188,7 +188,7 @@ private struct TaskDetailCard: View {
                     DetailLine(symbol: "calendar", text: TaskDueDateText.string(for: task))
                     DetailLine(symbol: "person", text: "Assegnato a \(store.memberName(for: task.assignedTo))")
                     HStack(spacing: 8) {
-                        StatusChip(title: "\(task.priority.rawValue) priorita", tint: FCTheme.taskTint(task.priority), symbol: "flag")
+                        StatusChip(title: "\(task.priority.rawValue) priorità", tint: FCTheme.taskTint(task.priority), symbol: "flag")
                         StatusChip(title: "\(task.comments.count) commenti", tint: FCTheme.teal, symbol: "bubble.left")
                     }
                     .fixedSize(horizontal: false, vertical: true)
@@ -272,7 +272,7 @@ private struct CompitiTaskDetailSheet: View {
                                         .fixedSize(horizontal: false, vertical: true)
                                     HStack(spacing: 8) {
                                         StatusChip(title: currentTask.status.rawValue, tint: currentTask.status == .done ? FCTheme.green : FCTheme.taskTint(currentTask.priority), symbol: currentTask.status == .done ? "checkmark.circle" : "clock")
-                                        StatusChip(title: "\(currentTask.priority.rawValue) priorita", tint: FCTheme.taskTint(currentTask.priority), symbol: "flag")
+                                        StatusChip(title: "\(currentTask.priority.rawValue) priorità", tint: FCTheme.taskTint(currentTask.priority), symbol: "flag")
                                     }
                                 }
                                 Spacer()
@@ -440,7 +440,7 @@ private struct NewTaskSheet: View {
                         Text(member.name).tag(member.id)
                     }
                 }
-                Picker("Priorita", selection: $priority) {
+                Picker("Priorità", selection: $priority) {
                     ForEach(TaskPriority.allCases, id: \.self) { priority in
                         Text(priority.rawValue).tag(priority)
                     }
@@ -452,6 +452,9 @@ private struct NewTaskSheet: View {
                 }
             }
             .fcKeyboardDismissal()
+            .onAppear {
+                assignee = store.members.first { $0.id == store.currentUserID }?.id ?? store.members.first?.id ?? assignee
+            }
             .navigationTitle("Nuovo compito")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -501,7 +504,7 @@ private struct CompitiTaskEditorSheet: View {
                         Text(member.name).tag(member.id)
                     }
                 }
-                Picker("Priorita", selection: $priority) {
+                Picker("Priorità", selection: $priority) {
                     ForEach(TaskPriority.allCases, id: \.self) { priority in
                         Text(priority.rawValue).tag(priority)
                     }

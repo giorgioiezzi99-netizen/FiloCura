@@ -1184,7 +1184,9 @@ private struct AddExpenseSheet: View {
             }
         }
         .onAppear {
-            if !expenseMembers.contains(where: { $0.id == paidBy }), let firstMember = expenseMembers.first {
+            if let currentMember = expenseMembers.first(where: { $0.id == store.currentUserID }) {
+                paidBy = currentMember.id
+            } else if !expenseMembers.contains(where: { $0.id == paidBy }), let firstMember = expenseMembers.first {
                 paidBy = firstMember.id
             }
             splitBetween = [paidBy]

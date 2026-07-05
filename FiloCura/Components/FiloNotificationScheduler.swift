@@ -106,7 +106,7 @@ struct FiloScheduledNotification: Identifiable, Equatable {
     }
 
     var privacySafeSubtitle: String {
-        priority == .high || priority == .critical ? "\(priority.label) priorita" : kind.notificationSummaryArgument
+        priority == .high || priority == .critical ? "\(priority.label) priorità" : kind.notificationSummaryArgument
     }
 
     var privacySafeBody: String {
@@ -357,7 +357,7 @@ final class FiloLocalNotificationScheduler {
                         threadIdentifier: "filocura.medications",
                         relatedItemID: medication.id,
                         memberName: memberName,
-                        meta: "Verifica se la dose e stata presa. Se e gia stata data, usa Segna presa.",
+                        meta: "Verifica se la dose e stata presa. Se e già stata data, usa Segna presa.",
                         primaryActionTitle: "Segna presa",
                         secondaryActionTitle: "Ricordamelo"
                     )
@@ -507,7 +507,7 @@ final class FiloLocalNotificationScheduler {
         return oneTimeNotification(
             id: "\(identifierPrefix)task.\(task.id.uuidString).due",
             title: "Compito in scadenza",
-            subtitle: "\(assignedName) · \(task.priority.rawValue) priorita",
+            subtitle: "\(assignedName) · \(task.priority.rawValue) priorità",
             body: "\(task.title) · \(TaskDueDateText.string(from: dueDate))",
             date: dueDate,
             calendar: calendar,
@@ -522,7 +522,7 @@ final class FiloLocalNotificationScheduler {
         )
     }
 
-    /// Promemoria di scadenza documento: 30 e 7 giorni prima, piu il giorno
+    /// Promemoria di scadenza documento: 30 e 7 giorni prima, più il giorno
     /// stesso, sempre alle 9:00.
     private static func documentExpirySchedule(for document: PersonDocument, now: Date, calendar: Calendar) -> [FiloScheduledNotification] {
         guard let expiryDate = document.expiryDate else { return [] }
@@ -624,13 +624,8 @@ final class FiloLocalNotificationScheduler {
     }
 
     private static func timeComponents(from text: String) -> (hour: Int, minute: Int)? {
-        guard let range = text.range(of: #"\d{1,2}[:.]\d{2}"#, options: .regularExpression) else {
-            return nil
-        }
-        let value = String(text[range]).replacingOccurrences(of: ".", with: ":")
-        let parts = value.split(separator: ":").compactMap { Int($0) }
-        guard parts.count == 2 else { return nil }
-        return (min(max(parts[0], 0), 23), min(max(parts[1], 0), 59))
+        guard let time = FiloTimeOfDay.firstIn(text) else { return nil }
+        return (time.hour, time.minute)
     }
 
     private static func medicationBoundaryDate(from text: String, referenceDate: Date, fallback: Date?, calendar: Calendar) -> Date? {

@@ -147,7 +147,7 @@ struct StarterProfileSheet: View {
 
                         HStack(spacing: 14) {
                             VStack(alignment: .leading, spacing: 8) {
-                                StarterFieldTitle(isHousehold ? "Eta opz." : "Eta")
+                                StarterFieldTitle(isHousehold ? "Età opz." : "Età")
                                 TextField(isHousehold ? "Facoltativa" : "82", text: $ageText)
                                     .keyboardType(.numberPad)
                                     .font(.system(size: 18, weight: .semibold))
@@ -165,7 +165,7 @@ struct StarterProfileSheet: View {
                         Divider().overlay(FCTheme.border.opacity(0.45))
 
                         VStack(alignment: .leading, spacing: 8) {
-                            StarterFieldTitle("Citta")
+                            StarterFieldTitle("Città")
                             TextField("Milano", text: $city)
                                 .font(.system(size: 18, weight: .semibold))
                                 .fcInputText()
@@ -222,7 +222,7 @@ struct StarterProfileSheet: View {
         name = store.person.name == "Persona assistita" ? "" : store.person.name
         ageText = store.person.age > 0 ? "\(store.person.age)" : ""
         relationName = store.person.relationName
-        city = store.person.city == "Citta da completare" ? "" : store.person.city
+        city = store.person.city == "Città da completare" ? "" : store.person.city
         summary = store.person.summary
     }
 }
@@ -362,7 +362,7 @@ struct StarterDocumentSheet: View {
 
                         VStack(alignment: .leading, spacing: 8) {
                             StarterFieldTitle("Nome documento")
-                            TextField("Es. Carta identita", text: $name)
+                            TextField("Es. Carta identità", text: $name)
                                 .font(.system(size: 18, weight: .semibold))
                                 .fcInputText()
                         }

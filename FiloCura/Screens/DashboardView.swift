@@ -159,7 +159,7 @@ struct DashboardView: View {
         return prioritizedSetupItems([
             HomeSetupGuideItem(
                 title: isHousehold ? "Persone di casa" : "Completa profilo",
-                detail: profileIsReady ? store.person.name : (isHousehold ? "Nome, citta e riferimento principale." : "Nome, eta e dati essenziali."),
+                detail: profileIsReady ? store.person.name : (isHousehold ? "Nome, città e riferimento principale." : "Nome, eta e dati essenziali."),
                 symbol: "person.text.rectangle",
                 tint: FCTheme.teal,
                 isDone: profileIsReady,
@@ -238,7 +238,7 @@ struct DashboardView: View {
         let hasName = store.person.name != "Persona assistita" &&
             store.person.name != "La mia casa" &&
             !store.person.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        let hasCity = store.person.city != "Citta da completare" &&
+        let hasCity = store.person.city != "Città da completare" &&
             !store.person.city.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
 
         if store.currentArea.kind == .household {
@@ -382,7 +382,7 @@ private struct DashboardEventCard: View {
                         .foregroundStyle(FCTheme.text)
                     DetailLine(symbol: "clock", text: "\(event.dateText), \(event.timeText)")
                     DetailLine(symbol: "mappin.and.ellipse", text: event.location)
-                    StatusChip(title: "\(event.priority.rawValue) priorita", tint: FCTheme.taskTint(event.priority), symbol: "flag.fill")
+                    StatusChip(title: "\(event.priority.rawValue) priorità", tint: FCTheme.taskTint(event.priority), symbol: "flag.fill")
                 }
                 Spacer()
                 Image(systemName: "chevron.right")

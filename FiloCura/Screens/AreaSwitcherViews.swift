@@ -204,7 +204,7 @@ struct AreaSwitcherSheet: View {
                     areaToDelete = nil
                 }
             } message: {
-                Text("Verranno eliminati appuntamenti, documenti, spese, note e allegati di questa gestione. L'operazione non si puo annullare.")
+                Text("Verranno eliminati appuntamenti, documenti, spese, note e allegati di questa gestione. L'operazione non si può annullare.")
             }
         }
         .presentationDetents([.medium, .large])

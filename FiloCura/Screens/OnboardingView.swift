@@ -195,7 +195,7 @@ struct FirstRunOnboardingView: View {
     private var personStep: some View {
         OnboardingCard(title: "Chi stai aiutando?", subtitle: "Partiamo solo dalle informazioni essenziali. I documenti personali si possono aggiungere dopo.") {
             OnboardingTextField(title: "Nome", placeholder: "Es. Maria", symbol: "figure.and.child.holdinghands", text: $personName)
-            OnboardingTextField(title: "Citta", placeholder: "Es. Milano", symbol: "mappin.and.ellipse", text: $city)
+            OnboardingTextField(title: "Città", placeholder: "Es. Milano", symbol: "mappin.and.ellipse", text: $city)
 
             VStack(alignment: .leading, spacing: 10) {
                 Text("Relazione")
@@ -219,7 +219,7 @@ struct FirstRunOnboardingView: View {
     }
 
     private var roleStep: some View {
-        OnboardingCard(title: "Tu chi sei?", subtitle: "Questo aiuta FiloCura a usare parole e promemoria piu adatti.") {
+        OnboardingCard(title: "Tu chi sei?", subtitle: "Questo aiuta FiloCura a usare parole e promemoria più adatti.") {
             OnboardingTextField(title: "Il tuo nome", placeholder: "Es. Anna", symbol: "person.fill", text: $userName)
 
             VStack(alignment: .leading, spacing: 10) {
@@ -426,7 +426,7 @@ struct FirstRunOnboardingView: View {
         switch role {
         case .referente: "Coordina famiglia, fascicolo e impostazioni."
         case .familiare: "Aiuta con compiti, visite, spese e aggiornamenti."
-        case .badante: "Aggiorna bacheca, farmaci e attivita quotidiane."
+        case .badante: "Aggiorna bacheca, farmaci e attività quotidiane."
         }
     }
 

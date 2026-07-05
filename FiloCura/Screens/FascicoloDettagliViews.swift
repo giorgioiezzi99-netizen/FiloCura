@@ -88,7 +88,7 @@ struct DoctorDirectionsDestination: View {
             .buttonStyle(.plain)
 
             if didOpen {
-                Text("FiloCura usa il link incollato quando presente. Se scrivi un indirizzo, apre la mappa scelta con la ricerca gia pronta.")
+                Text("FiloCura usa il link incollato quando presente. Se scrivi un indirizzo, apre la mappa scelta con la ricerca già pronta.")
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(FCTheme.mutedText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -900,7 +900,7 @@ enum UploadOption: String, CaseIterable, Identifiable {
         switch self {
         case .scan: "Per referti cartacei e ricette"
         case .photo: "Per foto rapide da visita o farmacia"
-        case .pdf: "Per file gia salvati sul telefono"
+        case .pdf: "Per file già salvati sul telefono"
         }
     }
 
@@ -983,7 +983,7 @@ struct PhotoSourceSheet: View {
                     Text("Aggiungi foto")
                         .font(.system(size: 24, weight: .bold, design: .rounded))
                         .foregroundStyle(FCTheme.text)
-                    Text("Scatta una foto o scegli un'immagine gia salvata.")
+                    Text("Scatta una foto o scegli un'immagine già salvata.")
                         .font(.system(size: 15, weight: .medium))
                         .foregroundStyle(FCTheme.mutedText)
                 }
@@ -1006,7 +1006,7 @@ struct PhotoSourceSheet: View {
                     PhotosPicker(selection: $selectedPhotoItem, matching: .images, photoLibrary: .shared()) {
                         PhotoSourceRow(
                             title: "Scegli dalla libreria",
-                            detail: "Importa una foto gia presente sul telefono",
+                            detail: "Importa una foto già presente sul telefono",
                             symbol: "photo.on.rectangle",
                             tint: FCTheme.teal,
                             isDisabled: false

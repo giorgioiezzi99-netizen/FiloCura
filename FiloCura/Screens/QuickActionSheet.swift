@@ -191,6 +191,7 @@ struct QuickActionSheet: View {
                 title = defaultTitle
                 detail = defaultDetail
                 selectedCategory = store.spaceProfile.defaultNoteCategory
+                selectedMember = store.members.first { $0.id == store.currentUserID }?.id ?? store.members.first?.id ?? selectedMember
             }
         }
     }
@@ -403,7 +404,7 @@ struct QuickPrioritySelector: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Priorita", systemImage: "flag.fill")
+            Label("Priorità", systemImage: "flag.fill")
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(FCTheme.text)
 
@@ -421,7 +422,7 @@ struct QuickPrioritySelector: View {
                             .overlay(Capsule().stroke(FCTheme.taskTint(option).opacity(option == selection ? 0 : 0.26), lineWidth: 1))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Priorita \(option.rawValue)")
+                    .accessibilityLabel("Priorità \(option.rawValue)")
                 }
             }
         }

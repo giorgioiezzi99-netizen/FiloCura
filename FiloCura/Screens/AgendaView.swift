@@ -33,7 +33,7 @@ struct AgendaView: View {
             if agendaEvents.isEmpty {
                 FirstUseTipCard(
                     title: "Aggiungi il primo appuntamento",
-                    detail: store.spaceProfile.isHousehold ? "Salva appuntamenti, scadenze e impegni di famiglia. Ogni evento puo avere orario, luogo, note e priorita." : "Salva visite, esami, trasporti e scadenze importanti. Ogni evento puo avere orario, luogo, note e priorita.",
+                    detail: store.spaceProfile.isHousehold ? "Salva appuntamenti, scadenze e impegni di famiglia. Ogni evento può avere orario, luogo, note e priorità." : "Salva visite, esami, trasporti e scadenze importanti. Ogni evento può avere orario, luogo, note e priorità.",
                     symbol: "calendar.badge.plus",
                     tint: FCTheme.amber,
                     actionTitle: store.spaceProfile.isHousehold ? "Aggiungi evento" : "Aggiungi visita",
@@ -204,7 +204,7 @@ private struct DayTimeline: View {
                 EmptyAgendaDay()
             } else {
                 VStack(spacing: 0) {
-                    ForEach(events.sorted { $0.timeText < $1.timeText }) { event in
+                    ForEach(events.sorted { FiloTimeOfDay.sortValue(of: $0.timeText) < FiloTimeOfDay.sortValue(of: $1.timeText) }) { event in
                         EventTimelineRow(event: event) {
                             openEvent(event)
                         }
@@ -370,7 +370,7 @@ private struct WeekOverview: View {
                         Text(AgendaCalendar.shortDateTitle(for: date))
                             .font(.system(size: 16, weight: .bold, design: .rounded))
                             .foregroundStyle(FCTheme.tealDark)
-                        ForEach(dayEvents.sorted { $0.timeText < $1.timeText }) { event in
+                        ForEach(dayEvents.sorted { FiloTimeOfDay.sortValue(of: $0.timeText) < FiloTimeOfDay.sortValue(of: $1.timeText) }) { event in
                             Button {
                                 openEvent(event)
                             } label: {
@@ -492,7 +492,7 @@ private struct AgendaDayAppointmentsSheet: View {
                         EmptyAgendaDay()
                     } else {
                         VStack(spacing: 12) {
-                            ForEach(events.sorted { $0.timeText < $1.timeText }) { event in
+                            ForEach(events.sorted { FiloTimeOfDay.sortValue(of: $0.timeText) < FiloTimeOfDay.sortValue(of: $1.timeText) }) { event in
                                 Button {
                                     selectedEvent = event
                                 } label: {
@@ -598,14 +598,14 @@ private struct AgendaEventDetailSheet: View {
 
                         HStack(spacing: 8) {
                             StatusChip(title: displayEvent.status.rawValue, tint: FCTheme.statusTint(displayEvent.status), symbol: displayEvent.status == .completed ? "checkmark.circle" : "clock")
-                            StatusChip(title: "\(priority.rawValue) priorita", tint: FCTheme.taskTint(priority), symbol: "flag.fill")
+                            StatusChip(title: "\(priority.rawValue) priorità", tint: FCTheme.taskTint(priority), symbol: "flag.fill")
                         }
                     }
                     .padding(18)
                     .fcCard()
 
                     CalendarEditorSection {
-                        Picker("Priorita", selection: $priority) {
+                        Picker("Priorità", selection: $priority) {
                             ForEach(TaskPriority.allCases, id: \.self) { priority in
                                 Text(priority.rawValue).tag(priority)
                             }
@@ -845,7 +845,7 @@ private struct AgendaEventEditorSheet: View {
 
                         Divider().overlay(FCTheme.border.opacity(0.45))
 
-                        Picker("Priorita", selection: $priority) {
+                        Picker("Priorità", selection: $priority) {
                             ForEach(TaskPriority.allCases, id: \.self) { priority in
                                 Text(priority.rawValue).tag(priority)
                             }
@@ -1103,7 +1103,7 @@ struct QuickAgendaForm: View {
 
                         Divider().overlay(FCTheme.border.opacity(0.45))
 
-                        Picker("Priorita", selection: $priority) {
+                        Picker("Priorità", selection: $priority) {
                             ForEach(TaskPriority.allCases, id: \.self) { priority in
                                 Text(priority.rawValue).tag(priority)
                             }

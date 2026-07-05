@@ -441,7 +441,12 @@ final class FiloCuraStore: ObservableObject {
     }
 
     var currentArea: CareArea {
-        careAreas.first { $0.id == selectedAreaID } ?? careAreas[0]
+        if let selected = careAreas.first(where: { $0.id == selectedAreaID }) {
+            return selected
+        }
+        // Difensivo: careAreas non dovrebbe mai essere vuoto, ma un getter
+        // centrale non deve poter far crashare l'app.
+        return careAreas.first ?? Self.primaryArea(for: CareAreaContent(seed: .sample), currentUserID: currentUserID)
     }
 
     var visibleCareAreas: [CareArea] {
@@ -960,7 +965,7 @@ final class FiloCuraStore: ObservableObject {
     }
 
     var todayMedications: [Medication] {
-        medications.sorted { $0.timeText < $1.timeText }
+        medications.sorted { FiloTimeOfDay.sortValue(of: $0.timeText) < FiloTimeOfDay.sortValue(of: $1.timeText) }
     }
 
     var openTasks: [CareTask] {
@@ -1048,7 +1053,7 @@ final class FiloCuraStore: ObservableObject {
         person.disabilityInfo = disabilityInfo.trimmingCharacters(in: .whitespacesAndNewlines)
         person.parkingPermitInfo = parkingPermitInfo.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        addActivity(author: FiloCuraSeed.annaID, message: "Profilo assistito aggiornato: \(person.name).", category: .casa, attachmentName: nil)
+        addActivity(author: currentUserID, message: "Profilo assistito aggiornato: \(person.name).", category: .casa, attachmentName: nil)
     }
 
     func addPersonDocument(name: String, detail: String, kind: PersonDocumentKind, sourceKind: DoctorDocumentKind, fileURL: URL? = nil, imageData: Data? = nil, tags: [DocumentTag] = [], expiryDate: Date? = nil) {
@@ -1068,7 +1073,7 @@ final class FiloCuraStore: ObservableObject {
         )
 
         personDocuments.insert(document, at: 0)
-        addActivity(author: FiloCuraSeed.annaID, message: "Documento personale caricato: \(document.name).", category: .casa, attachmentName: document.name)
+        addActivity(author: currentUserID, message: "Documento personale caricato: \(document.name).", category: .casa, attachmentName: document.name)
     }
 
     func updatePersonDocument(documentID: UUID, name: String, detail: String, kind: PersonDocumentKind, tags: [DocumentTag]? = nil, expiryDate: Date?? = nil) {
@@ -1086,7 +1091,7 @@ final class FiloCuraStore: ObservableObject {
         if let expiryDate {
             personDocuments[index].expiryDate = expiryDate
         }
-        addActivity(author: FiloCuraSeed.annaID, message: "Documento personale aggiornato: \(personDocuments[index].name).", category: .casa, attachmentName: personDocuments[index].name)
+        addActivity(author: currentUserID, message: "Documento personale aggiornato: \(personDocuments[index].name).", category: .casa, attachmentName: personDocuments[index].name)
     }
 
     func deletePersonDocument(_ document: PersonDocument) {
@@ -1094,7 +1099,7 @@ final class FiloCuraStore: ObservableObject {
         guard personDocuments.contains(where: { $0.id == document.id }) else { return }
         deleteStoredAttachment(fileURL: document.fileURL)
         personDocuments.removeAll { $0.id == document.id }
-        addActivity(author: FiloCuraSeed.annaID, message: "Documento personale eliminato: \(document.name).", category: .casa, attachmentName: nil)
+        addActivity(author: currentUserID, message: "Documento personale eliminato: \(document.name).", category: .casa, attachmentName: nil)
     }
 
     func addDoctor(name: String, specialty: String, location: String, phone: String, email: String, notes: String, symbol: String = "stethoscope") {
@@ -1111,7 +1116,7 @@ final class FiloCuraStore: ObservableObject {
         )
 
         doctors.insert(doctor, at: 0)
-        addActivity(author: FiloCuraSeed.annaID, message: "Nuovo contatto medico aggiunto: \(doctor.name).", category: .visita, attachmentName: nil)
+        addActivity(author: currentUserID, message: "Nuovo contatto medico aggiunto: \(doctor.name).", category: .visita, attachmentName: nil)
     }
 
     func updateDoctor(doctorID: UUID, name: String, specialty: String, location: String, phone: String, email: String, notes: String, symbol: String) {
@@ -1126,7 +1131,7 @@ final class FiloCuraStore: ObservableObject {
         doctors[index].lastNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? doctors[index].lastNotes : notes.trimmingCharacters(in: .whitespacesAndNewlines)
         doctors[index].symbol = symbol
 
-        addActivity(author: FiloCuraSeed.annaID, message: "Scheda medico aggiornata: \(doctors[index].name).", category: .visita, attachmentName: nil)
+        addActivity(author: currentUserID, message: "Scheda medico aggiornata: \(doctors[index].name).", category: .visita, attachmentName: nil)
     }
 
     func deleteDoctor(_ doctor: DoctorContact) {
@@ -1137,7 +1142,7 @@ final class FiloCuraStore: ObservableObject {
         doctors.removeAll { $0.id == doctor.id }
         visits.removeAll { $0.doctorID == doctor.id }
         doctorDocuments.removeAll { $0.doctorID == doctor.id }
-        addActivity(author: FiloCuraSeed.annaID, message: "Contatto rimosso dal fascicolo: \(doctor.name).", category: .visita, attachmentName: nil)
+        addActivity(author: currentUserID, message: "Contatto rimosso dal fascicolo: \(doctor.name).", category: .visita, attachmentName: nil)
     }
 
     func addMember(name: String, relation: String, role: MemberRole, phone: String, email: String, areaAccessRole: CareAreaAccessRole = .canManage) {
@@ -1236,7 +1241,7 @@ final class FiloCuraStore: ObservableObject {
         logDose(medications[index], status: status)
         if status == .taken {
             addActivity(
-                author: FiloCuraSeed.annaID,
+                author: currentUserID,
                 message: "\(medications[index].name) segnata come presa.",
                 category: .farmaci,
                 attachmentName: nil
@@ -1262,8 +1267,9 @@ final class FiloCuraStore: ObservableObject {
         )
     }
 
-    func addTaskComment(_ task: CareTask, comment: String, author: UUID = FiloCuraSeed.annaID) {
+    func addTaskComment(_ task: CareTask, comment: String, author: UUID? = nil) {
         guard canManageCurrentArea else { return }
+        let author = author ?? currentUserID
         guard let index = tasks.firstIndex(where: { $0.id == task.id }) else { return }
         let trimmed = comment.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
@@ -1336,7 +1342,7 @@ final class FiloCuraStore: ObservableObject {
     func addQuickNote(message: String, category: CareCategory, attachmentName: String? = nil, attachmentFileURL: URL? = nil, attachmentImageData: Data? = nil) {
         guard canManageCurrentArea else { return }
         addActivity(
-            author: FiloCuraSeed.annaID,
+            author: currentUserID,
             message: message,
             category: category,
             attachmentName: attachmentName,
@@ -1392,6 +1398,7 @@ final class FiloCuraStore: ObservableObject {
         receiptImageData: Data? = nil
     ) {
         guard canManageCurrentArea else { return }
+        let amount = (amount * 100).rounded() / 100
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedTitle.isEmpty, amount > 0 else { return }
         let trimmedDate = dateText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1462,7 +1469,7 @@ final class FiloCuraStore: ObservableObject {
         let trimmedNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
 
         expenses[index].title = trimmedTitle.isEmpty ? expenses[index].title : trimmedTitle
-        expenses[index].amount = max(0, amount)
+        expenses[index].amount = max(0, (amount * 100).rounded() / 100)
         expenses[index].paidBy = paidBy
         expenses[index].category = category
         expenses[index].dateText = trimmedDate.isEmpty ? "Oggi" : trimmedDate
@@ -1588,7 +1595,7 @@ final class FiloCuraStore: ObservableObject {
         guard canManageCurrentArea else { return }
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let normalizedTimes = timeTexts
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .map { FiloTimeOfDay.normalized($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
             .filter { !$0.isEmpty }
         let fallbackTimes = normalizedTimes.isEmpty ? ["08:00"] : normalizedTimes
         let medicationName = trimmedName.isEmpty ? "Nuova terapia" : trimmedName
@@ -1616,7 +1623,7 @@ final class FiloCuraStore: ObservableObject {
 
         medications.insert(contentsOf: newMedications.reversed(), at: 0)
         let doseText = fallbackTimes.count == 1 ? fallbackTimes[0] : fallbackTimes.joined(separator: ", ")
-        addActivity(author: FiloCuraSeed.annaID, message: "Nuova terapia aggiunta: \(medicationName) alle \(doseText).", category: .farmaci, attachmentName: nil)
+        addActivity(author: currentUserID, message: "Nuova terapia aggiunta: \(medicationName) alle \(doseText).", category: .farmaci, attachmentName: nil)
         notifications.insert(
             NotificationItem(
                 id: UUID(),
@@ -1646,20 +1653,20 @@ final class FiloCuraStore: ObservableObject {
         medications[index].name = trimmedName.isEmpty ? medications[index].name : trimmedName
         medications[index].dosage = trimmedDosage.isEmpty ? medications[index].dosage : trimmedDosage
         medications[index].frequency = trimmedFrequency.isEmpty ? medications[index].frequency : trimmedFrequency
-        medications[index].timeText = trimmedTime.isEmpty ? medications[index].timeText : trimmedTime
+        medications[index].timeText = trimmedTime.isEmpty ? medications[index].timeText : FiloTimeOfDay.normalized(trimmedTime)
         medications[index].startDate = trimmedStart.isEmpty ? medications[index].startDate : trimmedStart
         medications[index].endDate = trimmedEnd.isEmpty ? medications[index].endDate : trimmedEnd
         medications[index].prescribingDoctorID = prescribingDoctorID
         medications[index].notes = trimmedNotes.isEmpty ? medications[index].notes : trimmedNotes
 
-        addActivity(author: FiloCuraSeed.annaID, message: "Terapia aggiornata: \(medications[index].name).", category: .farmaci, attachmentName: nil)
+        addActivity(author: currentUserID, message: "Terapia aggiornata: \(medications[index].name).", category: .farmaci, attachmentName: nil)
     }
 
     func deleteMedication(_ medication: Medication) {
         guard canManageCurrentArea else { return }
         guard medications.contains(where: { $0.id == medication.id }) else { return }
         medications.removeAll { $0.id == medication.id }
-        addActivity(author: FiloCuraSeed.annaID, message: "Terapia rimossa: \(medication.name).", category: .farmaci, attachmentName: nil)
+        addActivity(author: currentUserID, message: "Terapia rimossa: \(medication.name).", category: .farmaci, attachmentName: nil)
     }
 
     func addCalendarEvent(
@@ -1905,7 +1912,7 @@ final class FiloCuraStore: ObservableObject {
             ),
             at: 0
         )
-        addActivity(author: FiloCuraSeed.annaID, message: "Documento caricato nel fascicolo: \(trimmedName.isEmpty ? "Nuovo documento.pdf" : trimmedName).", category: .visita, attachmentName: trimmedName.isEmpty ? "Nuovo documento.pdf" : trimmedName)
+        addActivity(author: currentUserID, message: "Documento caricato nel fascicolo: \(trimmedName.isEmpty ? "Nuovo documento.pdf" : trimmedName).", category: .visita, attachmentName: trimmedName.isEmpty ? "Nuovo documento.pdf" : trimmedName)
     }
 
     func updateDoctorDocument(documentID: UUID, doctorID: UUID, name: String, detail: String, kind: DoctorDocumentKind, tags: [DocumentTag]? = nil) {
@@ -1921,7 +1928,7 @@ final class FiloCuraStore: ObservableObject {
         if let tags {
             doctorDocuments[index].tags = tags
         }
-        addActivity(author: FiloCuraSeed.annaID, message: "Documento aggiornato: \(doctorDocuments[index].name).", category: .visita, attachmentName: doctorDocuments[index].name)
+        addActivity(author: currentUserID, message: "Documento aggiornato: \(doctorDocuments[index].name).", category: .visita, attachmentName: doctorDocuments[index].name)
     }
 
     func deleteDoctorDocument(_ document: DoctorDocument) {
@@ -1929,11 +1936,12 @@ final class FiloCuraStore: ObservableObject {
         guard doctorDocuments.contains(where: { $0.id == document.id }) else { return }
         deleteStoredAttachment(fileURL: document.fileURL)
         doctorDocuments.removeAll { $0.id == document.id }
-        addActivity(author: FiloCuraSeed.annaID, message: "Documento eliminato dal fascicolo: \(document.name).", category: .visita, attachmentName: nil)
+        addActivity(author: currentUserID, message: "Documento eliminato dal fascicolo: \(document.name).", category: .visita, attachmentName: nil)
     }
 
-    func addDoctorNote(doctorID: UUID, note: String, author: UUID = FiloCuraSeed.annaID) {
+    func addDoctorNote(doctorID: UUID, note: String, author: UUID? = nil) {
         guard canManageCurrentArea else { return }
+        let author = author ?? currentUserID
         guard let index = doctors.firstIndex(where: { $0.id == doctorID }) else { return }
         let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
@@ -1969,7 +1977,7 @@ final class FiloCuraStore: ObservableObject {
         )
 
         visits.insert(visit, at: 0)
-        addActivity(author: FiloCuraSeed.annaID, message: "Visita aggiunta al fascicolo: \(visit.reason).", category: .visita, attachmentName: visit.attachments.first)
+        addActivity(author: currentUserID, message: "Visita aggiunta al fascicolo: \(visit.reason).", category: .visita, attachmentName: visit.attachments.first)
     }
 
     func updateClinicalVisit(visitID: UUID, doctorID: UUID, dateText: String, reason: String, notes: String, diagnosis: String, nextSteps: String, prescribedMedicines: String, attachmentsText: String) {
@@ -2000,7 +2008,7 @@ final class FiloCuraStore: ObservableObject {
         visits[index].prescribedMedicines = medicines
         visits[index].attachments = attachments
         previousAttachments.subtracting(Set(attachments)).forEach { deleteStoredAttachment(named: $0) }
-        addActivity(author: FiloCuraSeed.annaID, message: "Visita aggiornata: \(visits[index].reason).", category: .visita, attachmentName: visits[index].attachments.first)
+        addActivity(author: currentUserID, message: "Visita aggiornata: \(visits[index].reason).", category: .visita, attachmentName: visits[index].attachments.first)
     }
 
     func deleteClinicalVisit(_ visit: ClinicalVisit) {
@@ -2008,11 +2016,12 @@ final class FiloCuraStore: ObservableObject {
         guard visits.contains(where: { $0.id == visit.id }) else { return }
         visit.attachments.forEach { deleteStoredAttachment(named: $0) }
         visits.removeAll { $0.id == visit.id }
-        addActivity(author: FiloCuraSeed.annaID, message: "Visita rimossa dal fascicolo: \(visit.reason).", category: .visita, attachmentName: nil)
+        addActivity(author: currentUserID, message: "Visita rimossa dal fascicolo: \(visit.reason).", category: .visita, attachmentName: nil)
     }
 
-    func addSavedPlace(name: String, kind: SavedPlaceKind, address: String, notes: String, addedBy: UUID = FiloCuraSeed.annaID, isFavorite: Bool = false) {
+    func addSavedPlace(name: String, kind: SavedPlaceKind, address: String, notes: String, addedBy: UUID? = nil, isFavorite: Bool = false) {
         guard canManageCurrentArea else { return }
+        let addedBy = addedBy ?? currentUserID
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedAddress = address.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -2150,27 +2159,10 @@ final class FiloCuraStore: ObservableObject {
     }
 
     private static func medicationScheduledDate(from timeText: String, on date: Date) -> Date? {
-        let cleaned = timeText
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacingOccurrences(of: ".", with: ":")
-        let parts = cleaned.split(separator: ":")
-        guard let hourPart = parts.first else { return nil }
-
-        let hourDigits = hourPart.filter(\.isNumber)
-        let minuteDigits = parts.dropFirst().first?.filter(\.isNumber) ?? "0"
-        guard let hour = Int(hourDigits),
-              let minute = Int(minuteDigits),
-              (0...23).contains(hour),
-              (0...59).contains(minute) else {
-            return nil
-        }
-
+        guard let time = FiloTimeOfDay.parse(timeText) else { return nil }
         var calendar = Calendar.current
         calendar.locale = Locale(identifier: "it_IT")
-        var components = calendar.dateComponents([.year, .month, .day], from: date)
-        components.hour = hour
-        components.minute = minute
-        return calendar.date(from: components)
+        return time.date(on: date, calendar: calendar)
     }
 
     private func addActivity(author: UUID, message: String, category: CareCategory, attachmentName: String?, attachmentFileURL: URL? = nil, attachmentImageData: Data? = nil, relatedTaskID: UUID? = nil) {

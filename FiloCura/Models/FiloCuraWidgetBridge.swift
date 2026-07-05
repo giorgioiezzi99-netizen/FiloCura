@@ -337,19 +337,7 @@ extension FiloCuraStore {
     }
 
     private func widgetSortValue(for timeText: String) -> Int {
-        let cleaned = timeText
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacingOccurrences(of: ".", with: ":")
-        let parts = cleaned.split(separator: ":")
-        guard let hourPart = parts.first else { return 24 * 60 }
-
-        let hourDigits = hourPart.filter(\.isNumber)
-        let minuteDigits = parts.dropFirst().first?.filter(\.isNumber) ?? "0"
-        guard let hour = Int(hourDigits), let minute = Int(minuteDigits), (0...23).contains(hour), (0...59).contains(minute) else {
-            return 24 * 60
-        }
-
-        return hour * 60 + minute
+        FiloTimeOfDay.sortValue(of: timeText)
     }
 
     private func isWidgetEventToday(_ event: CareEvent, now: Date) -> Bool {

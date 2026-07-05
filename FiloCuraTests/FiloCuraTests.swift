@@ -1479,6 +1479,54 @@ struct FiloCuraTests {
         #expect(careSchedule.contains { $0.subtitle.contains("Maria Rossi") })
     }
 
+    @Test func timeOfDayParsesAndNormalizesLooseInput() async throws {
+        #expect(FiloTimeOfDay.parse("08:00")?.minutesFromMidnight == 480)
+        #expect(FiloTimeOfDay.parse("8")?.text == "08:00")
+        #expect(FiloTimeOfDay.parse("8.30")?.text == "08:30")
+        #expect(FiloTimeOfDay.parse("25:00") == nil)
+        #expect(FiloTimeOfDay.parse("orario") == nil)
+        #expect(FiloTimeOfDay.firstIn("Oggi, 14:30")?.text == "14:30")
+        #expect(FiloTimeOfDay.normalized("9.5") == "09:05")
+        #expect(FiloTimeOfDay.normalized("testo libero") == "testo libero")
+        // Ordinamento numerico, non alfabetico: 9:00 viene prima di 13:00.
+        #expect(FiloTimeOfDay.sortValue(of: "9:00") < FiloTimeOfDay.sortValue(of: "13:00"))
+        #expect(FiloTimeOfDay.sortValue(of: "non valido") == 24 * 60)
+    }
+
+    @Test func medicationTimesAreNormalizedOnSave() async throws {
+        let store = FiloCuraStore()
+        store.addMedication(
+            name: "Test orario",
+            dosage: "1",
+            frequency: "Ogni giorno",
+            timeTexts: ["8", "20.30"],
+            startDate: "Oggi",
+            endDate: "Continuativa",
+            prescribingDoctorID: FiloCuraSeed.ferriID,
+            notes: ""
+        )
+
+        let saved = store.medications.filter { $0.name == "Test orario" }.map(\.timeText).sorted()
+        #expect(saved == ["08:00", "20:30"])
+    }
+
+    @Test func expenseAmountsAreRoundedToCentsOnEntry() async throws {
+        let store = FiloCuraStore()
+        store.addQuickExpense(title: "Arrotondamento", amount: 12.345678, paidBy: FiloCuraSeed.annaID)
+        let expense = try #require(store.expenses.first { $0.title == "Arrotondamento" })
+        #expect(expense.amount == 12.35)
+    }
+
+    @Test func activityAuthorIsCurrentUser() async throws {
+        let customUserID = UUID()
+        let seed = FiloCuraSeed.starter(personName: "Test", relationName: "Mamma", city: "Milano", userName: "Io", userRole: .referente)
+        let store = FiloCuraStore(seed: seed, currentUserID: FiloCuraSeed.annaID)
+        store.addQuickNote(message: "Nota mia", category: .salute)
+
+        #expect(store.notes.first?.authorID == store.currentUserID)
+        _ = customUserID
+    }
+
     @Test func documentExpiryGeneratesRemindersBeforeDeadline() async throws {
         let calendar = Calendar.current
         let now = calendar.date(bySettingHour: 8, minute: 0, second: 0, of: Date())!

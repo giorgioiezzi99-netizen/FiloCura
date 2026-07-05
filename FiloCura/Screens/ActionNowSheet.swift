@@ -71,7 +71,7 @@ struct ActionNowSheet: View {
             ),
             titleVisibility: .visible
         ) {
-            Button("Conferma: gia presa") {
+            Button("Conferma: già presa") {
                 if let earlyDoseWarning {
                     store.setMedicationStatus(medicationID: earlyDoseWarning.medicationID, status: .taken)
                 }

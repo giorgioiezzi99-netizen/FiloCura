@@ -74,7 +74,7 @@ private struct MeasurementKindRow: View {
             }
             Spacer(minLength: 8)
 
-            // Mini andamento: dal piu vecchio al piu recente.
+            // Mini andamento: dal più vecchio al più recente.
             HStack(alignment: .bottom, spacing: 3) {
                 ForEach(Array(entries.reversed())) { entry in
                     RoundedRectangle(cornerRadius: 1.5)

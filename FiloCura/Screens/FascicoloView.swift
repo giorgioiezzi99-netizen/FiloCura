@@ -225,8 +225,8 @@ struct FascicoloSearch {
             "dottoressa": ["dottore", "dottoressa", "dott", "dr", "medico"],
             "medico": ["medico", "dottore", "dottoressa", "dott", "dr", "specialista"],
             "ospedale": ["ospedale", "clinica", "cup", "ambulatorio"],
-            "carta": ["carta", "documento", "identita", "tessera"],
-            "identita": ["identita", "carta", "documento", "id"],
+            "carta": ["carta", "documento", "identità", "tessera"],
+            "identità": ["identità", "carta", "documento", "id"],
             "tessera": ["tessera", "codice", "fiscale", "sanitaria"],
             "codice": ["codice", "fiscale", "tessera"],
             "fiscale": ["codice", "fiscale", "tessera"]

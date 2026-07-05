@@ -623,8 +623,8 @@ struct AddPlaceSheet: View {
                     }
 
                     PlaceTextField(title: "Nome", placeholder: "Es. Farmacia vicino casa", symbol: "mappin.and.ellipse", text: $name)
-                    PlaceTextField(title: "Indirizzo", placeholder: "Via, citta o link Maps", symbol: "location", text: $address)
-                    PlaceTextField(title: "Note", placeholder: "Perche e utile?", symbol: "note.text", text: $notes, lineLimit: 3...6)
+                    PlaceTextField(title: "Indirizzo", placeholder: "Via, città o link Maps", symbol: "location", text: $address)
+                    PlaceTextField(title: "Note", placeholder: "Perché e utile?", symbol: "note.text", text: $notes, lineLimit: 3...6)
 
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Tipo")
@@ -794,7 +794,7 @@ private struct PlaceDetailSheet: View {
                     Text(place.address)
                 }
             } else {
-                EmptyFolderState(symbol: "mappin.slash", title: "Posto non trovato", detail: "Questo posto non e piu disponibile nel fascicolo.")
+                EmptyFolderState(symbol: "mappin.slash", title: "Posto non trovato", detail: "Questo posto non e più disponibile nel fascicolo.")
                     .padding(20)
                     .background(FCTheme.background.ignoresSafeArea())
             }

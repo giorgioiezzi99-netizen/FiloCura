@@ -68,7 +68,7 @@ enum FiloDocumentStorage {
 
     /// Carica i byte di un'immagine gestita a partire dal suo URL.
     /// Serve alle anteprime: dopo la migrazione i modelli hanno solo il
-    /// riferimento al file, non piu i byte embedded.
+    /// riferimento al file, non più i byte embedded.
     static func imageData(at fileURL: URL?) -> Data? {
         guard let fileURL,
               isManagedUploadURL(fileURL.standardizedFileURL),

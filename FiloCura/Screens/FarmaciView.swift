@@ -37,7 +37,7 @@ struct FarmaciView: View {
             if store.medications.isEmpty {
                 FirstUseTipCard(
                     title: "Aggiungi la prima terapia",
-                    detail: "Imposta nome, dosaggio, frequenza e uno o piu orari. Poi Home mostrera cosa va preso oggi.",
+                    detail: "Imposta nome, dosaggio, frequenza e uno o più orari. Poi Home mostrera cosa va preso oggi.",
                     symbol: "pills.fill",
                     tint: FCTheme.coral,
                     actionTitle: "Aggiungi farmaco",
@@ -172,7 +172,7 @@ private struct MedicationTherapyListSheet: View {
     private var medications: [Medication] {
         store.medications.sorted {
             if $0.todayStatus == $1.todayStatus {
-                return $0.timeText < $1.timeText
+                return FiloTimeOfDay.sortValue(of: $0.timeText) < FiloTimeOfDay.sortValue(of: $1.timeText)
             }
             return priority(for: $0.todayStatus) < priority(for: $1.todayStatus)
         }
@@ -1246,7 +1246,7 @@ private struct NotificationMemberSettings: View {
 
     // Binding per ID: i binding indicizzati di ForEach($store.members)
     // crashavano cambiando area mentre la lista era a schermo,
-    // perche il numero di membri puo diminuire tra un render e l'altro.
+    // perché il numero di membri può diminuire tra un render e l'altro.
     private func notificationsBinding(for memberID: UUID) -> Binding<Bool> {
         Binding(
             get: { store.members.first(where: { $0.id == memberID })?.notificationsEnabled ?? false },

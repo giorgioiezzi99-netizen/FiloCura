@@ -55,7 +55,7 @@ struct DocumentAdvancedOptions: View {
                     Text("Opzioni avanzate")
                         .font(.system(size: 14, weight: .bold, design: .rounded))
                         .foregroundStyle(FCTheme.text)
-                    Text("Tipo e tag sono gia gestiti in automatico.")
+                    Text("Tipo e tag sono già gestiti in automatico.")
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(FCTheme.mutedText)
                 }

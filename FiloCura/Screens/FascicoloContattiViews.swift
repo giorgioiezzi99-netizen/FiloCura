@@ -49,7 +49,7 @@ struct DoctorsList: View {
                 EmptyFolderState(
                     symbol: "person.text.rectangle",
                     title: store.spaceProfile.isHousehold ? "Nessun contatto" : "Nessun medico",
-                    detail: store.spaceProfile.isHousehold ? "Salva i contatti utili di casa: medico di base, scuola, condominio, artigiani." : "Prova con un altro nome, specialita o posto."
+                    detail: store.spaceProfile.isHousehold ? "Salva i contatti utili di casa: medico di base, scuola, condominio, artigiani." : "Prova con un altro nome, specialità o posto."
                 )
             } else {
                 ForEach(filtered) { doctor in
@@ -348,7 +348,7 @@ struct DoctorEditorSheet: View {
                     }
 
                     PlaceTextField(title: "Nome", placeholder: "Es. Dott.ssa Maria Verdi", symbol: "person.text.rectangle", text: $name)
-                    PlaceTextField(title: "Specialita", placeholder: "Cardiologa, Ortopedico...", symbol: "stethoscope", text: $specialty)
+                    PlaceTextField(title: "Specialità", placeholder: "Cardiologa, Ortopedico...", symbol: "stethoscope", text: $specialty)
                     PlaceTextField(title: "Indirizzo", placeholder: "Studio, ospedale o link Maps", symbol: "mappin.and.ellipse", text: $location)
                     PlaceTextField(title: "Telefono", placeholder: "+39 ...", symbol: "phone.fill", text: $phone)
                     PlaceTextField(title: "Email", placeholder: "studio@example.it", symbol: "envelope.fill", text: $email)

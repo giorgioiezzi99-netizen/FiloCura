@@ -24,7 +24,7 @@ struct MembriView: View {
             if store.members.count <= 1 {
                 FirstUseTipCard(
                     title: store.spaceProfile.isHousehold ? "Aggiungi chi vive con te" : "Invita chi ti aiuta",
-                    detail: store.spaceProfile.isHousehold ? "Aggiungi le persone di casa cosi compiti, spese e promemoria restano condivisi." : "Aggiungi familiari o assistenti cosi ognuno vede compiti, note e promemoria utili.",
+                    detail: store.spaceProfile.isHousehold ? "Aggiungi le persone di casa così compiti, spese e promemoria restano condivisi." : "Aggiungi familiari o assistenti così ognuno vede compiti, note e promemoria utili.",
                     symbol: "person.badge.plus",
                     tint: FCTheme.green,
                     actionTitle: "Invita membro",
@@ -335,24 +335,24 @@ private struct PersonProfileSheet: View {
                         InviteTextField(title: "Nome", placeholder: store.spaceProfile.isHousehold ? "Es. Famiglia Rossi" : "Nome assistito", symbol: "person", text: $name)
                         if store.spaceProfile.showsCareProfileFields {
                             Divider().overlay(FCTheme.border.opacity(0.45))
-                            InviteTextField(title: "Eta", placeholder: "82", symbol: "calendar", text: $ageText)
+                            InviteTextField(title: "Età", placeholder: "82", symbol: "calendar", text: $ageText)
                                 .keyboardType(.numberPad)
                             Divider().overlay(FCTheme.border.opacity(0.45))
                             InviteTextField(title: "Relazione", placeholder: "La mamma", symbol: "heart.text.square", text: $relationName)
                         }
                         Divider().overlay(FCTheme.border.opacity(0.45))
-                        InviteTextField(title: "Citta", placeholder: "Milano", symbol: "mappin.and.ellipse", text: $city)
+                        InviteTextField(title: "Città", placeholder: "Milano", symbol: "mappin.and.ellipse", text: $city)
                     }
 
                     InviteFormSection(title: "Dati personali") {
                         InviteTextField(title: "Codice fiscale", placeholder: "RSSMRA...", symbol: "number", text: $fiscalCode)
                         Divider().overlay(FCTheme.border.opacity(0.45))
-                        InviteTextField(title: "Documento identita", placeholder: "Numero carta/documento", symbol: "person.text.rectangle", text: $identityDocumentNumber)
+                        InviteTextField(title: "Documento identità", placeholder: "Numero carta/documento", symbol: "person.text.rectangle", text: $identityDocumentNumber)
                     }
 
                     if store.spaceProfile.showsCareProfileFields {
-                        InviteFormSection(title: "Permessi e fragilita") {
-                            ProfileTextArea(title: "Note salute/fragilita", placeholder: "Indicazioni utili per famiglia e assistenti", symbol: "cross.case", text: $summary)
+                        InviteFormSection(title: "Permessi e fragilità") {
+                            ProfileTextArea(title: "Note salute/fragilità", placeholder: "Indicazioni utili per famiglia e assistenti", symbol: "cross.case", text: $summary)
                             Divider().overlay(FCTheme.border.opacity(0.45))
                             ProfileTextArea(title: "Invalidita", placeholder: "Percentuale, scadenze, note", symbol: "figure.roll", text: $disabilityInfo)
                             Divider().overlay(FCTheme.border.opacity(0.45))
@@ -389,7 +389,7 @@ private struct PersonProfileSheet: View {
                             ProfileDocumentAction(title: "Scatta foto", detail: "Foto rapida del documento", symbol: "camera.fill", tint: FCTheme.green) {
                                 showCamera = true
                             }
-                            ProfileDocumentAction(title: "Carica PDF", detail: "Importa file gia salvato", symbol: "doc.fill", tint: FCTheme.coral) {
+                            ProfileDocumentAction(title: "Carica PDF", detail: "Importa file già salvato", symbol: "doc.fill", tint: FCTheme.coral) {
                                 showPDFImporter = true
                             }
                         }
@@ -415,7 +415,7 @@ private struct PersonProfileSheet: View {
                                     .foregroundStyle(FCTheme.coral)
                                 }
 
-                                InviteTextField(title: "Nome documento", placeholder: "Es. Carta identita fronte", symbol: "doc.text", text: $draftDocumentName)
+                                InviteTextField(title: "Nome documento", placeholder: "Es. Carta identità fronte", symbol: "doc.text", text: $draftDocumentName)
                                 Divider().overlay(FCTheme.border.opacity(0.45))
                                 ProfileTextArea(title: "Dettaglio", placeholder: "Numero, scadenza o note utili", symbol: "note.text", text: $draftDocumentDetail)
                                 ProfileDocumentTagEditor(selectedTags: $draftTags)

@@ -1,0 +1,13 @@
+# Xcode
+build/
+DerivedData/
+*.xcuserdatad/
+xcuserdata/
+
+# macOS
+.DS_Store
+
+# Python (tool video marketing)
+.venv/
+__pycache__/
+*.pyc
